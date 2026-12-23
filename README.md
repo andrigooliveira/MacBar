@@ -52,4 +52,10 @@ Com o mod [MacOS Minimize Animation](https://windhawk.net/mods/macos-minimize-an
 ## Onde ficam os dados
 
 As configurações ficam em `%USERPROFILE%\.macbar`: ajustes, apps fixados, buscas recentes e os ícones do pack, na pasta `icones`.
-Os ícones não vêm neste repositório.
+O pack é opcional e se baixa à parte: veja [como usar](icones/README.md).
+
+## Marcas e direitos
+
+Projeto pessoal, gratuito e sem fins lucrativos, sem vínculo com a Apple, a Microsoft ou qualquer outra empresa citada.
+Logos, nomes e marcas pertencem aos seus donos e aparecem só para identificar os programas.
+Se você representa uma marca e quer a remoção de algo, [abra uma issue](https://github.com/andrigooliveira/MacBar/issues/new?title=Remo%C3%A7%C3%A3o%20de%20%C3%ADcone).
