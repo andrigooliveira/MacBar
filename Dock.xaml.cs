@@ -55,6 +55,7 @@ public partial class Dock : Window
         _hwnd = new WindowInteropHelper(this).Handle;
         Native.MakeShellWindow(_hwnd);
         HwndSource.FromHwnd(_hwnd)!.AddHook(WndProc);
+        StartGenie();
         Place();
         Reserve();
         Hook(0x0003, 0x0003); // foreground
@@ -80,7 +81,9 @@ public partial class Dock : Window
         if (msg is Native.WM_DISPLAYCHANGE or Native.WM_DPICHANGED) Dispatcher.BeginInvoke(() => { Place(); Reserve(); Animate(); });
         if (msg == _taskbarCreated && w != TrayHost.OwnAnnouncement) { _reserved = false; Reserve(); }
         if (msg == Native.WM_MOUSEACTIVATE) { handled = true; return Native.MA_NOACTIVATE; }
-        return IntPtr.Zero;
+        var result = IntPtr.Zero;
+        if (OnGenieMessage(msg, w, ref result)) handled = true;
+        return result;
     }
 
     // ---- Janelas abertas ----
@@ -342,6 +345,7 @@ public partial class Dock : Window
         var withStart = Settings.Current.ShowWithStart && StartMenu.IsOpen;
         var tuck = covered && !wanted && !withStart && !_menuOpen && !PreviewOpen && _pressed is null;
         var now = Environment.TickCount64;
+        tuck &= now >= _revealUntil; // uma janela esta voando para ca
         if (!tuck) _tuckSince = 0;
         else if (_tuckSince == 0) _tuckSince = now;
         tuck &= _tucked || now - _tuckSince >= Settings.Current.HideDelay;
@@ -378,6 +382,7 @@ public partial class Dock : Window
     {
         _autoHide.Stop();
         _previewTimer.Stop();
+        StopGenie();
         Settings.Changed -= ApplySettings;
         Theme.Changed -= PaintShelf;
         IconPack.Changed -= ReloadIcons;

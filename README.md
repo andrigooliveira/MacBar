@@ -38,6 +38,10 @@ dotnet build MacBar.csproj -c Release
 | `MacBar.exe --update` | Atualiza sem abrir o app |
 | `MacBar.exe --restore` | Só devolve a barra, se ela tiver ficado escondida |
 
+## Animações das janelas
+
+Com o mod [MacOS Minimize Animation](https://windhawk.net/mods/macos-minimize-animation) (3.3 ou mais novo) do Windhawk, as janelas saem do ícone na dock ao abrir e voltam para ele ao minimizar. Sem o mod, valem as animações do Windows.
+
 ## Atalhos
 
 | Atalho | O que faz |

@@ -45,7 +45,7 @@ public partial class Dock
         var dragging = StepDrag(dt);
         SyncBackdrop();
         var sliding = Math.Abs(Slide.Y - (_tucked ? TuckedY : 0)) > 0.1;
-        if (_zoom == target && !sliding && !dragging) StopAnimating();
+        if (_zoom == target && !sliding && !dragging) { StopAnimating(); PublishGenie(); }
     }
 
     /// <summary>Borda esquerda da prateleira na janela, sem o deslocamento do zoom.</summary>

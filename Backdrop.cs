@@ -12,6 +12,8 @@ public sealed class Backdrop : Window
 {
     IntPtr _hwnd;
 
+    public IntPtr Handle => _hwnd;
+
     public Backdrop()
     {
         Title = "MacBar Backdrop";
