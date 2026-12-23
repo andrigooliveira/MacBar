@@ -1,0 +1,68 @@
+<Window x:Class="MacBar.Dock" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MacBar Dock" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI Variable Text">
+  <Window.Resources>
+    <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+      <Setter Property="Placement" Value="Top"/>
+      <Setter Property="VerticalOffset" Value="{DynamicResource TipOffset}"/>
+    </Style>
+    <ItemsPanelTemplate x:Key="Row"><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+    <Style x:Key="Slot" TargetType="ContentPresenter"><Setter Property="Panel.ZIndex" Value="{Binding Layer}"/></Style>
+    <DataTemplate x:Key="App">
+      <Grid Width="{Binding CellWidth}" Height="{DynamicResource CellHeight}" Background="Transparent" ToolTip="{Binding Name}" ToolTipService.IsEnabled="{Binding ShowTip}"
+            ToolTipService.InitialShowDelay="150" ToolTipService.BetweenShowDelay="0">
+        <Grid.RenderTransform><TranslateTransform X="{Binding ShiftX}"/></Grid.RenderTransform>
+        <Grid x:Name="Hopper" Width="50" Height="50" VerticalAlignment="Bottom" Margin="{DynamicResource IconMargin}" Opacity="{Binding IconOpacity}">
+          <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+          <Grid RenderTransformOrigin="0.5,1">
+            <Grid.RenderTransform>
+              <TransformGroup><ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/><TranslateTransform Y="{Binding ShiftY}"/></TransformGroup>
+            </Grid.RenderTransform>
+            <Border Margin="2" CornerRadius="12" Background="{DynamicResource PlateBrush}"/>
+            <Image Source="{Binding Icon}" AutomationProperties.Name="{Binding Name}" Margin="{DynamicResource PlateInset}" RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Grid>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Dots}" Focusable="False" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="{DynamicResource DotMargin}" ItemsPanel="{StaticResource Row}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate><Border Width="{DynamicResource DotWidth}" Height="{DynamicResource DotHeight}" CornerRadius="2" Margin="1.5,0" Background="{DynamicResource DotBrush}" IsHitTestVisible="False"/></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsLaunching}" Value="True">
+          <DataTrigger.EnterActions>
+            <BeginStoryboard>
+              <Storyboard RepeatBehavior="Forever">
+                <DoubleAnimation Storyboard.TargetName="Hopper" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                 From="0" To="-26" Duration="0:0:0.32" AutoReverse="True">
+                  <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard>
+            </BeginStoryboard>
+          </DataTrigger.EnterActions>
+          <DataTrigger.ExitActions>
+            <BeginStoryboard>
+              <Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Hopper" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.15"/>
+              </Storyboard>
+            </BeginStoryboard>
+          </DataTrigger.ExitActions>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </Window.Resources>
+  <Border x:Name="Shelf" VerticalAlignment="Bottom"
+          BorderThickness="1"
+          MouseLeftButtonDown="OnDown" MouseMove="OnMove" MouseLeave="OnLeave" MouseLeftButtonUp="OnUp" LostMouseCapture="OnLostCapture" MouseRightButtonUp="OnRightClick">
+    <Border.RenderTransform><TranslateTransform x:Name="Slide"/></Border.RenderTransform>
+    <StackPanel Orientation="Horizontal">
+      <ItemsControl x:Name="StartRow" ItemTemplate="{StaticResource App}" ItemsPanel="{StaticResource Row}"/>
+      <ItemsControl x:Name="PinnedRow" ItemContainerStyle="{StaticResource Slot}" ItemTemplate="{StaticResource App}" ItemsPanel="{StaticResource Row}"/>
+      <Rectangle x:Name="Divider" Width="1" Margin="6,14" Fill="{DynamicResource LineBrush}"/>
+      <ItemsControl x:Name="RunningRow" ItemContainerStyle="{StaticResource Slot}" ItemTemplate="{StaticResource App}" ItemsPanel="{StaticResource Row}"/>
+      <Rectangle x:Name="TrashDivider" Width="1" Margin="6,14" Fill="{DynamicResource LineBrush}"/>
+      <ItemsControl x:Name="TrashRow" ItemTemplate="{StaticResource App}" ItemsPanel="{StaticResource Row}"/>
+    </StackPanel>
+  </Border>
+</Window>

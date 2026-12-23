@@ -1,0 +1,65 @@
+using System.Diagnostics;
+using System.Windows;
+
+namespace MacBar;
+
+public static class Program
+{
+    const string MutexName = "MacBar.Instance", QuitName = "MacBar.Quit";
+
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        switch (args.FirstOrDefault())
+        {
+            case "--watchdog": Watchdog(int.Parse(args[1])); return;
+            case "--restore": TaskbarController.RestoreFromFile(); return;
+            case "--dock-only" or "--bar-only": // desenvolvimento: uma peca so, sem mexer na barra do Windows
+                var dev = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                Ui.LoadTheme(dev);
+                using (var bar = new TaskbarController())
+                {
+                    Window w = args[0] == "--dock-only" ? new Dock() : new TopBar(bar);
+                    w.Show();
+                    dev.Run();
+                }
+                return;
+            case "--quit":
+                if (EventWaitHandle.TryOpenExisting(QuitName, out var q)) q.Set();
+                return;
+        }
+
+        using var mutex = new Mutex(false, MutexName);
+        if (!Acquire(mutex, 1000)) return; // ja esta aberto
+
+        using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName);
+        using (Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"--watchdog {Environment.ProcessId}") { UseShellExecute = false })) { }
+
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        Ui.LoadTheme(app);
+        using var taskbar = new TaskbarController();
+        var top = new TopBar(taskbar);
+        var dock = new Dock();
+        app.SessionEnding += (_, _) => taskbar.Restore();
+        ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, -1, true);
+        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); };
+        app.Run();
+        Settings.Current.Flush();
+    }
+
+    /// <summary>Processo separado: se o principal morrer de qualquer jeito, devolve a barra.</summary>
+    static void Watchdog(int pid)
+    {
+        try { using var p = Process.GetProcessById(pid); p.WaitForExit(); }
+        catch (ArgumentException) { }
+        using var mutex = new Mutex(false, MutexName);
+        // Se outra instancia ja assumiu, a barra e responsabilidade dela.
+        if (Acquire(mutex, 0)) { TaskbarController.RestoreFromFile(); mutex.ReleaseMutex(); }
+    }
+
+    static bool Acquire(Mutex m, int ms)
+    {
+        try { return m.WaitOne(ms); }
+        catch (AbandonedMutexException) { return true; }
+    }
+}

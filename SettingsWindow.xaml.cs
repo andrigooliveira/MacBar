@@ -1,0 +1,64 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Interop;
+
+namespace MacBar;
+
+public partial class SettingsWindow : Window
+{
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+    static SettingsWindow? _open;
+
+    SettingsWindow()
+    {
+        InitializeComponent();
+        DataContext = Settings.Current;
+        Theme.Changed += PaintTitleBar;
+        Closed += (_, _) => { Theme.Changed -= PaintTitleBar; _open = null; };
+    }
+
+    public static void Open()
+    {
+        if (_open is null) { _open = new SettingsWindow(); _open.Show(); }
+        if (_open.WindowState == WindowState.Minimized) _open.WindowState = WindowState.Normal;
+        _open.Activate();
+    }
+
+    public static void OpenDock()
+    {
+        Open();
+        _open!.Tabs.SelectedIndex = 1;
+    }
+
+    void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
+    void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
+
+    /// <summary>O proprio usuario poe ali um atalho; o app nao se registra sozinho.</summary>
+    void OnStartupFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", "shell:startup");
+
+    void OnIconFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", $"\"{IconPack.Folder}\"");
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        PaintTitleBar();
+    }
+
+    void PaintTitleBar()
+    {
+        const int immersiveDarkMode = 20;
+        var dark = Theme.IsLight ? 0 : 1;
+        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, immersiveDarkMode, ref dark, sizeof(int));
+    }
+}
+
+/// <summary>Liga cada botao de um grupo a um valor da enumeracao.</summary>
+public sealed class OptionConverter : IValueConverter
+{
+    public object Convert(object? value, Type target, object? parameter, CultureInfo culture) => value?.ToString() == parameter as string;
+
+    public object ConvertBack(object? value, Type target, object? parameter, CultureInfo culture) =>
+        value is not true ? Binding.DoNothing : target == typeof(string) ? parameter! : Enum.Parse(target, (string)parameter!);
+}

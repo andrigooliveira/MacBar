@@ -1,0 +1,391 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+
+namespace MacBar;
+
+public partial class Dock : Window
+{
+    static double ItemWidth => 50 + Settings.Current.Spacing;
+    static double Gap => Settings.Current.EdgeGap;
+
+    readonly ObservableCollection<DockItem> _pinned = [], _running = [], _lead = [], _tail = [];
+    readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    readonly DispatcherTimer _autoHide = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(15) };
+    readonly Native.WinEventProc _onEvent; // referencia viva: o Windows chama este delegate
+    readonly List<IntPtr> _hooks = [];
+    List<IntPtr> _windows = [];
+    IntPtr _hwnd;
+    DockItem? _pressed;
+    Point _pressedAt;
+    bool _dragging, _menuOpen, _tucked, _summoned; // _summoned: aberta por um toque na borda da tela
+    long _tuckSince;
+
+    public Dock()
+    {
+        InitializeComponent();
+        ApplySettings();
+        Settings.Changed += ApplySettings;
+        Theme.Changed += PaintShelf;
+        IconPack.Watch();
+        IconPack.Changed += ReloadIcons;
+        _backdrop.Show();
+        Owner = _backdrop; // garante a dock sempre na frente do vidro
+        Shelf.SizeChanged += (_, _) => SyncBackdrop();
+        foreach (var p in PinStore.Load()) _pinned.Add(new DockItem(p.Key, p.Name));
+        PinnedRow.ItemsSource = _pinned;
+        RunningRow.ItemsSource = _running;
+        StartRow.ItemsSource = _lead;
+        TrashRow.ItemsSource = _tail;
+        Shelf.MouseDown += OnMiddleDown;
+        _onEvent = (_, _, _, obj, child, _, _) => { if (obj == 0 && child == 0) _refresh.Start(); };
+        _refresh.Tick += (_, _) => { _refresh.Stop(); Refresh(); };
+        _autoHide.Tick += (_, _) => WatchEdge();
+        _previewTimer.Tick += (_, _) => WatchPreview();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwnd = new WindowInteropHelper(this).Handle;
+        Native.MakeShellWindow(_hwnd);
+        HwndSource.FromHwnd(_hwnd)!.AddHook(WndProc);
+        Place();
+        Reserve();
+        Hook(0x0003, 0x0003); // foreground
+        Hook(0x0016, 0x0017); // minimizar e restaurar
+        Hook(0x8000, 0x8003); // criar, destruir, mostrar, esconder
+        Hook(0x8017, 0x8018); // trocar de area de trabalho virtual
+        Refresh();
+        _autoHide.Start();
+        Animate();
+    }
+
+    void Hook(uint min, uint max) => _hooks.Add(Native.SetWinEventHook(min, max, IntPtr.Zero, _onEvent, 0, 0, 0));
+
+    void Place()
+    {
+        var (m, scale) = Native.PrimaryMonitor();
+        var h = (int)((((Shelf.Height + 50 * Settings.Current.Magnification + 60) * _size) + Gap) * scale);
+        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, m.Left, m.Bottom - h, m.Width, h, Native.SWP_NOACTIVATE);
+    }
+
+    IntPtr WndProc(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
+    {
+        if (msg is Native.WM_DISPLAYCHANGE or Native.WM_DPICHANGED) Dispatcher.BeginInvoke(() => { Place(); Reserve(); Animate(); });
+        if (msg == _taskbarCreated && w != TrayHost.OwnAnnouncement) { _reserved = false; Reserve(); }
+        if (msg == Native.WM_MOUSEACTIVATE) { handled = true; return Native.MA_NOACTIVATE; }
+        return IntPtr.Zero;
+    }
+
+    // ---- Janelas abertas ----
+
+    void Refresh()
+    {
+        if (_dragging) return;
+        _windows = [];
+        Native.EnumWindows((h, _) => { if (Native.IsAppWindow(h)) _windows.Add(h); return true; }, IntPtr.Zero);
+
+        var groups = new Dictionary<string, List<IntPtr>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var h in _windows)
+        {
+            var key = DockItem.KeyOf(h);
+            if (key == "") continue;
+            if (!groups.TryGetValue(key, out var list)) groups[key] = list = [];
+            list.Add(h);
+        }
+
+        foreach (var item in _pinned)
+            item.Windows = groups.Remove(item.Key, out var w) ? w : [];
+        for (var i = _running.Count - 1; i >= 0; i--)
+            if (groups.Remove(_running[i].Key, out var w)) _running[i].Windows = w;
+            else _running.RemoveAt(i);
+        if (!Settings.Current.ShowRunning) { groups.Clear(); _running.Clear(); }
+        foreach (var (key, w) in groups) _running.Add(new DockItem(key) { Windows = w });
+        UpdateDivider();
+        Animate();
+        SyncPreview();
+    }
+
+    void ReloadIcons()
+    {
+        foreach (var item in Cells()) item?.ReloadIcon();
+    }
+
+    void UpdateDivider()
+    {
+        static Visibility If(bool on) => on && Settings.Current.ShowDivider ? Visibility.Visible : Visibility.Collapsed;
+        var fixedCount = _lead.Count + _pinned.Count;
+        Divider.Visibility = If(fixedCount > 0 && _running.Count > 0);
+        TrashDivider.Visibility = If(_tail.Count > 0 && fixedCount + _running.Count > 0);
+    }
+
+    static async void LaunchWithBounce(DockItem item)
+    {
+        item.Launch();
+        if (!Settings.Current.Bounce) return;
+        item.IsLaunching = true;
+        await Task.Delay(8000); // desiste se nenhuma janela aparecer
+        item.IsLaunching = false;
+    }
+
+    void Activate(DockItem item)
+    {
+        if (item.IsSpecial) { item.Launch(); return; }
+        if (!item.IsRunning) { LaunchWithBounce(item); return; }
+        if (item.Windows.Contains(Native.GetForegroundWindow()))
+        {
+            if (Settings.Current.ClickActive == ClickAction.Minimize)
+                foreach (var h in item.Windows) Native.ShowWindowAsync(h, Native.SW_MINIMIZE);
+            else if (Settings.Current.ClickActive == ClickAction.Cycle)
+                Native.Focus(item.Windows[^1]); // a usada ha mais tempo
+        }
+        else
+            Native.Focus(item.Windows.FirstOrDefault(h => !Native.IsIconic(h), item.Windows[0]));
+    }
+
+    // ---- Clique e arrastar ----
+
+    static DockItem? ItemAt(RoutedEventArgs e) => (e.OriginalSource as FrameworkElement)?.DataContext as DockItem;
+
+    void OnDown(object s, MouseButtonEventArgs e)
+    {
+        if (ItemAt(e) is not { } item) return;
+        _pressed = item;
+        _pressedAt = e.GetPosition(this);
+        MutePreview();
+        Shelf.CaptureMouse(); // na prateleira: o icone e recriado quando muda de lugar
+    }
+
+    void OnMove(object s, MouseEventArgs e)
+    {
+        _hover = true;
+        _mouseX = e.GetPosition(this).X;
+        _mouseY = e.GetPosition(this).Y;
+        Animate();
+        if (_pressed is null) HoverItem(ItemAt(e));
+        if (_pressed is null || _pressed.IsSpecial || Settings.Current.LockDock) return;
+        if (!_dragging && Math.Abs(e.GetPosition(this).X - _pressedAt.X) < 8) return;
+        if (!_dragging) BeginDrag(_pressed);
+
+        var x = e.GetPosition(PinnedRow).X;
+        var from = _pinned.IndexOf(_pressed);
+        if (from >= 0)
+        {
+            var to = Math.Clamp((int)Math.Floor(x / ItemWidth), 0, _pinned.Count - 1);
+            if (to != from) Reorder(() => _pinned.Move(from, to));
+        }
+        else if (x < PinnedRow.ActualWidth) // arrastou um app aberto para os fixados: fixa
+        {
+            var item = _pressed;
+            var to = Math.Clamp((int)Math.Floor(x / ItemWidth), 0, _pinned.Count);
+            Reorder(() =>
+            {
+                _running.Remove(item);
+                _pinned.Insert(to, item);
+                UpdateDivider();
+            });
+            Panel.SetZIndex(PinnedRow, 1);
+            Panel.SetZIndex(RunningRow, 0);
+        }
+    }
+
+    void OnMiddleDown(object s, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Middle && Settings.Current.MiddleClickOpens && ItemAt(e) is { IsSpecial: false } item) item.Launch();
+    }
+
+    void OnLeave(object s, MouseEventArgs e)
+    {
+        _hover = false;
+        HoverItem(null);
+        Animate();
+    }
+
+    void OnUp(object s, MouseButtonEventArgs e)
+    {
+        var clicked = _dragging ? null : _pressed;
+        Shelf.ReleaseMouseCapture();
+        if (clicked is not null && ReferenceEquals(ItemAt(e) ?? ItemUnder(e), clicked)) Activate(clicked);
+    }
+
+    DockItem? ItemUnder(MouseEventArgs e) =>
+        (Shelf.InputHitTest(e.GetPosition(Shelf)) as FrameworkElement)?.DataContext as DockItem;
+
+    void OnLostCapture(object s, MouseEventArgs e)
+    {
+        var moved = _dragging;
+        _pressed = null;
+        _dragging = false;
+        Animate(); // o icone desliza ate o lugar
+        if (moved) { SavePins(); _refresh.Start(); }
+    }
+
+    void SavePins() => PinStore.Save(_pinned.Select(i => new Pin(i.Key, i.Name)));
+
+    // ---- Menu do botao direito ----
+
+    void OnRightClick(object s, MouseButtonEventArgs e)
+    {
+        var menu = new ContextMenu();
+        if (ItemAt(e) is not { } item) // pontas e divisorias
+        {
+            menu.Add("tasks", "Gerenciador de Tarefas", () => Ui.Run("taskmgr.exe"));
+            menu.Add("gear", "Configurações do Windows", () => Ui.Run("ms-settings:"));
+            menu.Add("terminal", "Terminal", () => Ui.Run("wt.exe"));
+            menu.Add("run", "Executar…", () => Ui.WinKey('R'), "Win+R");
+            menu.AddSeparator();
+            menu.Add("desktop", "Mostrar Área de Trabalho", () => Ui.WinKey('D'), "Win+D");
+            menu.Add(Settings.Current.LockDock ? "unlock" : "lock", Settings.Current.LockDock ? "Destravar Ordem dos Ícones" : "Travar Ordem dos Ícones", () => Settings.Current.LockDock = !Settings.Current.LockDock);
+            menu.AddSeparator();
+            menu.Add("brush", "Ajustes do Dock…", SettingsWindow.OpenDock);
+            ShowMenu(menu, e);
+            return;
+        }
+        void Add(string icon, string text, Action action) => menu.Add(icon, text, action);
+        if (item.IsSpecial)
+        {
+            Add("open", "Abrir", item.Launch);
+            if (_trash is { } trash && item == trash.Item) menu.Add("trash", "Esvaziar Lixeira…", trash.Empty).IsEnabled = trash.HasItems;
+            menu.AddSeparator();
+            Add("unpin", "Remover do Dock", () => { if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
+            ShowMenu(menu, e);
+            return;
+        }
+
+        foreach (var h in item.Windows) Add("window", Native.TitleOf(h), () => Native.Focus(h));
+        if (item.IsRunning) menu.AddSeparator();
+        Add(item.IsRunning ? "newwindow" : "open", item.IsRunning ? "Nova janela" : "Abrir", item.IsRunning ? item.Launch : () => LaunchWithBounce(item));
+        if (_pinned.Contains(item)) Add("unpin", "Remover do Dock", () => { _pinned.Remove(item); SavePins(); Refresh(); });
+        else Add("pin", "Manter no Dock", () => { _running.Remove(item); _pinned.Add(item); SavePins(); Refresh(); });
+        if (item.IsRunning)
+            Add("close", "Encerrar", () => { foreach (var h in item.Windows) Native.PostMessageW(h, Native.WM_CLOSE, 0, 0); });
+        ShowMenu(menu, e);
+    }
+
+    void ShowMenu(ContextMenu menu, MouseButtonEventArgs e)
+    {
+        menu.Closed += (_, _) =>
+        {
+            _menuOpen = false;
+            _hover = Shelf.IsMouseOver;
+            Animate();
+        };
+        menu.PlacementTarget = Shelf;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Top;
+        menu.HorizontalOffset = e.GetPosition(Shelf).X * _size - 100 - Ui.MenuHalo.Left;
+        menu.VerticalOffset = Ui.MenuHalo.Bottom - 10;
+        _menuOpen = true;
+        MutePreview();
+        Animate();
+        menu.Open(this);
+    }
+
+    // ---- Esconder quando uma janela encosta ----
+
+    const int EdgeDepth = 4;
+    long _checkedAt;
+    bool _touched;
+
+    /// <summary>Olha o mouse o tempo todo, que e barato, para nao perder um toque rapido na borda; as janelas, so de vez em quando.</summary>
+    void WatchEdge()
+    {
+        var now = Environment.TickCount64;
+        _touched |= _tucked && AtEdge(); // fica guardado ate a proxima checagem
+        if (now - _checkedAt < (_touched ? 50 : 120)) return;
+        _checkedAt = now;
+        UpdateAutoHide();
+    }
+
+    static bool AtEdge()
+    {
+        var m = Native.PrimaryMonitor().Bounds;
+        Native.GetCursorPos(out var c);
+        return c.X >= m.Left && c.X < m.Right && c.Y >= m.Bottom - EdgeDepth && c.Y < m.Bottom;
+    }
+
+    void UpdateAutoHide()
+    {
+        var (m, scale) = Native.PrimaryMonitor();
+        var left = m.Left + (int)(ShelfLeft * scale);
+        var zone = new RECT { Left = left, Right = left + (int)(Shelf.ActualWidth * _size * scale), Top = m.Bottom - (int)((Shelf.Height * _size + Gap) * scale), Bottom = m.Bottom };
+
+        // Com zoom, os icones passam do topo da prateleira e ela anda para os lados.
+        var hot = zone;
+        if (_zoom > 0)
+        {
+            var shift = (int)(Slide.X * scale);
+            hot.Left += shift;
+            hot.Right += shift;
+            hot.Top -= (int)((Overflow + 2) * scale);
+        }
+        var fullscreen = Native.FullscreenOnPrimary();
+        var covered = Settings.Current.DockHiding switch
+        {
+            DockHiding.Always => true,
+            DockHiding.Never => false,
+            _ => _windows.Any(h => Native.IsWindowVisible(h) && !Native.IsIconic(h) && Intersects(Native.FrameOf(h), zone))
+        };
+        Native.GetCursorPos(out var c);
+        var inZone = c.X >= hot.Left && c.X < hot.Right && c.Y >= hot.Top && c.Y < hot.Bottom;
+        // Escondida, aparece com um toque em qualquer ponto da borda de baixo, como no Mac, e fica enquanto o mouse estiver
+        // na altura dela. Nunca por cima de tela cheia.
+        if (_tucked) _summoned = _touched || AtEdge();
+        else if (c.Y < hot.Top || c.Y >= m.Bottom || c.X < m.Left || c.X >= m.Right) _summoned = false;
+        var wanted = _tucked ? _summoned : inZone || _summoned;
+        _touched = false;
+        var withStart = Settings.Current.ShowWithStart && StartMenu.IsOpen;
+        var tuck = covered && !wanted && !withStart && !_menuOpen && !PreviewOpen && _pressed is null;
+        var now = Environment.TickCount64;
+        if (!tuck) _tuckSince = 0;
+        else if (_tuckSince == 0) _tuckSince = now;
+        tuck &= _tucked || now - _tuckSince >= Settings.Current.HideDelay;
+        SetTucked(fullscreen && Settings.Current.HideInFullscreen && !withStart || tuck);
+    }
+
+    static bool Intersects(RECT a, RECT b) => a.Left < b.Right && b.Left < a.Right && a.Top < b.Bottom && b.Top < a.Bottom;
+
+    void SetTucked(bool tucked)
+    {
+        if (tucked == _tucked) return;
+        _tucked = tucked;
+        if (!tucked) Raise();
+        SlideToRest();
+    }
+
+    /// <summary>Volta para a frente de tudo: outro app pode ter passado por cima enquanto ela estava escondida.</summary>
+    void Raise()
+    {
+        const uint noSize = 0x1, noMove = 0x2;
+        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, 0, 0, 0, 0, noSize | noMove | Native.SWP_NOACTIVATE);
+    }
+
+    void SlideToRest()
+    {
+        Slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(_tucked ? TuckedY : 0, TimeSpan.FromMilliseconds(Settings.Current.SlideTime))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        });
+        Animate();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _autoHide.Stop();
+        _previewTimer.Stop();
+        Settings.Changed -= ApplySettings;
+        Theme.Changed -= PaintShelf;
+        IconPack.Changed -= ReloadIcons;
+        _trash?.Stop();
+        Release();
+        _refresh.Stop();
+        StopAnimating();
+        foreach (var h in _hooks) Native.UnhookWinEvent(h);
+        base.OnClosed(e);
+    }
+}

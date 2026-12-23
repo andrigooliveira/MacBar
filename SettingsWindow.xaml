@@ -1,0 +1,273 @@
+<Window x:Class="MacBar.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:MacBar"
+        Title="Ajustes do MacBar" Width="600" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Knob}" Foreground="{DynamicResource Fg}" FontFamily="Segoe UI Variable Text" FontSize="13">
+  <Window.Resources>
+    <local:OptionConverter x:Key="Option"/>
+    <Style x:Key="Group" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="14,2"/>
+      <Setter Property="Margin" Value="0,0,0,16"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+      <Setter Property="Margin" Value="15,0,0,6"/>
+    </Style>
+    <Style TargetType="DockPanel"><Setter Property="Height" Value="38"/><Setter Property="LastChildFill" Value="False"/></Style>
+    <Style x:Key="Label" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style x:Key="RowIcon" TargetType="Image">
+      <Setter Property="Width" Value="20"/>
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,0,12,0"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="DockPanel.Dock" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextAlignment" Value="Right"/>
+      <Setter Property="Width" Value="58"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+    </Style>
+    <Style TargetType="CheckBox" BasedOn="{StaticResource Switch}"><Setter Property="DockPanel.Dock" Value="Right"/></Style>
+    <Style TargetType="RadioButton" BasedOn="{StaticResource Segment}"/>
+    <Style x:Key="Swatch" TargetType="RadioButton">
+      <Setter Property="Margin" Value="3,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Width="24" Height="24" Background="Transparent">
+              <Ellipse x:Name="Ring" Stroke="{DynamicResource Accent}" StrokeThickness="2" Visibility="Hidden"/>
+              <Ellipse Margin="4" Fill="{TemplateBinding Background}" Stroke="{DynamicResource TrackBrush}" StrokeThickness="1"/>
+            </Grid>
+            <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="RowLine" TargetType="Rectangle">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Margin" Value="32,0,0,0"/>
+      <Setter Property="Fill" Value="{DynamicResource HoverBrush}"/>
+    </Style>
+    <Style x:Key="SegmentTrack" TargetType="Border">
+      <Setter Property="DockPanel.Dock" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="2"/>
+    </Style>
+    <Style x:Key="Segments" TargetType="StackPanel">
+      <Setter Property="Orientation" Value="Horizontal"/>
+      <Setter Property="DockPanel.Dock" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="TabItem">
+      <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabItem">
+            <Border x:Name="Bg" Background="Transparent" CornerRadius="10" Padding="12,7,12,6" MinWidth="84" Margin="2,0">
+              <StackPanel>
+                <Image Width="24" Height="24" Margin="0,0,0,4" HorizontalAlignment="Center" Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" TextElement.FontSize="11.5"/>
+              </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="{DynamicResource CardBrush}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TabControl">
+      <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabControl">
+            <StackPanel>
+              <StackPanel IsItemsHost="True" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+              <ContentPresenter ContentSource="SelectedContent"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <TabControl x:Name="Tabs" Margin="20,14,20,6">
+    <TabItem Header="Geral" Tag="{DynamicResource Icon.gear}"><StackPanel>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.power}"/><TextBlock Style="{StaticResource Label}" Text="Iniciar com o Windows"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Abrir pasta Inicializar…" Click="OnStartupFolder"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.contrast}"/><TextBlock Style="{StaticResource Label}" Text="Aparência"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Automática" IsChecked="{Binding Theme, Converter={StaticResource Option}, ConverterParameter=Auto}"/>
+            <RadioButton Content="Clara" IsChecked="{Binding Theme, Converter={StaticResource Option}, ConverterParameter=Light}"/>
+            <RadioButton Content="Escura" IsChecked="{Binding Theme, Converter={StaticResource Option}, ConverterParameter=Dark}"/>
+          </StackPanel></Border></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.fullscreen}"/><TextBlock Style="{StaticResource Label}" Text="Sumir em jogos e vídeos em tela cheia"/><CheckBox AutomationProperties.Name="Sumir em jogos e vídeos em tela cheia" IsChecked="{Binding HideInFullscreen}"/></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+    <TabItem Header="Dock" Tag="{DynamicResource Icon.dock}"><StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="Modelos prontos"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.brush}"/><TextBlock Style="{StaticResource Label}" Text="Aplicar"/><StackPanel Style="{StaticResource Segments}">
+            <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Content="Mac" Tag="Mac" Click="OnPreset"/>
+            <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Content="Compacta" Tag="Compacta" Click="OnPreset"/>
+            <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Content="Minimalista" Tag="Minimalista" Click="OnPreset"/>
+            <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Content="Windows 11" Tag="Windows" Click="OnPreset"/>
+          </StackPanel></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Tamanho e posição"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.size}"/><TextBlock Style="{StaticResource Label}" Text="Tamanho dos ícones"/><TextBlock Style="{StaticResource Value}" Text="{Binding IconSize, StringFormat={}{0:0} px}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="28" Maximum="96" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Tamanho dos ícones" Value="{Binding IconSize}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.spacing}"/><TextBlock Style="{StaticResource Label}" Text="Espaço entre ícones"/><TextBlock Style="{StaticResource Value}" Text="{Binding Spacing, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Espaço entre ícones" Value="{Binding Spacing}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.thickness}"/><TextBlock Style="{StaticResource Label}" Text="Espessura"/><TextBlock Style="{StaticResource Value}" Text="{Binding Thickness, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="58" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Espessura" Value="{Binding Thickness}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.ends}"/><TextBlock Style="{StaticResource Label}" Text="Espaço nas pontas"/><TextBlock Style="{StaticResource Value}" Text="{Binding EndSpace, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="6" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Espaço nas pontas" Value="{Binding EndSpace}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.edge}"/><TextBlock Style="{StaticResource Label}" Text="Distância da borda"/><TextBlock Style="{StaticResource Value}" Text="{Binding EdgeGap, StringFormat={}{0:0} px}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Distância da borda" Value="{Binding EdgeGap}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.corners}"/><TextBlock Style="{StaticResource Label}" Text="Cantos"/><TextBlock Style="{StaticResource Value}" Text="{Binding CornerRadius, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="50" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Cantos" Value="{Binding CornerRadius}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.align}"/><TextBlock Style="{StaticResource Label}" Text="Posição"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Esquerda" IsChecked="{Binding Alignment, Converter={StaticResource Option}, ConverterParameter=Left}"/>
+            <RadioButton Content="Centro" IsChecked="{Binding Alignment, Converter={StaticResource Option}, ConverterParameter=Center}"/>
+            <RadioButton Content="Direita" IsChecked="{Binding Alignment, Converter={StaticResource Option}, ConverterParameter=Right}"/>
+          </StackPanel></Border></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Ampliação"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.magnify}"/><TextBlock Style="{StaticResource Label}" Text="Intensidade"/><TextBlock Style="{StaticResource Value}" Text="{Binding Magnification, StringFormat={}{0:P0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True" AutomationProperties.Name="Intensidade" Value="{Binding Magnification}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.reach}"/><TextBlock Style="{StaticResource Label}" Text="Alcance"/><TextBlock Style="{StaticResource Value}" Text="{Binding Reach, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="60" Maximum="320" TickFrequency="10" IsSnapToTickEnabled="True" AutomationProperties.Name="Alcance" Value="{Binding Reach}"/></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+    <TabItem Header="Visual da dock" Tag="{DynamicResource Icon.palette}"><StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="Fundo"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.palette}"/><TextBlock Style="{StaticResource Label}" Text="Cor"/><StackPanel Style="{StaticResource Segments}">
+            <RadioButton Content="Auto" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter=Auto}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#101012" AutomationProperties.Name="Preto" ToolTip="Preto" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#101012'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#FFFFFF" AutomationProperties.Name="Branco" ToolTip="Branco" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#FFFFFF'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#0A84FF" AutomationProperties.Name="Azul" ToolTip="Azul" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#0A84FF'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#BF5AF2" AutomationProperties.Name="Roxo" ToolTip="Roxo" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#BF5AF2'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#FF375F" AutomationProperties.Name="Rosa" ToolTip="Rosa" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#FF375F'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#FF9F0A" AutomationProperties.Name="Laranja" ToolTip="Laranja" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#FF9F0A'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#30D158" AutomationProperties.Name="Verde" ToolTip="Verde" IsChecked="{Binding ShelfColor, Converter={StaticResource Option}, ConverterParameter='#30D158'}"/>
+          </StackPanel></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.sun}"/><TextBlock Style="{StaticResource Label}" Text="Opacidade"/><TextBlock Style="{StaticResource Value}" Text="{Binding ShelfOpacity, StringFormat={}{0:P0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True" AutomationProperties.Name="Opacidade" Value="{Binding ShelfOpacity}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.layers}"/><TextBlock Style="{StaticResource Label}" Text="Desfoque (vidro)"/><CheckBox AutomationProperties.Name="Desfoque (vidro)" IsChecked="{Binding Blur}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.outline}"/><TextBlock Style="{StaticResource Label}" Text="Contorno"/><CheckBox AutomationProperties.Name="Contorno" IsChecked="{Binding ShowShelfBorder}"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Indicador de app aberto"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.indicator}"/><TextBlock Style="{StaticResource Label}" Text="Estilo"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Ponto" IsChecked="{Binding Indicator, Converter={StaticResource Option}, ConverterParameter=Dot}"/>
+            <RadioButton Content="Traço" IsChecked="{Binding Indicator, Converter={StaticResource Option}, ConverterParameter=Line}"/>
+            <RadioButton Content="Um por janela" IsChecked="{Binding Indicator, Converter={StaticResource Option}, ConverterParameter=PerWindow}"/>
+            <RadioButton Content="Nenhum" IsChecked="{Binding Indicator, Converter={StaticResource Option}, ConverterParameter=None}"/>
+          </StackPanel></Border></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.palette}"/><TextBlock Style="{StaticResource Label}" Text="Cor"/><StackPanel Style="{StaticResource Segments}">
+            <RadioButton Content="Auto" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter=Auto}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#101012" AutomationProperties.Name="Preto" ToolTip="Preto" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#101012'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#FFFFFF" AutomationProperties.Name="Branco" ToolTip="Branco" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#FFFFFF'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#0A84FF" AutomationProperties.Name="Azul" ToolTip="Azul" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#0A84FF'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#BF5AF2" AutomationProperties.Name="Roxo" ToolTip="Roxo" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#BF5AF2'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#FF375F" AutomationProperties.Name="Rosa" ToolTip="Rosa" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#FF375F'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#FF9F0A" AutomationProperties.Name="Laranja" ToolTip="Laranja" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#FF9F0A'}"/>
+            <RadioButton Style="{StaticResource Swatch}" Background="#30D158" AutomationProperties.Name="Verde" ToolTip="Verde" IsChecked="{Binding IndicatorColor, Converter={StaticResource Option}, ConverterParameter='#30D158'}"/>
+          </StackPanel></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Ícones"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.apps}"/><TextBlock Style="{StaticResource Label}" Text="Usar o pack de ícones personalizado"/><CheckBox AutomationProperties.Name="Usar o pack de ícones personalizado" IsChecked="{Binding IconPack}"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource PlainButton}" Content="Abrir pasta…" Click="OnIconFolder"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.plate}"/><TextBlock Style="{StaticResource Label}" Text="Fundo padronizado atrás dos ícones"/><CheckBox AutomationProperties.Name="Fundo padronizado atrás dos ícones" IsChecked="{Binding IconPlate}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.moon}"/><TextBlock Style="{StaticResource Label}" Text="Apagar ícones de apps fechados"/><CheckBox AutomationProperties.Name="Apagar ícones de apps fechados" IsChecked="{Binding DimClosed}"/></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+    <TabItem Header="Uso da dock" Tag="{DynamicResource Icon.cursor}"><StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="Itens"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.start}"/><TextBlock Style="{StaticResource Label}" Text="Botão Iniciar"/><CheckBox AutomationProperties.Name="Botão Iniciar" IsChecked="{Binding ShowStart}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.trash}"/><TextBlock Style="{StaticResource Label}" Text="Lixeira"/><CheckBox AutomationProperties.Name="Lixeira" IsChecked="{Binding ShowTrash}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.apps}"/><TextBlock Style="{StaticResource Label}" Text="Apps abertos que não estão fixados"/><CheckBox AutomationProperties.Name="Apps abertos que não estão fixados" IsChecked="{Binding ShowRunning}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.divider}"/><TextBlock Style="{StaticResource Label}" Text="Divisórias"/><CheckBox AutomationProperties.Name="Divisórias" IsChecked="{Binding ShowDivider}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tag}"/><TextBlock Style="{StaticResource Label}" Text="Nome ao passar o mouse"/><CheckBox AutomationProperties.Name="Nome ao passar o mouse" IsChecked="{Binding ShowNames}"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Prévia das janelas"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.window}"/><TextBlock Style="{StaticResource Label}" Text="Mostrar ao parar o mouse em um app aberto"/><CheckBox AutomationProperties.Name="Mostrar ao parar o mouse em um app aberto" IsChecked="{Binding WindowPreviews}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Espera para mostrar"/><TextBlock Style="{StaticResource Value}" Text="{Binding PreviewDelay, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="1500" TickFrequency="50" IsSnapToTickEnabled="True" AutomationProperties.Name="Espera para mostrar" Value="{Binding PreviewDelay}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.magnify}"/><TextBlock Style="{StaticResource Label}" Text="Ampliar ao parar o mouse em uma tela"/><CheckBox AutomationProperties.Name="Ampliar ao parar o mouse em uma tela" IsChecked="{Binding WindowPeek}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Espera para ampliar"/><TextBlock Style="{StaticResource Value}" Text="{Binding PeekDelay, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="1500" TickFrequency="50" IsSnapToTickEnabled="True" AutomationProperties.Name="Espera para ampliar" Value="{Binding PeekDelay}"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Esconder"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.hide}"/><TextBlock Style="{StaticResource Label}" Text="Quando"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Se encostar" IsChecked="{Binding DockHiding, Converter={StaticResource Option}, ConverterParameter=Smart}"/>
+            <RadioButton Content="Sempre" IsChecked="{Binding DockHiding, Converter={StaticResource Option}, ConverterParameter=Always}"/>
+            <RadioButton Content="Nunca" IsChecked="{Binding DockHiding, Converter={StaticResource Option}, ConverterParameter=Never}"/>
+          </StackPanel></Border></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.start}"/><TextBlock Style="{StaticResource Label}" Text="Aparecer junto com o menu Iniciar"/><CheckBox AutomationProperties.Name="Aparecer junto com o menu Iniciar" IsChecked="{Binding ShowWithStart}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Espera para esconder"/><TextBlock Style="{StaticResource Value}" Text="{Binding HideDelay, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="3000" TickFrequency="100" IsSnapToTickEnabled="True" AutomationProperties.Name="Espera para esconder" Value="{Binding HideDelay}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.speed}"/><TextBlock Style="{StaticResource Label}" Text="Duração do movimento"/><TextBlock Style="{StaticResource Value}" Text="{Binding SlideTime, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="800" TickFrequency="20" IsSnapToTickEnabled="True" AutomationProperties.Name="Duração do movimento" Value="{Binding SlideTime}"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Cliques"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Clicar no app em uso"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Minimiza" IsChecked="{Binding ClickActive, Converter={StaticResource Option}, ConverterParameter=Minimize}"/>
+            <RadioButton Content="Alterna janelas" IsChecked="{Binding ClickActive, Converter={StaticResource Option}, ConverterParameter=Cycle}"/>
+            <RadioButton Content="Nada" IsChecked="{Binding ClickActive, Converter={StaticResource Option}, ConverterParameter=Nothing}"/>
+          </StackPanel></Border></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.mouse}"/><TextBlock Style="{StaticResource Label}" Text="Botão do meio abre nova janela"/><CheckBox AutomationProperties.Name="Botão do meio abre nova janela" IsChecked="{Binding MiddleClickOpens}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.jump}"/><TextBlock Style="{StaticResource Label}" Text="Ícone pula ao abrir"/><CheckBox AutomationProperties.Name="Ícone pula ao abrir" IsChecked="{Binding Bounce}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.lock}"/><TextBlock Style="{StaticResource Label}" Text="Travar ordem dos ícones"/><CheckBox AutomationProperties.Name="Travar ordem dos ícones" IsChecked="{Binding LockDock}"/></DockPanel>
+        </StackPanel></Border>
+        <Button Style="{StaticResource PlainButton}" HorizontalAlignment="Right" Margin="0,0,0,14" Content="Restaurar padrão da dock" Click="OnResetDock"/>
+    </StackPanel></TabItem>
+    <TabItem Header="Barra" Tag="{DynamicResource Icon.menu}"><StackPanel>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.menu}"/><TextBlock Style="{StaticResource Label}" Text="Juntar com os menus do Photoshop"/><CheckBox AutomationProperties.Name="Juntar com os menus do Photoshop" IsChecked="{Binding MergeAppMenus}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.clock}"/><TextBlock Style="{StaticResource Label}" Text="Segundos no relógio"/><CheckBox AutomationProperties.Name="Segundos no relógio" IsChecked="{Binding ShowSeconds}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.music}"/><TextBlock Style="{StaticResource Label}" Text="Título da música"/><CheckBox AutomationProperties.Name="Título da música" IsChecked="{Binding ShowMediaTitle}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tray}"/><TextBlock Style="{StaticResource Label}" Text="Ícones da bandeja"/><CheckBox AutomationProperties.Name="Ícones da bandeja" IsChecked="{Binding ShowTray}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.bluetooth}"/><TextBlock Style="{StaticResource Label}" Text="Bluetooth"/><CheckBox AutomationProperties.Name="Bluetooth" IsChecked="{Binding ShowBluetooth}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.search}"/><TextBlock Style="{StaticResource Label}" Text="Busca"/><CheckBox AutomationProperties.Name="Busca" IsChecked="{Binding ShowSearch}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.run}"/><TextBlock Style="{StaticResource Label}" Text="Atalho da busca"/><local:HotkeyBox DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.sliders}"/><TextBlock Style="{StaticResource Label}" Text="Central de ações"/><CheckBox AutomationProperties.Name="Central de ações" IsChecked="{Binding ShowControlCenter}"/></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+  </TabControl>
+</Window>
