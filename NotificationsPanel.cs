@@ -19,7 +19,7 @@ public sealed class NotificationsPanel : StackPanel
     readonly StackPanel _list = new();
     readonly Button _clear;
     string? _key;
-    bool _reading;
+    bool _reading, _again;
 
     public NotificationsPanel()
     {
@@ -36,7 +36,7 @@ public sealed class NotificationsPanel : StackPanel
 
     async void Refresh()
     {
-        if (_reading) return;
+        if (_reading) { _again = true; return; } // a leitura em curso pode ser de antes da limpeza
         _reading = true;
         try
         {
@@ -47,6 +47,9 @@ public sealed class NotificationsPanel : StackPanel
             Draw(notices);
         }
         finally { _reading = false; }
+        if (!_again) return;
+        _again = false;
+        Refresh();
     }
 
     /// <summary>null quando o Windows nao deixa ler.</summary>
@@ -132,7 +135,7 @@ public sealed class NotificationsPanel : StackPanel
         var row = Kit.Row(Kit.Line(icon, texts), n.Title, () =>
         {
             if (ItemFor(n.App, n.AppName) is not { } item) return;
-            Forget([n.Id]);
+            _ = Forget([n.Id]);
             Kit.Leave(this, item.Launch);
         });
         var close = Kit.Round("\uE8BB", "Limpar", () => Remove([n.Id]), 22);
@@ -151,22 +154,29 @@ public sealed class NotificationsPanel : StackPanel
     }
 
     /// <summary>Tira da central do Windows tambem. null limpa tudo.</summary>
-    void Remove(uint[]? ids)
+    async void Remove(uint[]? ids)
     {
-        Forget(ids);
+        _clear.IsEnabled = false;
+        await Forget(ids);
+        _clear.IsEnabled = true;
         _key = null;
         Refresh();
     }
 
-    static void Forget(uint[]? ids)
+    /// <summary>Sempre um por um: ClearNotifications falha com "elemento nao encontrado" em programas fora da loja.</summary>
+    static async Task Forget(uint[]? ids)
     {
         try
         {
             var listener = UserNotificationListener.Current;
-            if (ids is null) listener.ClearNotifications();
-            else foreach (var id in ids) listener.RemoveNotification(id);
+            ids ??= [.. (await listener.GetNotificationsAsync(NotificationKinds.Toast)).Select(n => n.Id)];
+            foreach (var id in ids)
+            {
+                try { listener.RemoveNotification(id); }
+                catch (Exception e) when (e is COMException or ArgumentException) { } // ja tinha sumido
+            }
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException or ArgumentException) { }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { }
     }
 }
 
