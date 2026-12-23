@@ -5,6 +5,8 @@
 Dock e barra superior no estilo do macOS para o Windows. Esconde a barra de tarefas e põe as duas no monitor principal.
 Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 
+**[⬇ Baixar o MacBar](https://github.com/andrigooliveira/MacBar/releases/latest/download/MacBar.zip)** · precisa do [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (x64)
+
 ## O que tem
 
 - **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack de ícones próprio.
@@ -12,6 +14,14 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
 - **Painéis:** central de ações, som com mixer por programa, Wi-Fi e Bluetooth.
 - **Ajustes:** tamanho, cores, comportamento e atalhos, com tema claro e escuro.
+
+## Instalar
+
+1. Instale o [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (x64).
+2. Baixe o `MacBar.zip` da [última versão](https://github.com/andrigooliveira/MacBar/releases/latest) e extraia em uma pasta sua, como `%USERPROFILE%\MacBar`.
+3. Abra o `MacBar.exe`.
+
+Quando sai uma versão nova, aparece uma seta azul na barra. O download só começa quando você clica em **Atualizar**.
 
 ## Compilar e abrir
 
@@ -25,6 +35,7 @@ dotnet build MacBar.csproj -c Release
 | Comando | O que faz |
 |---|---|
 | `MacBar.exe --quit` | Fecha o app e devolve a barra do Windows |
+| `MacBar.exe --update` | Atualiza sem abrir o app |
 | `MacBar.exe --restore` | Só devolve a barra, se ela tiver ficado escondida |
 
 ## Atalhos

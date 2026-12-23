@@ -21,6 +21,7 @@ public partial class TopBar : Window
     readonly int _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
     readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(1) };
     readonly DispatcherTimer _trayTimer = new() { Interval = TimeSpan.FromSeconds(6) };
+    readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(20) }; // a primeira vez espera o Windows assentar
     readonly DispatcherTimer _fullscreenTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     readonly Native.WinEventProc _onForeground; // referencia viva: o Windows chama este delegate
     readonly Dictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
@@ -46,6 +47,7 @@ public partial class TopBar : Window
         _onForeground = (_, _, h, _, _, _, _) => { UpdateActive(h); UpdateMode(); };
         _tick.Tick += (_, _) => { UpdateStatus(); TrayHost.Prune(); };
         _trayTimer.Tick += (_, _) => EndTrayPeek();
+        _updateTimer.Tick += (_, _) => CheckUpdate();
         _fullscreenTimer.Tick += (_, _) => UpdateMode();
         MediaRow.Visibility = Visibility.Collapsed;
         InitTray();
@@ -72,6 +74,22 @@ public partial class TopBar : Window
         UpdateActive(Native.GetForegroundWindow());
         UpdateStatus();
         _tick.Start();
+        Updater.Found += () => UpdateButton.Visibility = Visibility.Visible;
+        _updateTimer.Start();
+    }
+
+    async void CheckUpdate()
+    {
+        _updateTimer.Interval = TimeSpan.FromHours(24);
+        _ = Task.Run(Updater.CleanUp);
+        if (!Settings.Current.CheckUpdates) return;
+        try { await Updater.Check(); }
+        catch (Exception e) when (Updater.IsExpected(e)) { _updateTimer.Interval = TimeSpan.FromHours(1); } // sem internet: tenta mais cedo
+    }
+
+    void OnUpdate(object s, RoutedEventArgs e)
+    {
+        if (Updater.Available is { } release) Toggle(UpdateButton, () => new UpdatePanel(release), "Atualização");
     }
 
     // ---- Faixa reservada no topo ----
@@ -509,6 +527,7 @@ public partial class TopBar : Window
         AudioVolume.Changed -= UpdateVolume;
         Theme.Changed -= PaintBar;
         Native.UnhookWinEvent(_hook);
+        _updateTimer.Stop();
         Native.UnregisterHotKey(_hwnd, HotkeyId);
         Native.UnregisterHotKey(_hwnd, SearchHotkeyId);
         if (_reserved) Release();

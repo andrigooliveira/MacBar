@@ -25,7 +25,7 @@ public sealed partial class Settings : INotifyPropertyChanged
     ThemeChoice _theme = ThemeChoice.Auto;
     DockHiding _dockHiding = DockHiding.Smart;
     double _iconSize = 50, _magnification = 0.6;
-    bool _hideInFullscreen = true, _showSeconds, _showMediaTitle = true, _showTray = true, _showSearch = true, _showBluetooth = true, _showControlCenter = true, _mergeAppMenus = true, _trayExpanded = true;
+    bool _hideInFullscreen = true, _showSeconds, _showMediaTitle = true, _showTray = true, _showSearch = true, _showBluetooth = true, _showControlCenter = true, _mergeAppMenus = true, _trayExpanded = true, _checkUpdates = true;
     string _searchHotkey = "3,32"; // Ctrl+Alt+Espaco
     DispatcherTimer? _save;
     bool _loaded;
@@ -38,6 +38,7 @@ public sealed partial class Settings : INotifyPropertyChanged
     public bool ShowSeconds { get => _showSeconds; set => Set(ref _showSeconds, value); }
     public bool ShowMediaTitle { get => _showMediaTitle; set => Set(ref _showMediaTitle, value); }
     public bool ShowTray { get => _showTray; set => Set(ref _showTray, value); }
+    public bool CheckUpdates { get => _checkUpdates; set => Set(ref _checkUpdates, value); }
     public string SearchHotkey { get => _searchHotkey; set => Set(ref _searchHotkey, value); }
     public bool ShowSearch { get => _showSearch; set => Set(ref _showSearch, value); }
     public bool ShowBluetooth { get => _showBluetooth; set => Set(ref _showBluetooth, value); }

@@ -1,0 +1,221 @@
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Net.Http;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace MacBar;
+
+/// <param name="Hash">SHA-256 do arquivo, calculado pelo GitHub ao receber.</param>
+public record Release(Version Version, string Notes, Uri File, string Hash);
+
+/// <summary>Procura versao nova nas releases do GitHub e troca os arquivos do app. So instala quando o usuario pede.</summary>
+public static class Updater
+{
+    const string Latest = "https://api.github.com/repos/andrigooliveira/MacBar/releases/latest", FileName = "MacBar.zip";
+    const string OldPrefix = ".antiga-", NewPrefix = ".nova-";
+    const long MaxSize = 200_000_000;
+
+    static readonly string Folder = AppContext.BaseDirectory;
+    static readonly HttpClient Http = CreateClient();
+
+    public static Version Current { get; } = Short(Assembly.GetExecutingAssembly().GetName().Version!);
+    public static Release? Available { get; private set; }
+    public static bool Installing { get; private set; }
+
+    /// <summary>Achou uma versao nova. Chega na thread de quem chamou Check.</summary>
+    public static event Action? Found;
+
+    static HttpClient CreateClient()
+    {
+        var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("MacBar");
+        return http;
+    }
+
+    static Version Short(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0));
+
+    /// <summary>null se ja estiver na ultima. Lanca HttpRequestException ou TaskCanceledException sem internet.</summary>
+    public static async Task<Release?> Check()
+    {
+        using var reply = await Http.GetAsync(Latest);
+        if (reply.StatusCode == System.Net.HttpStatusCode.NotFound) return null; // nenhuma versao publicada
+        reply.EnsureSuccessStatusCode();
+        using var json = JsonDocument.Parse(await reply.Content.ReadAsStringAsync());
+        var release = Read(json.RootElement);
+        Available = release is not null && release.Version > Current ? release : null;
+        if (Available is not null) Found?.Invoke();
+        return Available;
+    }
+
+    static Release? Read(JsonElement json)
+    {
+        if (!Version.TryParse(json.GetProperty("tag_name").GetString()?.TrimStart('v'), out var version)) return null;
+        foreach (var asset in json.GetProperty("assets").EnumerateArray())
+        {
+            if (asset.GetProperty("name").GetString() != FileName) continue;
+            var hash = asset.TryGetProperty("digest", out var d) ? d.GetString() : null;
+            if (hash?.StartsWith("sha256:") != true) return null; // sem como conferir, nao instala
+            return new(Short(version), json.GetProperty("body").GetString() ?? "", new(asset.GetProperty("browser_download_url").GetString()!), hash["sha256:".Length..]);
+        }
+        return null;
+    }
+
+    /// <summary>Baixa, confere e troca os arquivos. O app aberto segue na versao antiga ate reiniciar.</summary>
+    public static async Task Install(Release release, Action<double>? progress = null)
+    {
+        if (Installing) return;
+        Installing = true;
+        var staging = Path.Combine(Folder, NewPrefix + DateTime.Now.Ticks);
+        try
+        {
+            using var zip = await Download(release, progress);
+            await Task.Run(() =>
+            {
+                if (!Convert.ToHexString(SHA256.HashData(zip)).Equals(release.Hash, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("O arquivo baixado não confere com o publicado.");
+                zip.Position = 0;
+                Directory.CreateDirectory(staging);
+                ZipFile.ExtractToDirectory(zip, staging);
+                if (!File.Exists(Path.Combine(staging, "MacBar.exe"))) throw new InvalidDataException("O pacote veio incompleto.");
+                Swap(staging);
+            });
+        }
+        finally
+        {
+            Installing = false;
+            Remove(staging);
+        }
+    }
+
+    static async Task<MemoryStream> Download(Release release, Action<double>? progress)
+    {
+        using var reply = await Http.GetAsync(release.File, HttpCompletionOption.ResponseHeadersRead);
+        reply.EnsureSuccessStatusCode();
+        var total = reply.Content.Headers.ContentLength ?? 0;
+        await using var source = await reply.Content.ReadAsStreamAsync();
+        var file = new MemoryStream();
+        var buffer = new byte[81920];
+        while (await source.ReadAsync(buffer) is var read and > 0)
+        {
+            file.Write(buffer, 0, read);
+            if (file.Length > MaxSize) throw new InvalidDataException("O arquivo é grande demais.");
+            if (total > 0) progress?.Invoke((double)file.Length / total);
+        }
+        file.Position = 0;
+        return file;
+    }
+
+    /// <summary>O Windows nao deixa apagar um programa aberto, mas deixa mudar de lugar. Se algo falhar, volta tudo.</summary>
+    static void Swap(string staging)
+    {
+        var old = Path.Combine(Folder, OldPrefix + DateTime.Now.Ticks);
+        var done = new Stack<(string Target, string? Saved)>();
+        try
+        {
+            foreach (var file in Directory.GetFiles(staging, "*", SearchOption.AllDirectories))
+            {
+                var name = Path.GetRelativePath(staging, file);
+                string target = Path.Combine(Folder, name), saved = Path.Combine(old, name);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+                var existed = File.Exists(target);
+                if (existed) File.Move(target, saved);
+                done.Push((target, existed ? saved : null));
+                File.Move(file, target);
+            }
+        }
+        catch
+        {
+            foreach (var (target, saved) in done)
+            {
+                if (File.Exists(target)) File.Delete(target);
+                if (saved is not null) File.Move(saved, target);
+            }
+            throw;
+        }
+    }
+
+    /// <summary>Apaga o que sobrou da versao anterior.</summary>
+    public static void CleanUp()
+    {
+        foreach (var prefix in new[] { OldPrefix, NewPrefix })
+            foreach (var folder in Directory.GetDirectories(Folder, prefix + "*")) Remove(folder);
+    }
+
+    static void Remove(string folder)
+    {
+        try { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // ainda em uso: fica para a proxima
+    }
+
+    public static void Restart()
+    {
+        using (Process.Start(new ProcessStartInfo(Path.Combine(Folder, "MacBar.exe"), "--updated") { UseShellExecute = false })) { }
+        Application.Current.Shutdown();
+    }
+
+    public static bool IsExpected(Exception e) =>
+        e is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException or InvalidDataException or JsonException or KeyNotFoundException;
+
+    /// <summary>MacBar.exe --update: atualiza sem abrir nada. Codigo 0 se atualizou, 1 se ja estava em dia, 2 se falhou.</summary>
+    public static int RunFromConsole()
+    {
+        try
+        {
+            if (Task.Run(Check).GetAwaiter().GetResult() is not { } release) { Console.WriteLine($"{Current} em dia"); return 1; }
+            Task.Run(() => Install(release)).GetAwaiter().GetResult();
+            Console.WriteLine($"{Current} -> {release.Version}");
+            return 0;
+        }
+        catch (Exception e) when (IsExpected(e)) { Console.Error.WriteLine(e.Message); return 2; }
+    }
+}
+
+/// <summary>Aviso de versao nova, que cai da barra.</summary>
+public sealed class UpdatePanel : StackPanel
+{
+    public UpdatePanel(Release release)
+    {
+        Width = Kit.PanelWidth;
+        var status = Kit.Text($"Versão {release.Version}. Você está na {Updater.Current}.", 12, dim: true);
+        status.TextWrapping = TextWrapping.Wrap;
+        status.Margin = new(6, 0, 6, 0);
+        Children.Add(Kit.Header("Atualização disponível", false));
+        Children.Add(status);
+        if (release.Notes.Trim() != "")
+        {
+            var notes = Kit.Text(release.Notes.Trim(), 12.5);
+            notes.TextWrapping = TextWrapping.Wrap;
+            notes.Margin = new(6, 0, 6, 0);
+            Children.Add(Kit.Divider());
+            Children.Add(Kit.Scroll(notes, 220));
+        }
+        Button install = null!;
+        install = Kit.Plain("Atualizar", async () =>
+        {
+            install.IsEnabled = false;
+            status.Text = "Baixando…";
+            try
+            {
+                await Updater.Install(release, p => status.Text = p < 1 ? $"Baixando… {p:P0}" : "Instalando…");
+                Updater.Restart();
+            }
+            catch (Exception e) when (Updater.IsExpected(e))
+            {
+                status.Text = "Não deu para atualizar: " + e.Message;
+                install.IsEnabled = true;
+            }
+        });
+        install.IsEnabled = !Updater.Installing;
+        install.HorizontalAlignment = HorizontalAlignment.Right;
+        install.Margin = new(0, 12, 4, 2);
+        install.SetResourceReference(Control.BackgroundProperty, "Accent");
+        install.Foreground = System.Windows.Media.Brushes.White;
+        Children.Add(install);
+    }
+}

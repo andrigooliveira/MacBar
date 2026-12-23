@@ -24,13 +24,15 @@ public static class Program
                     dev.Run();
                 }
                 return;
+            case "--update": Environment.ExitCode = Updater.RunFromConsole(); return;
             case "--quit":
                 if (EventWaitHandle.TryOpenExisting(QuitName, out var q)) q.Set();
                 return;
         }
 
         using var mutex = new Mutex(false, MutexName);
-        if (!Acquire(mutex, 1000)) return; // ja esta aberto
+        // Depois de atualizar, a versao anterior ainda pode estar fechando.
+        if (!Acquire(mutex, args.Contains("--updated") ? 20000 : 1000)) return; // ja esta aberto
 
         using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName);
         using (Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"--watchdog {Environment.ProcessId}") { UseShellExecute = false })) { }

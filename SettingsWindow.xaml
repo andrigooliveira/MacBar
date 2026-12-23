@@ -110,6 +110,12 @@
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.fullscreen}"/><TextBlock Style="{StaticResource Label}" Text="Sumir em jogos e vídeos em tela cheia"/><CheckBox AutomationProperties.Name="Sumir em jogos e vídeos em tela cheia" IsChecked="{Binding HideInFullscreen}"/></DockPanel>
         </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Atualizações"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.info}"/><TextBlock x:Name="VersionText" Style="{StaticResource Label}" Text="Versão"/><Button x:Name="UpdateNow" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Procurar agora" Click="OnCheckUpdate"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.restart}"/><TextBlock Style="{StaticResource Label}" Text="Avisar quando sair versão nova"/><CheckBox AutomationProperties.Name="Avisar quando sair versão nova" IsChecked="{Binding CheckUpdates}"/></DockPanel>
+        </StackPanel></Border>
     </StackPanel></TabItem>
     <TabItem Header="Dock" Tag="{DynamicResource Icon.dock}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Modelos prontos"/>

@@ -15,6 +15,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         DataContext = Settings.Current;
+        VersionText.Text = $"Versão {Updater.Current}";
         Theme.Changed += PaintTitleBar;
         Closed += (_, _) => { Theme.Changed -= PaintTitleBar; _open = null; };
     }
@@ -34,6 +35,15 @@ public partial class SettingsWindow : Window
 
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
     void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
+
+    async void OnCheckUpdate(object s, RoutedEventArgs e)
+    {
+        UpdateNow.IsEnabled = false;
+        UpdateNow.Content = "Procurando…";
+        try { UpdateNow.Content = await Updater.Check() is { } release ? $"{release.Version} disponível: veja a seta na barra" : "Você está na última versão"; }
+        catch (Exception x) when (Updater.IsExpected(x)) { UpdateNow.Content = "Sem resposta. Tentar de novo"; }
+        UpdateNow.IsEnabled = true;
+    }
 
     /// <summary>O proprio usuario poe ali um atalho; o app nao se registra sozinho.</summary>
     void OnStartupFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", "shell:startup");

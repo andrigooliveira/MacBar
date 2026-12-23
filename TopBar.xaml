@@ -22,6 +22,7 @@
         <Ellipse Width="4" Height="4" Fill="{DynamicResource Knob}" Canvas.Left="1" Canvas.Top="9"/>
       </Canvas>
     </Button>
+    <Button x:Name="UpdateButton" DockPanel.Dock="Right" AutomationProperties.Name="Atualização disponível" ToolTip="Atualização disponível" Visibility="Collapsed" Click="OnUpdate"><TextBlock Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource Accent}" Text="&#xE896;"/></Button>
     <Button x:Name="SearchButton" DockPanel.Dock="Right" AutomationProperties.Name="Buscar" Click="OnSearch"><TextBlock Style="{StaticResource Glyph}" Text="&#xE721;"/></Button>
     <Button x:Name="NetworkButton" DockPanel.Dock="Right" AutomationProperties.Name="Rede" Click="OnNetwork"><TextBlock x:Name="NetworkIcon" Style="{StaticResource Glyph}"/></Button>
     <Button x:Name="BluetoothButton" DockPanel.Dock="Right" AutomationProperties.Name="Bluetooth" Click="OnBluetooth"><TextBlock Style="{StaticResource Glyph}" FontSize="14" Text="&#xE702;"/></Button>
