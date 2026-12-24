@@ -10,13 +10,14 @@ using System.Windows.Controls;
 
 namespace MacBar;
 
-/// <param name="Hash">SHA-256 do arquivo, calculado pelo GitHub ao receber.</param>
+/// <param name="Hash">SHA-256 do arquivo, calculado ao publicar.</param>
 public record Release(Version Version, string Notes, Uri File, string Hash);
 
 /// <summary>Procura versao nova nas releases do GitHub e troca os arquivos do app. So instala quando o usuario pede.</summary>
 public static class Updater
 {
-    const string Latest = "https://api.github.com/repos/andrigooliveira/MacBar/releases/latest", FileName = "MacBar.zip";
+    // Arquivos da propria release: a API do GitHub so aceita 60 pedidos por hora de cada IP, somando todos os programas.
+    const string Releases = "https://github.com/andrigooliveira/MacBar/releases/", Latest = Releases + "latest/download/versao.json";
     const string OldPrefix = ".antiga-", NewPrefix = ".nova-";
     const long MaxSize = 200_000_000;
 
@@ -54,15 +55,11 @@ public static class Updater
 
     static Release? Read(JsonElement json)
     {
-        if (!Version.TryParse(json.GetProperty("tag_name").GetString()?.TrimStart('v'), out var version)) return null;
-        foreach (var asset in json.GetProperty("assets").EnumerateArray())
-        {
-            if (asset.GetProperty("name").GetString() != FileName) continue;
-            var hash = asset.TryGetProperty("digest", out var d) ? d.GetString() : null;
-            if (hash?.StartsWith("sha256:") != true) return null; // sem como conferir, nao instala
-            return new(Short(version), json.GetProperty("body").GetString() ?? "", new(asset.GetProperty("browser_download_url").GetString()!), hash["sha256:".Length..]);
-        }
-        return null;
+        if (!Version.TryParse(json.GetProperty("versao").GetString(), out var version)) return null;
+        var hash = json.GetProperty("sha256").GetString();
+        if (hash?.Length != 64) return null; // sem como conferir, nao instala
+        version = Short(version);
+        return new(version, json.GetProperty("notas").GetString() ?? "", new($"{Releases}download/v{version}/MacBar.zip"), hash);
     }
 
     /// <summary>Baixa, confere e troca os arquivos. O app aberto segue na versao antiga ate reiniciar.</summary>

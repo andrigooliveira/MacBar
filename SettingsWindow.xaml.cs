@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Data;
@@ -41,7 +42,10 @@ public partial class SettingsWindow : Window
         UpdateNow.IsEnabled = false;
         UpdateNow.Content = "Procurando…";
         try { UpdateNow.Content = await Updater.Check() is { } release ? $"{release.Version} disponível: veja a seta na barra" : "Você está na última versão"; }
-        catch (Exception x) when (Updater.IsExpected(x)) { UpdateNow.Content = "Sem resposta. Tentar de novo"; }
+        catch (Exception x) when (Updater.IsExpected(x)) 
+        {
+            UpdateNow.Content = x is HttpRequestException { StatusCode: not null } ? "GitHub ocupado. Tentar mais tarde" : "Sem conexão. Tentar de novo";
+        }
         UpdateNow.IsEnabled = true;
     }
 
