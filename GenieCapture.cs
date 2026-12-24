@@ -26,7 +26,7 @@ public sealed class GenieCapture : IDisposable
     static IDirect3DDevice? _device;
 
     readonly Direct3D11CaptureFramePool _pool;
-    readonly GraphicsCaptureSession _session;
+    readonly GraphicsCaptureSession? _session;
     readonly SemaphoreSlim _arrived = new(0);
     Direct3D11CaptureFrame? _frame;
     Windows.Graphics.SizeInt32 _size;
@@ -39,6 +39,13 @@ public sealed class GenieCapture : IDisposable
 
     /// <summary>Depois de uma falha da placa de video, a proxima captura comeca do zero.</summary>
     public static void Reset() { _device?.Dispose(); _device = null; }
+
+    /// <summary>A placa so devolve o que foi solto quando alguem pede.</summary>
+    internal static void Trim(IDirect3DDevice? device)
+    {
+        try { device?.Trim(); }
+        catch (Exception e) when (e is ExternalException or InvalidOperationException) { } // a placa reiniciou: ja soltou tudo
+    }
 
     internal static IDirect3DDevice CreateDevice()
     {
@@ -72,13 +79,17 @@ public sealed class GenieCapture : IDisposable
         var item = ItemFor(window);
         _size = item.Size;
         _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_device, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _size);
-        _pool.FrameArrived += (_, _) => { try { _arrived.Release(); } catch (ObjectDisposedException) { } };
-        _session = _pool.CreateCaptureSession(item);
-        _session.IsCursorCaptureEnabled = false;
+        try
+        {
+            _pool.FrameArrived += (_, _) => { try { _arrived.Release(); } catch (ObjectDisposedException) { } };
+            _session = _pool.CreateCaptureSession(item);
+            _session.IsCursorCaptureEnabled = false;
 #pragma warning disable CA1416 // so roda no Windows 11: ver Supported
-        _session.IsBorderRequired = false;
+            _session.IsBorderRequired = false;
 #pragma warning restore CA1416
-        _session.StartCapture();
+            _session.StartCapture();
+        }
+        catch { Dispose(); throw; }
     }
 
     /// <summary>Fica com o quadro mais novo; true se havia um.</summary>
@@ -135,7 +146,8 @@ public sealed class GenieCapture : IDisposable
     public async Task<BitmapSource?> Read()
     {
         if (_frame is not { } frame) return null;
-        using var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(frame.Surface, BitmapAlphaMode.Premultiplied);
+        using var surface = frame.Surface;
+        using var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(surface, BitmapAlphaMode.Premultiplied);
         int w = bitmap.PixelWidth, h = bitmap.PixelHeight;
         var pixels = new byte[w * h * 4];
         bitmap.CopyToBuffer(pixels.AsBuffer());
@@ -146,10 +158,12 @@ public sealed class GenieCapture : IDisposable
 
     public void Dispose()
     {
-        _session.Dispose();
-        _pool.Dispose();
+        // O quadro antes da fila: ao contrario, a placa de video fica com a memoria dos dois (uns 15 MB por janela) para sempre.
         _frame?.Dispose();
         _frame = null;
+        _session?.Dispose();
+        _pool.Dispose();
+        Trim(_device);
         _arrived.Dispose();
     }
 }

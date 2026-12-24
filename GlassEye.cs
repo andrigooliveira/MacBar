@@ -161,7 +161,8 @@ public sealed class GlassEye : IDisposable
                     var region = Region;
                     // Um quadro de antes da troca de tamanho nao serve para a regiao nova.
                     if (Math.Abs(now.Width - region.Width / Shrink) > 1 || Math.Abs(now.Height - region.Height / Shrink) > 1) continue;
-                    using var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(frame.Surface, BitmapAlphaMode.Ignore);
+                    using var surface = frame.Surface;
+                    using var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(surface, BitmapAlphaMode.Ignore);
                     (w, h) = (bitmap.PixelWidth, bitmap.PixelHeight);
                     var bytes = w * h * 4;
                     if (raw.Length != bytes) (raw, last, pixels, spare) = (new byte[bytes], new byte[bytes], new byte[bytes], new byte[bytes]);
@@ -188,6 +189,7 @@ public sealed class GlassEye : IDisposable
             Failed = true;
             _device = null;
         }
+        finally { if (_closed) GenieCapture.Trim(_device); } // o ultimo quadro so e solto aqui
     }
 
     public void Dispose()
@@ -196,10 +198,11 @@ public sealed class GlassEye : IDisposable
         {
             if (_closed) return;
             _closed = true;
+            _latest?.Dispose(); // antes da fila: ver GenieCapture.Dispose
+            _latest = null;
             _session?.Dispose();
             _pool?.Dispose();
-            _latest?.Dispose();
-            _latest = null;
+            GenieCapture.Trim(_device);
             if (_arrived.CurrentCount == 0) _arrived.Release(); // solta o laco, que ve _closed e termina
         }
         foreach (var m in _mirrors) if (m.Thumb != 0) Native.EndMirror(m.Thumb);

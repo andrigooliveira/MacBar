@@ -44,6 +44,11 @@ public static class WindowGenie
     static readonly Dictionary<IntPtr, BitmapSource> Kept = []; // a imagem de quem minimizou, para voltar na hora
     const int MaxKept = 4;
 
+    static long _restUntil;
+
+    /// <summary>Sem memoria, a animacao descansa e fica a do Windows.</summary>
+    static bool On => Settings.Current.Genie && Environment.TickCount64 >= Volatile.Read(ref _restUntil);
+
     /// <summary>Invisivel so por causa da animacao: para o resto do app, e uma janela aberta.</summary>
     public static bool Hides(IntPtr h) => Cloaked.ContainsKey(h);
 
@@ -56,6 +61,14 @@ public static class WindowGenie
         var thread = new Thread(() =>
         {
             _thread = Dispatcher.CurrentDispatcher;
+            // O que escapar por aqui derrubaria o app inteiro por causa de uma animacao.
+            _thread.UnhandledException += (_, e) =>
+            {
+                if (!IsExpected(e.Exception)) return;
+                e.Handled = true;
+                Recover(e.Exception);
+                foreach (var h in Cloaked.Keys.Where(h => !Flights.ContainsKey(h)).ToList()) Reveal(h);
+            };
             Begin();
             ready.Set();
             Dispatcher.Run();
@@ -166,7 +179,7 @@ public static class WindowGenie
     /// <summary>Anota onde as janelas estao e guarda a imagem da que esta em uso: depois de fechada, nao ha mais de onde tirar.</summary>
     static void Observe()
     {
-        var on = Settings.Current.Genie;
+        var on = On;
         if (!on) ReleaseStilled();
         var open = new HashSet<IntPtr>();
         Native.EnumWindows((h, _) =>
@@ -223,7 +236,7 @@ public static class WindowGenie
     static async void Ready(GenieCapture capture)
     {
         try { await capture.Prepare(); }
-        catch (Exception e) when (IsExpected(e)) { } // a janela fechou no meio da copia
+        catch (Exception e) when (IsExpected(e)) { if (e is OutOfMemoryException) Recover(e); } // ou a janela fechou no meio da copia
     }
 
     static void DropHeld(int keep)
@@ -237,7 +250,7 @@ public static class WindowGenie
 
     static void Handle(IntPtr hook, uint ev, IntPtr h, int obj, int child, uint thread, uint time)
     {
-        if (obj != 0 || child != 0 || h == IntPtr.Zero || !Settings.Current.Genie) return;
+        if (obj != 0 || child != 0 || h == IntPtr.Zero || !On) return;
         switch (ev)
         {
             case Foreground: _thread?.BeginInvoke(DispatcherPriority.Background, Observe); break;
@@ -260,7 +273,7 @@ public static class WindowGenie
         using var cancel = new CancellationTokenSource();
         Flights[h] = cancel;
         try { await flight(h, cancel.Token); }
-        catch (Exception e) when (IsExpected(e)) { GenieCapture.Reset(); }
+        catch (Exception e) when (IsExpected(e)) { Recover(e); }
         finally
         {
             // Se outro movimento da mesma janela comecou, quem a devolve e ele.
@@ -271,11 +284,26 @@ public static class WindowGenie
     static void Try(Action action)
     {
         try { action(); }
-        catch (Exception e) when (IsExpected(e)) { DropHeld(0); GenieCapture.Reset(); }
+        catch (Exception e) when (IsExpected(e)) { Recover(e); }
     }
 
-    // Falhas da placa de video ou de uma janela que sumiu no caminho: o movimento so nao acontece.
-    static bool IsExpected(Exception e) => e is COMException or ArgumentException or InvalidOperationException or InvalidCastException or UnauthorizedAccessException or OperationCanceledException;
+    /// <summary>Comeca do zero. Se faltou memoria, solta tudo e espera antes de tentar de novo.</summary>
+    static void Recover(Exception e)
+    {
+        const int rest = 30_000;
+        if (e is OperationCanceledException) return;
+        if (e is OutOfMemoryException)
+        {
+            Volatile.Write(ref _restUntil, Environment.TickCount64 + rest);
+            DropStandin();
+            Kept.Clear();
+        }
+        DropHeld(0);
+        GenieCapture.Reset();
+    }
+
+    // Falhas da placa de video, falta de memoria ou de uma janela que sumiu no caminho: o movimento so nao acontece.
+    static bool IsExpected(Exception e) => e is ExternalException or OutOfMemoryException or IOException or ArgumentException or InvalidOperationException or InvalidCastException or UnauthorizedAccessException or OperationCanceledException;
 
     static GenieWindow Rent() => Spare.TryPop(out var w) ? w : new GenieWindow();
     static void Return(GenieWindow w) { w.Clear(); Spare.Push(w); }
@@ -404,7 +432,7 @@ public static class WindowGenie
     /// <summary>Esconde a janela antes de ela voltar, para nao aparecer inteira por um instante. Pode vir de qualquer thread.</summary>
     public static void BeforeRestore(IntPtr h)
     {
-        if (_thread is not { } thread || !Settings.Current.Genie || !Native.HasFrame(h) || !Conceal(h)) return;
+        if (_thread is not { } thread || !On || !Native.HasFrame(h) || !Conceal(h)) return;
         thread.BeginInvoke(async () =>
         {
             await Task.Delay(700);
@@ -416,7 +444,7 @@ public static class WindowGenie
     public static void MinimizeWindow(IntPtr h)
     {
         void Now() { Native.ForgetFocus(h); Native.ShowWindowAsync(h, Native.SW_MINIMIZE); }
-        if (_thread is not { } thread || !Settings.Current.Genie) { Now(); return; }
+        if (_thread is not { } thread || !On) { Now(); return; }
         thread.BeginInvoke(async () =>
         {
             _askedUntil = Environment.TickCount64 + 400;
@@ -450,7 +478,7 @@ public static class WindowGenie
             if (now - _standinAt > 1000) DropStandin(); // acabou de sumir: o aviso do Windows ja chega e usa a copia
             return;
         }
-        var wanted = now < _askedUntil || Settings.Current.Genie && Frames.ContainsKey(front) && (shortcut || OverButtons(cursor, Native.FrameOf(front)));
+        var wanted = now < _askedUntil || On && Frames.ContainsKey(front) && (shortcut || OverButtons(cursor, Native.FrameOf(front)));
         if (!wanted) { DropStandin(); return; }
         if (now >= _askedUntil) await Prepare(front);
     }
@@ -477,7 +505,7 @@ public static class WindowGenie
             window.Prime(image, frame, target.Point, target.Width, h);
             _standin = new(window, h, frame, target, image);
         }
-        catch (Exception e) when (IsExpected(e)) { DropStandin(); }
+        catch (Exception e) when (IsExpected(e)) { DropStandin(); if (e is OutOfMemoryException) Recover(e); }
         finally { _preparing = false; }
     }
 
