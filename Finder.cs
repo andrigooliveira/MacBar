@@ -114,6 +114,9 @@ public static class Finder
     /// <summary>Em ordem alfabetica, sem os desinstaladores.</summary>
     public static List<Hit> Apps => _apps.Where(a => !IsUninstaller(a.Plain)).Select(a => a.Hit).OrderBy(a => a.Name, StringComparer.Create(PtBr, true)).ToList();
 
+    /// <summary>A letra do grupo em uma lista de A a Z; numeros e simbolos ficam juntos.</summary>
+    public static string Letter(string name) => Plain(name) is { Length: > 0 } p && char.IsLetter(p[0]) ? char.ToUpperInvariant(p[0]).ToString() : "#";
+
     static bool IsUninstaller(string plain) => plain.Contains("uninstall") || plain.Contains("desinstal");
 
     /// <summary>O executavel por tras de um item da lista do Windows. File e false para apps da Store, que nao tem um.</summary>

@@ -150,7 +150,7 @@ public abstract class SearchWindow : Window
     protected HitList Hits { get; }
     protected string Query => Box.Text.Trim();
 
-    protected SearchWindow(string title, string hint, double fontSize, double fieldHeight, double hitsHeight)
+    protected SearchWindow(string title, string hint, double fontSize, double fieldHeight, double hitsHeight, bool live = true)
     {
         Title = title;
         WindowStyle = WindowStyle.None;
@@ -187,11 +187,11 @@ public abstract class SearchWindow : Window
         };
         Box.TextChanged += (_, _) => Search();
         PreviewKeyDown += (_, e) => e.Handled = Press(e.Key);
-        Deactivated += (_, _) => CloseOnce();
+        ShowActivated = live;
+        if (live) Deactivated += (_, _) => CloseOnce();
         Loaded += async (_, _) =>
         {
-            Activate();
-            Box.Focus();
+            if (live) { Activate(); Box.Focus(); }
             Search();
             await Finder.LoadApps(); // a lista da vez anterior ja serve enquanto isto roda
             if (!Leaving) AppsLoaded();

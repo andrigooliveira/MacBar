@@ -64,13 +64,19 @@ public static class Theme
     {
         IsLight = Read();
         _faded = Faded();
+        Paint(app.Resources, IsLight);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Poe as cores claras ou escuras. Uma janela com cor de fundo propria pode precisar das contrarias as do tema.</summary>
+    public static void Paint(ResourceDictionary target, bool asLight)
+    {
         foreach (var (key, dark, light) in Colors)
         {
-            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(IsLight ? light : dark));
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(asLight ? light : dark));
             if (_faded.Contains(key)) brush.Opacity = 0.35;
             brush.Freeze();
-            app.Resources[key] = brush;
+            target[key] = brush;
         }
-        Changed?.Invoke();
     }
 }

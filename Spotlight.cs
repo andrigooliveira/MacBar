@@ -22,6 +22,7 @@ public sealed class HitRow : Border
         Background = Brushes.Transparent;
         _name = Kit.Text(hit.Name, 14);
         _detail = Kit.Text(hit.Detail, 11.5);
+        if (hit.Detail == "") _detail.Visibility = Visibility.Collapsed; // o nome fica no meio da linha
         FrameworkElement icon;
         if (Glyph(hit.Kind) is { } glyph) icon = _glyph = Kit.Glyph(glyph, 20);
         else
@@ -43,8 +44,8 @@ public sealed class HitRow : Border
 
     static async void LoadIcon(Image image, Hit hit)
     {
-        // Programa: usa o pack da dock. Arquivo: o icone vem do disco, sem travar a digitacao.
-        if (hit.Kind == HitKind.App) image.Source = new DockItem(hit.Key, hit.Name).Icon;
+        // Programa: usa o pack da dock e fica guardado. Arquivo: o icone vem do disco, sem travar a digitacao.
+        if (hit.Kind == HitKind.App) AppIcons.Show(image, hit.Key, hit.Name);
         else image.Source = await Task.Run(() => ShellApi.Icon(hit.Key, 64));
     }
 

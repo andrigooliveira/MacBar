@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace MacBar;
 
@@ -19,9 +20,25 @@ public partial class SettingsWindow : Window
         VersionText.Text = $"Versão {Updater.Current}";
         GlassBox.IsEnabled = GlassPane.Supported;
         PaintGlassRows();
+        WatchSample();
         Settings.Changed += PaintGlassRows;
         Theme.Changed += PaintTitleBar;
         Closed += (_, _) => { Theme.Changed -= PaintTitleBar; Settings.Changed -= PaintGlassRows; _open = null; };
+    }
+
+    readonly DispatcherTimer _sample = new() { Interval = TimeSpan.FromMilliseconds(90) };
+
+    /// <summary>Com a amostra ligada, cada ajuste do iniciar aparece na hora.</summary>
+    void WatchSample()
+    {
+        bool Wanted() => SampleBox.IsChecked == true && StartLookTab.IsSelected && WindowState != WindowState.Minimized;
+        _sample.Tick += (_, _) => { _sample.Stop(); Launchpad.Sample(Wanted() ? this : null); };
+        SampleBox.Click += (_, _) => _sample.Start();
+        Tabs.SelectionChanged += (_, _) => _sample.Start();
+        StateChanged += (_, _) => _sample.Start();
+        Settings.Changed += Again;
+        Closed += (_, _) => { Settings.Changed -= Again; _sample.Stop(); Launchpad.Sample(null); };
+        void Again() { if (Wanted()) { _sample.Stop(); _sample.Start(); } }
     }
 
     void PaintGlassRows() => GlassRows.Visibility = GlassPlaces.Visibility = GlassPane.Active ? Visibility.Visible : Visibility.Collapsed;
@@ -46,6 +63,8 @@ public partial class SettingsWindow : Window
     }
 
     void OnBarPreset(object s, RoutedEventArgs e) => Settings.Current.UseBarPreset((string)((FrameworkElement)s).Tag);
+    void OnStartPreset(object s, RoutedEventArgs e) => Settings.Current.UseStartPreset((string)((FrameworkElement)s).Tag);
+    void OnResetStart(object s, RoutedEventArgs e) => Settings.Current.ResetStart();
     void OnResetBar(object s, RoutedEventArgs e) => Settings.Current.ResetBar();
     void OnResetGlass(object s, RoutedEventArgs e) => Settings.Current.ResetGlass();
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);

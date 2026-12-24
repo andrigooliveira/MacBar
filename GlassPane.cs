@@ -162,7 +162,7 @@ public sealed class GlassPane : FrameworkElement
         _glass.Shape = new(pane.Width, pane.Height, corner, Math.Min(s.GlassBezel * scale, Math.Min(pane.Width, pane.Height) * 0.45));
         _glass.Map = new((pane.Left - _seen.Left) / w, (pane.Top - _seen.Top) / h, 1 / w, 1 / h);
         _glass.Lens = new(s.GlassDepth * strength, s.GlassDispersion, bar ? 100 : 0, bar ? 100 : 0);
-        var tint = Ui.ColorOf(Role switch { GlassRole.Dock => s.ShelfColor, GlassRole.Bar => s.BarColor, _ => "Auto" }) ?? (Theme.IsLight ? Colors.White : Color.FromRgb(0x18, 0x18, 0x1C));
+        var tint = Ui.ColorOf(Role switch { GlassRole.Dock => s.ShelfColor, GlassRole.Bar => s.BarColor, GlassRole.Start => s.StartColor, _ => "Auto" }) ?? (Theme.IsLight ? Colors.White : Color.FromRgb(0x18, 0x18, 0x1C));
         // Paineis tem texto pequeno: precisam de mais cor para dar leitura.
         var amount = Floats ? 0.55 + 0.45 * s.GlassTint : s.GlassTint;
         _glass.Tint = new(tint.R / 255.0, tint.G / 255.0, tint.B / 255.0, amount);

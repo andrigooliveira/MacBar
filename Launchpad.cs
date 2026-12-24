@@ -20,21 +20,26 @@ public sealed class LaunchTile : Border
     public LaunchTile(Hit app)
     {
         App = app;
-        var size = Settings.Current.StartIcon;
+        var s = Settings.Current;
         CornerRadius = new(12);
-        Padding = new(4, 9, 4, 4);
+        Padding = new(4, 9, 4, s.StartNames ? 4 : 9);
         Background = Brushes.Transparent;
-        var icon = Kit.Picture(null, size);
+        var icon = Kit.Picture(null, s.StartIcon);
         AppIcons.Show(icon, app.Key, app.Name);
-        var name = Kit.Text(app.Name, 12);
-        name.TextWrapping = TextWrapping.Wrap;
-        name.TextAlignment = TextAlignment.Center;
-        name.VerticalAlignment = VerticalAlignment.Top;
-        name.Height = 33; // duas linhas
-        name.Margin = new(0, 6, 0, 0);
-        Child = new StackPanel { Children = { icon, name } };
+        var stack = new StackPanel { Children = { icon } };
+        if (s.StartNames)
+        {
+            var name = Kit.Text(app.Name, s.StartText);
+            name.TextWrapping = TextWrapping.Wrap;
+            name.TextAlignment = TextAlignment.Center;
+            name.VerticalAlignment = VerticalAlignment.Top;
+            name.Height = Math.Ceiling(s.StartText * 2.75); // duas linhas
+            name.Margin = new(0, 6, 0, 0);
+            stack.Children.Add(name);
+        }
+        Child = stack;
         ToolTip = app.Name;
-        ToolTipService.SetInitialShowDelay(this, 900);
+        ToolTipService.SetInitialShowDelay(this, s.StartNames ? 900 : 250);
         AutomationProperties.SetName(this, app.Name);
     }
 
@@ -50,9 +55,11 @@ public sealed class LaunchTile : Border
 /// </summary>
 public sealed partial class Launchpad : SearchWindow
 {
-    const double Side = 18, BodyHeight = 432;
+    const double Side = 18, FooterHeight = 58;
 
-    readonly UniformGrid _pinGrid = new(), _allGrid = new(), _recentGrid = new() { Columns = 2 };
+    readonly UniformGrid _pinGrid = new(), _recentGrid = new() { Columns = 2 };
+    readonly StackPanel _allList = new();
+    readonly List<FrameworkElement> _allItems = [];
     readonly StackPanel _recent = new() { Visibility = Visibility.Collapsed, Margin = new(0, 10, 0, 0) };
     readonly ScrollViewer _home, _all;
     readonly List<Pin> _pins;
@@ -60,13 +67,13 @@ public sealed partial class Launchpad : SearchWindow
     FrameworkElement? _chosen;
     bool _showAll;
 
-    Launchpad() : base("Iniciar", "Buscar apps, arquivos e ajustes", 17, 52, BodyHeight)
+    /// <summary>Sem live, e so uma amostra para os ajustes: nao pega o foco nem o mouse.</summary>
+    Launchpad(bool live) : base("Iniciar", "Buscar apps, arquivos e ajustes", 17, 52, double.PositiveInfinity, live)
     {
         var s = Settings.Current;
         var (m, scale) = Native.PrimaryMonitor();
-        var columns = (int)s.StartColumns;
-        _pinGrid.Columns = _allGrid.Columns = columns;
-        var inner = Math.Min(columns * (s.StartIcon + 56), m.Width / scale - 2 * Side - 40);
+        _pinGrid.Columns = (int)s.StartColumns;
+        var inner = Math.Clamp(s.StartColumns * (s.StartIcon + s.StartSpacing), 380, m.Width / scale - 2 * Side - 40);
         Width = inner + 2 * Side + 2 * Halo;
 
         (_pins, _fresh) = StartPins.Load();
@@ -76,26 +83,54 @@ public sealed partial class Launchpad : SearchWindow
         _recent.Children.Add(Kit.Section("Arquivos recentes"));
         _recent.Children.Add(_recentGrid);
         _home = Page(new StackPanel { Children = { pinned, _pinGrid, _recent } });
-        _all = Page(new StackPanel { Children = { every, _allGrid } });
+        _all = Page(new StackPanel { Children = { every, _allList } });
 
         var body = new Grid { Children = { _home, _all, Hits.View } };
         var line = Kit.Divider();
         line.Margin = new(0, 0, 0, 10);
-        var root = Kit.Surface(new StackPanel { Children = { Field, line, body, Footer() } }, new(Halo), role: GlassRole.Start).Root;
-        root.Opacity = 0;
-        root.Loaded += (_, _) => root.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(110)));
+        var footer = Footer();
+        var root = Kit.Surface(new StackPanel { Children = { Field, line, body, footer } }, new(Halo), role: GlassRole.Start, corner: s.StartCorner, fill: Fill()).Root;
+        if (live && s.StartFade != StartFade.None)
+        {
+            root.Opacity = 0;
+            root.Loaded += (_, _) => root.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds((int)s.StartFade)));
+        }
+        root.IsHitTestVisible = live;
         Content = root;
 
-        // Encosta logo acima da dock.
+        // Encosta logo acima da dock, ou fica no meio da tela.
         var floor = m.Bottom / scale - (Application.Current.Windows.OfType<Dock>().FirstOrDefault()?.Reserved ?? 0) - 12;
-        const double chrome = 52 + 11 + 58 + 2; // campo, linha, rodape e contorno
-        body.Height = Math.Clamp(floor - m.Top / scale - 40 - chrome, 200, BodyHeight);
-        Top = floor - body.Height - chrome - Halo;
-        Left = s.StartPlace == StartPlace.Left ? m.Left / scale + 12 - Halo : m.Left / scale + (m.Width / scale - Width) / 2;
+        var ceiling = m.Top / scale + 40;
+        var chrome = 52 + 11 + footer.Height + 2; // campo, linha, rodape e contorno
+        body.Height = Math.Clamp(floor - ceiling - chrome, 200, s.StartHeight);
+        var height = body.Height + chrome;
+        Top = (s.StartPlace == StartPlace.Middle ? Math.Max(ceiling, Math.Min((m.Top + m.Bottom) / 2.0 / scale - height / 2, floor - height)) : floor - height) - Halo;
+        Left = s.StartPlace switch
+        {
+            StartPlace.Left => m.Left / scale + 12 - Halo,
+            StartPlace.Right => m.Right / scale - 12 + Halo - Width,
+            _ => m.Left / scale + (m.Width / scale - Width) / 2
+        };
 
         DrawPins();
-        ShowAll(false);
+        ShowAll(s.StartPage == StartPage.All);
         if (s.StartRecents) DrawRecent();
+    }
+
+    /// <summary>O fundo escolhido, com os textos na cor que da leitura sobre ele. null segue o tema.</summary>
+    SolidColorBrush? Fill()
+    {
+        var s = Settings.Current;
+        var own = Ui.ColorOf(s.StartColor);
+        if (own is { } c)
+        {
+            var bright = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255 > 0.6;
+            if (bright != Theme.IsLight) Theme.Paint(Resources, bright);
+        }
+        else if (s.StartOpacity == new Settings().StartOpacity) return null;
+        var color = own ?? ((SolidColorBrush)Application.Current.Resources["FlyoutBrush"]).Color;
+        color.A = (byte)(s.StartOpacity * 255);
+        return new(color);
     }
 
     static ScrollViewer Page(StackPanel content)
@@ -116,7 +151,7 @@ public sealed partial class Launchpad : SearchWindow
     void ShowAll(bool all)
     {
         _showAll = all;
-        if (all && _allGrid.Children.Count == 0) DrawAll();
+        if (all && _allItems.Count == 0) DrawAll();
         Searched();
     }
 
@@ -151,13 +186,40 @@ public sealed partial class Launchpad : SearchWindow
     void DrawAll()
     {
         Choose(null);
-        _allGrid.Children.Clear();
-        foreach (var app in Finder.Apps) _allGrid.Children.Add(Tile(app));
+        _allList.Children.Clear();
+        _allItems.Clear();
+        var s = Settings.Current;
+        // Fora da ordem por letra, tudo cai em um grupo so, sem titulo.
+        foreach (var group in Finder.Apps.GroupBy(a => s.StartList == StartList.Letters ? Finder.Letter(a.Name) : ""))
+        {
+            if (group.Key != "")
+            {
+                var title = Kit.Section(group.Key);
+                title.Margin = new(6, _allItems.Count > 0 ? 12 : 0, 0, 4);
+                _allList.Children.Add(title);
+            }
+            var grid = new UniformGrid { Columns = s.StartList == StartList.Rows ? Width > 700 ? 3 : 2 : (int)s.StartColumns };
+            foreach (var app in group)
+            {
+                FrameworkElement item = s.StartList == StartList.Rows ? Row(app) : Tile(app);
+                _allItems.Add(item);
+                grid.Children.Add(item);
+            }
+            _allList.Children.Add(grid);
+        }
+    }
+
+    HitRow Row(Hit app)
+    {
+        var row = new HitRow(app with { Detail = "" }, "");
+        Pickable(row, () => Launch(app));
+        row.MouseRightButtonUp += (_, _) => TileMenu(app);
+        return row;
     }
 
     async void DrawRecent()
     {
-        var files = await Finder.RecentFiles(6);
+        var files = await Finder.RecentFiles((int)Settings.Current.StartRecentCount);
         if (Leaving || files.Count == 0) return;
         foreach (var file in files)
         {
@@ -222,7 +284,7 @@ public sealed partial class Launchpad : SearchWindow
     void Step(Key key)
     {
         var page = _showAll ? _all : _home;
-        var items = (_showAll ? _allGrid.Children.Cast<FrameworkElement>() : _pinGrid.Children.Cast<FrameworkElement>().Concat(_recentGrid.Children.Cast<FrameworkElement>())).ToList();
+        var items = (_showAll ? _allItems : _pinGrid.Children.Cast<FrameworkElement>().Concat(_recentGrid.Children.Cast<FrameworkElement>())).ToList();
         if (items.Count == 0) return;
         Rect Area(FrameworkElement e) => e.TransformToAncestor((Visual)page.Content).TransformBounds(new(e.RenderSize));
         var next = items[0];
@@ -246,25 +308,32 @@ public sealed partial class Launchpad : SearchWindow
 
     // ---- Rodape ----
 
-    DockPanel Footer()
+    FrameworkElement Footer()
     {
+        var s = Settings.Current;
         var photo = new Ellipse { Width = 30, Height = 30, Fill = Photo() ?? (Brush)Application.Current.Resources["CircleBrush"] };
         var name = Kit.Text(Account.DisplayName, 13);
         name.Margin = new(10, 0, 4, 0);
         var account = Quiet(Kit.Row(Kit.Line(photo, name), "Sua conta", () => Leave(() => Ui.Run("ms-settings:yourinfo"))));
         account.HorizontalAlignment = HorizontalAlignment.Left;
-        Button Side(string glyph, string label, Action click)
+        var buttons = new List<UIElement>();
+        Button Side(bool wanted, string glyph, string label, Action click)
         {
             var b = Quiet(Kit.Round(glyph, label, click, 34));
             b.Margin = new(4, 0, 0, 0);
+            if (wanted) buttons.Add(b);
             return b;
         }
+        Side(s.StartHome, "\uE8B7", "Pasta pessoal", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+        Side(s.StartDocuments, "\uE8A5", "Documentos", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
+        Side(s.StartDownloads, "\uE896", "Downloads", () => Leave(() => Ui.Run("explorer.exe", "shell:Downloads")));
+        Side(s.StartGear, "\uE713", "Configurações do Windows", () => Leave(() => Ui.Run("ms-settings:")));
         Button? power = null;
-        power = Side("\uE7E8", "Energia", () => PowerMenu(power!));
-        var line = Kit.Line(null, account,
-            Side("\uE8B7", "Pasta pessoal", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)))),
-            Side("\uE713", "Configurações do Windows", () => Leave(() => Ui.Run("ms-settings:"))), power);
-        line.Height = 58;
+        power = Side(s.StartPower, "\uE7E8", "Energia", () => PowerMenu(power!));
+        if (!s.StartAccount && buttons.Count == 0) return new Border { Height = 10 };
+        if (!s.StartAccount) account.Visibility = Visibility.Hidden;
+        var line = Kit.Line(null, account, [.. buttons]);
+        line.Height = FooterHeight;
         line.Margin = new(12, 0, 14, 0);
         return line;
     }
@@ -304,7 +373,7 @@ public sealed partial class Launchpad : SearchWindow
 
     // ---- Abrir e fechar ----
 
-    static Launchpad? _open;
+    static Launchpad? _open, _sample;
     static long _closedAt;
 
     public static bool IsOpen => _open is not null;
@@ -329,10 +398,28 @@ public sealed partial class Launchpad : SearchWindow
         else if (Environment.TickCount64 - _closedAt > 400) Toggle();
     }
 
+    /// <summary>Amostra ao lado da janela de ajustes, refeita a cada mudanca. beside null a fecha.</summary>
+    public static void Sample(Window? beside)
+    {
+        var old = _sample;
+        _sample = null;
+        if (beside is not null)
+        {
+            _sample = new(live: false);
+            var left = beside.Left - _sample.Width + Halo - 12;
+            var (m, scale) = Native.PrimaryMonitor();
+            _sample.Left = left + Halo >= m.Left / scale ? left : beside.Left + beside.ActualWidth - Halo + 12;
+            _sample.Top = Math.Max(m.Top / scale + 30, beside.Top) - Halo;
+            _sample.Show();
+        }
+        // A antiga so sai com a nova ja desenhada, para nao piscar.
+        if (old is not null) old.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, old.CloseOnce);
+    }
+
     public static void Toggle()
     {
         if (_open is { } open) { open.CloseOnce(); return; }
-        _open = new();
+        _open = new(live: true);
         _open.Closed += (_, _) => { _open = null; _closedAt = Environment.TickCount64; };
         _open.Show();
     }
