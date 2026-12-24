@@ -63,10 +63,10 @@ public static class Updater
         return new(version, json.GetProperty("notas").GetString() ?? "", new($"{Releases}download/v{version}/MacBar.zip"), hash);
     }
 
-    /// <summary>Baixa, confere e troca os arquivos. O app aberto segue na versao antiga ate reiniciar.</summary>
-    public static async Task Install(Release release, Action<double>? progress = null)
+    /// <summary>Baixa, confere e troca os arquivos. O app aberto segue na versao antiga ate reiniciar. false se ja havia uma instalacao em andamento.</summary>
+    public static async Task<bool> Install(Release release, Action<double>? progress = null)
     {
-        if (Installing) return;
+        if (Installing) return false;
         Installing = true;
         var staging = Path.Combine(Folder, NewPrefix + DateTime.Now.Ticks);
         try
@@ -83,6 +83,7 @@ public static class Updater
                 Swap(staging);
                 TellWindows(release.Version);
             });
+            return true;
         }
         finally
         {
@@ -213,8 +214,8 @@ public sealed class UpdatePanel : StackPanel
             status.Text = "Baixando…";
             try
             {
-                await Updater.Install(release, p => status.Text = p < 1 ? $"Baixando… {p:P0}" : "Instalando…");
-                Updater.Restart();
+                if (await Updater.Install(release, p => status.Text = p < 1 ? $"Baixando… {p:P0}" : "Instalando…")) Updater.Restart();
+                else status.Text = "A atualização já está sendo instalada.";
             }
             catch (Exception e) when (Updater.IsExpected(e))
             {

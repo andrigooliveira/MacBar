@@ -17,6 +17,9 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         DataContext = Settings.Current;
         VersionText.Text = $"Versão {Updater.Current}";
+        OfferUpdate();
+        Updater.Found += OfferUpdate;
+        Closed += (_, _) => Updater.Found -= OfferUpdate;
         GlassBox.IsEnabled = GlassPane.Supported;
         PaintGlassRows();
         WatchSample();
@@ -69,16 +72,51 @@ public partial class SettingsWindow : Window
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
     void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
 
-    async void OnCheckUpdate(object s, RoutedEventArgs e)
+    /// <summary>Procura; se ja achou, o mesmo botao baixa e instala.</summary>
+    void OnCheckUpdate(object s, RoutedEventArgs e)
+    {
+        if (Updater.Installing) return;
+        if (Updater.Available is { } release) InstallUpdate(release); else CheckUpdate();
+    }
+
+    async void CheckUpdate()
     {
         UpdateNow.IsEnabled = false;
         UpdateNow.Content = "Procurando…";
-        try { UpdateNow.Content = await Updater.Check() is { } release ? $"{release.Version} disponível: veja a seta na barra" : "Você está na última versão"; }
-        catch (Exception x) when (Updater.IsExpected(x)) 
+        try { if (await Updater.Check() is null) UpdateNow.Content = "Você está na última versão"; }
+        catch (Exception x) when (Updater.IsExpected(x))
         {
             UpdateNow.Content = x is HttpRequestException { StatusCode: not null } ? "GitHub ocupado. Tentar mais tarde" : "Sem conexão. Tentar de novo";
         }
         UpdateNow.IsEnabled = true;
+        OfferUpdate();
+    }
+
+    /// <summary>Com uma versao nova a vista, o botao passa a instalar.</summary>
+    void OfferUpdate()
+    {
+        if (Updater.Available is not { } release) return;
+        VersionText.Text = $"Versão {Updater.Current}, com a {release.Version} disponível";
+        UpdateNow.Content = Updater.Installing ? "Instalando…" : "Baixar e instalar";
+        UpdateNow.IsHitTestVisible = !Updater.Installing; // desligado de vez, o progresso ficaria apagado
+        UpdateNow.SetResourceReference(BackgroundProperty, "Accent");
+        UpdateNow.Foreground = System.Windows.Media.Brushes.White;
+    }
+
+    async void InstallUpdate(Release release)
+    {
+        UpdateNow.IsHitTestVisible = false;
+        UpdateNow.Content = "Baixando…";
+        try
+        {
+            if (await Updater.Install(release, p => UpdateNow.Content = p < 1 ? $"Baixando… {p:P0}" : "Instalando…")) Updater.Restart();
+        }
+        catch (Exception x) when (Updater.IsExpected(x))
+        {
+            OfferUpdate();
+            VersionText.ToolTip = VersionText.Text = "Não deu para atualizar: " + x.Message;
+            UpdateNow.Content = "Tentar de novo";
+        }
     }
 
     /// <summary>O proprio usuario poe ali um atalho; o app nao se registra sozinho.</summary>
