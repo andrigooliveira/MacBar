@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 
 namespace MacBar;
 
@@ -80,6 +81,7 @@ public static class Updater
                 ZipFile.ExtractToDirectory(zip, staging);
                 if (!File.Exists(Path.Combine(staging, "MacBar.exe"))) throw new InvalidDataException("O pacote veio incompleto.");
                 Swap(staging);
+                TellWindows(release.Version);
             });
         }
         finally
@@ -135,6 +137,18 @@ public static class Updater
             }
             throw;
         }
+    }
+
+    /// <summary>Quem usou o instalador aparece em Aplicativos instalados: la tambem muda a versao.</summary>
+    static void TellWindows(Version version)
+    {
+        try
+        {
+            using var entry = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBar", true);
+            if (entry?.GetValue("InstallLocation") is string folder && Path.TrimEndingDirectorySeparator(folder).Equals(Path.TrimEndingDirectorySeparator(Folder), StringComparison.OrdinalIgnoreCase))
+                entry.SetValue("DisplayVersion", version.ToString());
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException) { } // so um rotulo
     }
 
     /// <summary>Apaga o que sobrou da versao anterior.</summary>

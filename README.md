@@ -5,7 +5,7 @@
 Dock e barra superior no estilo do macOS para o Windows. Esconde a barra de tarefas e põe as duas no monitor principal.
 Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 
-**[⬇ Baixar o MacBar](https://github.com/andrigooliveira/MacBar/releases/latest/download/MacBar.zip)** · precisa do [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (x64)
+**[⬇ Baixar o instalador](https://github.com/andrigooliveira/MacBar/releases/latest/download/MacBar-Instalador.exe)** · ou o [zip sem instalador](https://github.com/andrigooliveira/MacBar/releases/latest/download/MacBar.zip)
 
 ## O que tem
 
@@ -17,6 +17,17 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 - **Ajustes:** tamanho, cores, comportamento e atalhos, com tema claro e escuro.
 
 ## Instalar
+
+1. Baixe e abra o [MacBar-Instalador.exe](https://github.com/andrigooliveira/MacBar/releases/latest/download/MacBar-Instalador.exe).
+2. Escolha a pasta, se quer atalho na área de trabalho e se o MacBar abre com o Windows.
+3. Clique em **Instalar**. Se faltar o .NET 11, o instalador baixa da Microsoft e o Windows pede sua permissão.
+
+O instalador não tem assinatura digital, então o Windows pode avisar que o editor é desconhecido.
+Iniciar com o Windows é só um atalho na pasta Inicializar: para desligar, apague o atalho.
+
+Para remover, abra o `Desinstalar.exe` na pasta do MacBar ou use **Aplicativos instalados** do Windows. Seus ajustes ficam, a não ser que você peça para removê-los também.
+
+### Sem instalador
 
 1. Instale o [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (x64).
 2. Baixe o `MacBar.zip` da [última versão](https://github.com/andrigooliveira/MacBar/releases/latest) e extraia em uma pasta sua, como `%USERPROFILE%\MacBar`.
@@ -32,6 +43,8 @@ Precisa do Windows 10 (2004) ou mais novo e do SDK do .NET 11.
 dotnet build MacBar.csproj -c Release
 .\bin\Release\MacBar.exe
 ```
+
+O instalador fica em `instalador/`, usa o .NET Framework que já vem no Windows e é montado pelo `publicar.ps1`.
 
 | Comando | O que faz |
 |---|---|
