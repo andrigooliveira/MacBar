@@ -13,6 +13,7 @@ $out = Join-Path ([IO.Path]::GetTempPath()) "MacBar-$Version-$(Get-Random)"
 New-Item -ItemType Directory "$out\app" | Out-Null
 # OutDir a parte: a pasta bin fica travada enquanto o MacBar estiver aberto.
 Invoke-Step { dotnet publish $project -c Release --no-self-contained -p:DebugType=none "-p:OutDir=$out/bin/" -o "$out\app" }
+Remove-Item "$out\app\*.pdb" # simbolos de depuracao das bibliotecas: 100 MB sem uso
 Compress-Archive "$out\app\*" "$out\MacBar.zip"
 # E por este arquivo que o app descobre a versao nova.
 $info = [ordered]@{ versao = $Version; notas = $Notes; sha256 = (Get-FileHash "$out\MacBar.zip" -Algorithm SHA256).Hash.ToLower() }

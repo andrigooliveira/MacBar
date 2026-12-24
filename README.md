@@ -40,12 +40,14 @@ dotnet build MacBar.csproj -c Release
 
 ## Personalizar
 
-- **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita PNG, ICO, JPG, WebP e BMP.
+- **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita SVG, PNG, ICO, JPG, WebP e BMP.
 - **Telas OLED:** em **Ajustes > Barra**, ligue **Recolher a barra**. Ela some por inteiro e desce quando o mouse encosta no topo.
 
 ## Animações das janelas
 
-Com o mod [MacOS Minimize Animation](https://windhawk.net/mods/macos-minimize-animation) (3.3 ou mais novo) do Windhawk, as janelas saem do ícone na dock ao abrir e voltam para ele ao minimizar. Sem o mod, valem as animações do Windows.
+Com o **Efeito gênio**, as janelas saem do ícone na dock ao abrir e escorrem de volta para ele ao minimizar e fechar, como no macOS. Liga, desliga e muda a duração em **Ajustes > Uso da dock**. Precisa do Windows 11; enquanto está ligado, maximizar não usa a animação do Windows.
+
+Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animações apareceriam ao mesmo tempo.
 
 ## Atalhos
 

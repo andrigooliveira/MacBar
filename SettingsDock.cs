@@ -3,6 +3,8 @@ namespace MacBar;
 /// <summary>Personalizacao da dock.</summary>
 public sealed partial class Settings
 {
+    bool _genie = true;
+    double _genieTime = 480;
     double _spacing = 10, _thickness = 72, _edgeGap = 6, _cornerRadius = 20, _reach = 150, _shelfOpacity = 0.47, _slideTime = 220, _hideDelay, _endSpace = 28, _previewDelay = 350, _peekDelay = 200;
     DockAlignment _alignment = DockAlignment.Center;
     IndicatorStyle _indicator = IndicatorStyle.Dot;
@@ -48,6 +50,9 @@ public sealed partial class Settings
     /// <summary>Visao grande ao parar o mouse em uma miniatura.</summary>
     public bool WindowPeek { get => _windowPeek; set => Set(ref _windowPeek, value); }
     public double PeekDelay { get => _peekDelay; set => Set(ref _peekDelay, Math.Clamp(value, 0, 1500)); }
+    /// <summary>As janelas saem do icone e voltam para ele, como no Mac.</summary>
+    public bool Genie { get => _genie; set => Set(ref _genie, value); }
+    public double GenieTime { get => _genieTime; set => Set(ref _genieTime, Math.Clamp(value, 200, 1200)); }
     public double SlideTime { get => _slideTime; set => Set(ref _slideTime, Math.Clamp(value, 0, 800)); }
     public double HideDelay { get => _hideDelay; set => Set(ref _hideDelay, Math.Clamp(value, 0, 3000)); }
     public bool ShowWithStart { get => _showWithStart; set => Set(ref _showWithStart, value); }
@@ -66,7 +71,8 @@ public sealed partial class Settings
     [
         nameof(DockHiding), nameof(IconPack), nameof(Alignment), nameof(ShowStart), nameof(ShowTrash), nameof(ShowRunning), nameof(ShowNames),
         nameof(ShowWithStart), nameof(SlideTime), nameof(HideDelay), nameof(ClickActive), nameof(MiddleClickOpens), nameof(Bounce), nameof(LockDock),
-        nameof(WindowPreviews), nameof(PreviewDelay), nameof(WindowPeek), nameof(PeekDelay)
+        nameof(WindowPreviews), nameof(PreviewDelay), nameof(WindowPeek), nameof(PeekDelay),
+        nameof(Genie), nameof(GenieTime)
     ];
 
     void Reset(IEnumerable<string> names)

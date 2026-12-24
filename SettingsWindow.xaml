@@ -226,6 +226,12 @@
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Espera para ampliar"/><TextBlock Style="{StaticResource Value}" Text="{Binding PeekDelay, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="0" Maximum="1500" TickFrequency="50" IsSnapToTickEnabled="True" AutomationProperties.Name="Espera para ampliar" Value="{Binding PeekDelay}"/></DockPanel>
         </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Animação das janelas"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel ToolTip="Vale para abrir, minimizar, restaurar e fechar."><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.minimize}"/><TextBlock Style="{StaticResource Label}" Text="Efeito gênio"/><CheckBox AutomationProperties.Name="Efeito gênio" IsChecked="{Binding Genie}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.speed}"/><TextBlock Style="{StaticResource Label}" Text="Duração"/><TextBlock Style="{StaticResource Value}" Text="{Binding GenieTime, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="200" Maximum="1200" SmallChange="20" LargeChange="100" TickFrequency="20" IsSnapToTickEnabled="True" AutomationProperties.Name="Duração do efeito gênio" Value="{Binding GenieTime}"/></DockPanel>
+        </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Esconder"/>
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.hide}"/><TextBlock Style="{StaticResource Label}" Text="Quando"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">

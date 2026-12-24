@@ -68,7 +68,7 @@ public static partial class Native
         var ex = GetWindowLongPtrW(h, GWL_EX).ToInt64();
         var secondary = (ex & (EX_TOOLWINDOW | EX_NOACTIVATE)) != 0 || GetWindow(h, 4) != IntPtr.Zero;
         if (secondary && (ex & EX_APPWINDOW) == 0) return false;
-        if (DwmGetWindowAttribute(h, DWMWA_CLOAKED, out int cloaked, 4) == 0 && cloaked != 0) return false;
+        if (DwmGetWindowAttribute(h, DWMWA_CLOAKED, out int cloaked, 4) == 0 && cloaked != 0 && !WindowGenie.Hides(h)) return false;
         return TitleOf(h).Length > 0;
     }
 

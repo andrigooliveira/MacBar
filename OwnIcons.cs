@@ -4,6 +4,8 @@ using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using SkiaSharp;
+using Svg.Skia;
 
 namespace MacBar;
 
@@ -23,6 +25,7 @@ public static class OwnIcons
     /// <summary>Copia a imagem, para o original poder mudar de lugar. Lanca uma excecao de IsExpected se nao der.</summary>
     public static void Set(string key, string source)
     {
+        if (Path.GetExtension(source).Equals(".svg", StringComparison.OrdinalIgnoreCase)) { SetVector(key, source); return; }
         BitmapSource image;
         using (var stream = File.OpenRead(source))
         {
@@ -33,16 +36,39 @@ public static class OwnIcons
         if (scale < 1) image = new TransformedBitmap(image, new ScaleTransform(scale, scale));
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(image));
+        Write(key, encoder.Save);
+    }
+
+    /// <summary>Desenha o vetor direto no tamanho maior, para nao perder nitidez.</summary>
+    static void SetVector(string key, string source)
+    {
+        using var svg = new SKSvg();
+        if (svg.Load(source) is not { } picture || picture.CullRect is not { Width: > 0, Height: > 0 } area)
+            throw new NotSupportedException("O SVG está vazio ou não tem tamanho.");
+        var scale = MaxSize / Math.Max(area.Width, area.Height);
+        using var bitmap = new SKBitmap(Math.Max(1, (int)Math.Round(area.Width * scale)), Math.Max(1, (int)Math.Round(area.Height * scale)));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.Transparent);
+            canvas.Scale(scale);
+            canvas.Translate(-area.Left, -area.Top);
+            canvas.DrawPicture(picture);
+        }
+        Write(key, file => bitmap.Encode(file, SKEncodedImageFormat.Png, 100));
+    }
+
+    static void Write(string key, Action<Stream> save)
+    {
         Directory.CreateDirectory(Folder);
         var tmp = FileOf(key) + ".tmp";
-        using (var file = File.Create(tmp)) encoder.Save(file);
+        using (var file = File.Create(tmp)) save(file);
         File.Move(tmp, FileOf(key), true);
     }
 
     public static void Clear(string key) => File.Delete(FileOf(key));
 
     public static bool IsExpected(Exception e) =>
-        e is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or ArgumentException or OverflowException or System.Runtime.InteropServices.COMException;
+        e is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or System.Xml.XmlException or ArgumentException or OverflowException or System.Runtime.InteropServices.COMException;
 }
 
 public partial class Dock
@@ -59,7 +85,7 @@ public partial class Dock
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = $"Ícone de {item.Name}",
-            Filter = "Imagens (*.png;*.ico;*.jpg;*.webp;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.webp;*.bmp"
+            Filter = "Imagens (*.svg;*.png;*.ico;*.jpg;*.webp;*.bmp)|*.svg;*.png;*.ico;*.jpg;*.jpeg;*.webp;*.bmp"
         };
         if (dialog.ShowDialog(this) == true) ChangeIcon(item, () => OwnIcons.Set(item.Key, dialog.FileName));
     }

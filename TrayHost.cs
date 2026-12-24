@@ -142,7 +142,11 @@ public static class TrayHost
     static void Watch(DispatcherTimer timer)
     {
         var now = Environment.TickCount64;
-        _lost |= KeepFirst();
+        if (Monitor.TryEnter(Turn)) // ocupado: a janela saiu da frente de proposito
+        {
+            _lost |= KeepFirst();
+            Monitor.Exit(Turn);
+        }
         var starting = now - _started < StartTime;
         if (!starting && timer.Interval.TotalMilliseconds < Interval) timer.Interval = TimeSpan.FromMilliseconds(Interval);
         if (!_lost || now - _askedAt < Settle) return;
@@ -169,6 +173,26 @@ public static class TrayHost
         if (_window == IntPtr.Zero || Native.FindWindowW(ClassName, null) == _window) return false;
         Native.SetWindowPos(_window, Native.HWND_TOPMOST, 0, 0, 0, 0, noSize | noMove | Native.SWP_NOACTIVATE);
         return true;
+    }
+
+    static readonly object Turn = new();
+    sealed class Aside : IDisposable
+    {
+        public void Dispose()
+        {
+            _lost |= KeepFirst(); // algum app pode ter falado so com a outra bandeja
+            Monitor.Exit(Turn);
+        }
+    }
+
+    /// <summary>Deixa a bandeja do Windows na frente ate o Dispose.</summary>
+    public static IDisposable? StepAside()
+    {
+        const uint noSize = 1, noMove = 2;
+        if (_window == IntPtr.Zero || !IsWindow(_real)) return null;
+        Monitor.Enter(Turn);
+        Native.SetWindowPos(_window, _real, 0, 0, 0, 0, noSize | noMove | Native.SWP_NOACTIVATE);
+        return new Aside();
     }
 
     static IntPtr FindReal()

@@ -37,6 +37,7 @@ public static class Program
         using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName);
         using (Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"--watchdog {Environment.ProcessId}") { UseShellExecute = false })) { }
 
+        WindowGenie.RestoreFromFile();
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         Ui.LoadTheme(app);
         using var taskbar = new TaskbarController();
@@ -56,7 +57,7 @@ public static class Program
         catch (ArgumentException) { }
         using var mutex = new Mutex(false, MutexName);
         // Se outra instancia ja assumiu, a barra e responsabilidade dela.
-        if (Acquire(mutex, 0)) { TaskbarController.RestoreFromFile(); mutex.ReleaseMutex(); }
+        if (Acquire(mutex, 0)) { TaskbarController.RestoreFromFile(); WindowGenie.RestoreFromFile(); mutex.ReleaseMutex(); }
     }
 
     static bool Acquire(Mutex m, int ms)

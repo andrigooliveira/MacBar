@@ -41,6 +41,14 @@ public static partial class Native
         DwmSetWindowAttribute(h, cornerPreference, ref value, sizeof(int));
     }
 
+    /// <summary>Aparece, some e muda de tamanho na hora, sem as animacoes do Windows. Vale para janelas de outros apps.</summary>
+    public static void SkipTransitions(IntPtr h, bool on = true)
+    {
+        const int transitionsDisabled = 3;
+        var value = on ? 1 : 0;
+        DwmSetWindowAttribute(h, transitionsDisabled, ref value, sizeof(int));
+    }
+
     /// <summary>
     /// Liga uma janela a outra e diz a medida da imagem. Vale para as minimizadas: o Windows guarda a ultima imagem delas.
     /// Devolve zero se nao houver imagem, como em um app que ja abriu minimizado.

@@ -56,6 +56,7 @@ public partial class Dock : Window
         Native.MakeShellWindow(_hwnd);
         HwndSource.FromHwnd(_hwnd)!.AddHook(WndProc);
         StartGenie();
+        WindowGenie.Start(FindTarget);
         Place();
         Reserve();
         Hook(0x0003, 0x0003); // foreground
@@ -385,6 +386,7 @@ public partial class Dock : Window
         _autoHide.Stop();
         _previewTimer.Stop();
         StopGenie();
+        WindowGenie.Stop();
         Settings.Changed -= ApplySettings;
         Theme.Changed -= PaintShelf;
         IconPack.Changed -= ReloadIcons;

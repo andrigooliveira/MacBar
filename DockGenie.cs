@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Windows.Threading;
 
 namespace MacBar;
 
@@ -74,6 +75,24 @@ public partial class Dock
             x += width;
         }
         return IntPtr.Zero;
+    }
+
+    /// <summary>Para o genio do proprio MacBar, que chama de outra thread.</summary>
+    WindowGenie.Target? FindTarget(IntPtr window)
+    {
+        try
+        {
+            return Dispatcher.Invoke<WindowGenie.Target?>(() =>
+            {
+                var (m, scale) = Native.PrimaryMonitor();
+                var point = (long)IconPoint(window);
+                if (point == 0) point = (long)ToScreen(ShelfLeft + Shelf.ActualWidth * _size / 2, IconBottom + 26);
+                // Com a dock escondida, a janela entra pela borda da tela.
+                var to = new Native.POINT { X = (short)point, Y = _tucked ? m.Bottom : (short)(point >> 16) };
+                return new(to, 44 * _size * scale, Settings.Current.Blur ? _backdrop.Handle : _hwnd);
+            }, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMilliseconds(200));
+        }
+        catch (Exception e) when (e is TimeoutException or OperationCanceledException) { return null; } // a dock esta ocupada ou fechando
     }
 
     /// <summary>x na janela; up a partir da base da prateleira, antes do tamanho. Empacotado como x e y de 16 bits.</summary>

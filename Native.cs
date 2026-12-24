@@ -41,12 +41,19 @@ public static partial class Native
     public const uint EVENT_OBJECT_SHOW = 0x8002;
     public const int WM_DISPLAYCHANGE = 0x7E, WM_HOTKEY = 0x312, WM_DPICHANGED = 0x2E0;
     public const uint SWP_NOACTIVATE = 0x10;
-    public static readonly IntPtr HWND_TOPMOST = new(-1);
+    public static readonly IntPtr HWND_TOPMOST = new(-1), HWND_BOTTOM = new(1);
 
     public delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr l);
     public delegate void WinEventProc(IntPtr hook, uint ev, IntPtr hwnd, int obj, int child, uint thread, uint time);
 
-    [DllImport("shell32.dll")] public static extern UIntPtr SHAppBarMessage(uint msg, ref APPBARDATA data);
+    [DllImport("shell32.dll", EntryPoint = "SHAppBarMessage")] static extern UIntPtr SendAppBar(uint msg, ref APPBARDATA data);
+
+    /// <summary>Fala direto com o Explorer: pela nossa bandeja, os pedidos de espaco deste processo se perdem.</summary>
+    public static UIntPtr SHAppBarMessage(uint msg, ref APPBARDATA data)
+    {
+        using (TrayHost.StepAside()) return SendAppBar(msg, ref data);
+    }
+
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr l);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(string cls, string? name);
