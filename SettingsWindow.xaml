@@ -258,6 +258,8 @@
     </StackPanel></TabItem>
     <TabItem Header="Barra" Tag="{DynamicResource Icon.menu}"><StackPanel>
         <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel ToolTip="Some por inteiro, para não marcar telas OLED. Encoste o mouse no topo da tela para ela descer."><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.hide}"/><TextBlock Style="{StaticResource Label}" Text="Recolher a barra (protege telas OLED)"/><CheckBox AutomationProperties.Name="Recolher a barra" IsChecked="{Binding HideBar}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.menu}"/><TextBlock Style="{StaticResource Label}" Text="Juntar com os menus do Photoshop"/><CheckBox AutomationProperties.Name="Juntar com os menus do Photoshop" IsChecked="{Binding MergeAppMenus}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.clock}"/><TextBlock Style="{StaticResource Label}" Text="Segundos no relógio"/><CheckBox AutomationProperties.Name="Segundos no relógio" IsChecked="{Binding ShowSeconds}"/></DockPanel>

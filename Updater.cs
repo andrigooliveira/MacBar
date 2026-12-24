@@ -43,7 +43,7 @@ public static class Updater
     /// <summary>null se ja estiver na ultima. Lanca HttpRequestException ou TaskCanceledException sem internet.</summary>
     public static async Task<Release?> Check()
     {
-        using var reply = await Http.GetAsync(Latest);
+        using var reply = await Http.GetAsync($"{Latest}?{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"); // o GitHub repete a mesma resposta por minutos
         if (reply.StatusCode == System.Net.HttpStatusCode.NotFound) return null; // nenhuma versao publicada
         reply.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await reply.Content.ReadAsStringAsync());

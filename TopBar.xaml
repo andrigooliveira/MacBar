@@ -3,7 +3,7 @@
         Title="MacBar" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
         Topmost="True" AllowsTransparency="True" Background="{DynamicResource BarBrush}" Foreground="{DynamicResource Fg}" FontFamily="Segoe UI Variable Text" FontSize="13">
   <Window.Resources><Style TargetType="Button" BasedOn="{StaticResource BarButton}"/></Window.Resources>
-  <DockPanel LastChildFill="False" Margin="8,0">
+  <DockPanel x:Name="Row" LastChildFill="False" Margin="8,0" VerticalAlignment="Bottom">
     <StackPanel x:Name="LeftPanel" DockPanel.Dock="Left" Orientation="Horizontal">
       <Button x:Name="SystemButton" AutomationProperties.Name="Menu Windows" Padding="10,0" Click="OnSystemMenu">
         <Path Fill="{DynamicResource Fg}" Stretch="Uniform" Height="13" Data="M0,0H7V7H0Z M8,0H15V7H8Z M0,8H7V15H0Z M8,8H15V15H8Z"/>

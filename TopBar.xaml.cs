@@ -49,6 +49,7 @@ public partial class TopBar : Window
         _trayTimer.Tick += (_, _) => EndTrayPeek();
         _updateTimer.Tick += (_, _) => CheckUpdate();
         _fullscreenTimer.Tick += (_, _) => UpdateMode();
+        _edgeTimer.Tick += (_, _) => WatchTop();
         MediaRow.Visibility = Visibility.Collapsed;
         InitTray();
     }
@@ -64,7 +65,7 @@ public partial class TopBar : Window
         const uint alt = 1, ctrl = 2, noRepeat = 0x4000;
         Native.RegisterHotKey(_hwnd, HotkeyId, alt | ctrl | noRepeat, 'B');
         _ = Finder.LoadApps(); // para a primeira busca ja abrir pronta
-        Register();
+        if (Hides) Place(); else Register();
         _hook = Native.SetWinEventHook(3, 3, IntPtr.Zero, _onForeground, 0, 0, 0);
         Settings.Changed += ApplySettings;
         AudioVolume.Changed += UpdateVolume;
@@ -127,7 +128,7 @@ public partial class TopBar : Window
         if (msg == _taskbarCreated && w != TrayHost.OwnAnnouncement) // o Explorer reiniciou e esqueceu tudo
         {
             if (_taskbar.Hidden) _taskbar.Hide();
-            Register();
+            if (_reserved) Register();
         }
         else if (msg == _callback && (int)w == Native.ABN_POSCHANGED) Place();
         else if (msg is Native.WM_DISPLAYCHANGE or Native.WM_DPICHANGED) Dispatcher.BeginInvoke(Place);
@@ -142,13 +143,14 @@ public partial class TopBar : Window
     {
         if (UpdateStrip()) return; // as janelas ainda estao se ajustando: decide na proxima passada
         // Logo apos reservar o espaco, uma janela maximizada ainda ocupa a tela toda por um instante.
-        var settling = !_reserved || Environment.TickCount64 - _reservedAt < 1000;
+        var merged = !_reserved && !Hides;
+        var settling = merged || Environment.TickCount64 - _reservedAt < 1000;
         var conceal = Settings.Current.HideInFullscreen && !settling && Native.FullscreenOnPrimary();
         if (conceal == _concealed) return;
         _concealed = conceal;
         if (conceal) _flyout?.CloseOnce();
-        Native.ShowWindow(_hwnd, conceal ? Native.SW_HIDE : Native.SW_SHOWNA);
-        if (!conceal) Place();
+        if (conceal && Hides) { _wanted = false; _reveal = 0; if (_sliding) StopSliding(); }
+        if (conceal) Native.ShowWindow(_hwnd, Native.SW_HIDE); else Place();
     }
 
     /// <summary>Junta ou separa a barra da faixa de menus do app em uso. true se o espaco reservado mudou.</summary>
@@ -182,8 +184,9 @@ public partial class TopBar : Window
             if (repaint) PaintBar();
             MoveBar();
         }
-        if (merge != _reserved) return false;
-        if (merge) Release(); else Register();
+        var reserve = !merge && !Hides; // recolhida, ela passa por cima das janelas
+        if (reserve == _reserved) return false;
+        if (reserve) Register(); else { Release(); Place(); }
         return true;
     }
 
@@ -207,6 +210,7 @@ public partial class TopBar : Window
 
     void MoveBar()
     {
+        const uint showWindow = 0x40;
         var r = _slot;
         if (_strip is { } s)
         {
@@ -215,7 +219,11 @@ public partial class TopBar : Window
             r.Right -= (int)(140 * scale); // minimizar, restaurar e fechar do app
             r.Bottom = s.Bottom;
         }
-        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, r.Left, r.Top, r.Width, r.Height, Native.SWP_NOACTIVATE);
+        Row.Height = r.Height / Native.PrimaryMonitor().Scale;
+        if (!Shown) { Native.ShowWindow(_hwnd, Native.SW_HIDE); return; }
+        var ease = 1 - Math.Pow(1 - _reveal, 3);
+        var height = Math.Max(1, (int)Math.Round(r.Height * ease));
+        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, r.Left, r.Top, r.Width, height, Native.SWP_NOACTIVATE | showWindow);
     }
 
     void ApplySettings()
@@ -231,6 +239,7 @@ public partial class TopBar : Window
             Native.UnregisterHotKey(_hwnd, SearchHotkeyId);
             Hotkey.Parse(_searchHotkey).Register(_hwnd, SearchHotkeyId);
         }
+        ApplyHiding();
         BluetoothButton.Visibility = If(s.ShowBluetooth);
         ControlButton.Visibility = If(s.ShowControlCenter);
         MediaTitle.Visibility = If(s.ShowMediaTitle);
@@ -521,6 +530,8 @@ public partial class TopBar : Window
     protected override void OnClosed(EventArgs e)
     {
         _fullscreenTimer.Stop();
+        _edgeTimer.Stop();
+        StopSliding();
         _tick.Stop();
         TrayHost.Stop();
         Settings.Changed -= ApplySettings;

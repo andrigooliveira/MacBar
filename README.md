@@ -38,6 +38,11 @@ dotnet build MacBar.csproj -c Release
 | `MacBar.exe --update` | Atualiza sem abrir o app |
 | `MacBar.exe --restore` | Só devolve a barra, se ela tiver ficado escondida |
 
+## Personalizar
+
+- **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita PNG, ICO, JPG, WebP e BMP.
+- **Telas OLED:** em **Ajustes > Barra**, ligue **Recolher a barra**. Ela some por inteiro e desce quando o mouse encosta no topo.
+
 ## Animações das janelas
 
 Com o mod [MacOS Minimize Animation](https://windhawk.net/mods/macos-minimize-animation) (3.3 ou mais novo) do Windhawk, as janelas saem do ícone na dock ao abrir e voltam para ele ao minimizar. Sem o mod, valem as animações do Windows.

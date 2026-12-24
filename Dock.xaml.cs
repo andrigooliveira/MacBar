@@ -255,6 +255,7 @@ public partial class Dock : Window
         {
             Add("open", "Abrir", item.Launch);
             if (_trash is { } trash && item == trash.Item) menu.Add("trash", "Esvaziar Lixeira…", trash.Empty).IsEnabled = trash.HasItems;
+            AddIconMenu(menu, item);
             menu.AddSeparator();
             Add("unpin", "Remover do Dock", () => { if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
             ShowMenu(menu, e);
@@ -266,6 +267,7 @@ public partial class Dock : Window
         Add(item.IsRunning ? "newwindow" : "open", item.IsRunning ? "Nova janela" : "Abrir", item.IsRunning ? item.Launch : () => LaunchWithBounce(item));
         if (_pinned.Contains(item)) Add("unpin", "Remover do Dock", () => { _pinned.Remove(item); SavePins(); Refresh(); });
         else Add("pin", "Manter no Dock", () => { _running.Remove(item); _pinned.Add(item); SavePins(); Refresh(); });
+        AddIconMenu(menu, item);
         if (item.IsRunning)
             Add("close", "Encerrar", () => { foreach (var h in item.Windows) Native.PostMessageW(h, Native.WM_CLOSE, 0, 0); });
         ShowMenu(menu, e);

@@ -114,7 +114,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    static ImageSource? IconFor(string key, string? name) => key switch
+    static ImageSource? IconFor(string key, string? name) => OwnIcons.For(key) ?? key switch
     {
         StartKey => StartIcon(),
         TrashKey => ShellApi.Icon("shell:RecycleBinFolder", 256),

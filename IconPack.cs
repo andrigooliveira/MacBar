@@ -90,7 +90,7 @@ public static class IconPack
             ?? (key.EndsWith(@"\Microsoft Visual Studio\Installer\setup.exe", StringComparison.OrdinalIgnoreCase) ? "Visual Studio Installer" : null);
     }
 
-    static ImageSource? Load(string file)
+    public static ImageSource? Load(string file)
     {
         try
         {
