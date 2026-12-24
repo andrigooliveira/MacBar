@@ -16,6 +16,8 @@ public sealed class TrayIcon(IntPtr window, uint id, Guid guid) : INotifyPropert
     public Guid Guid { get; } = guid;
     public uint Callback { get; set; }
     public uint Version { get; set; }
+    /// <summary>Quantas vezes pedimos a este app que repetisse o anuncio.</summary>
+    public int Asked { get; set; }
     public bool Hidden { get; set; }
     public BitmapSource? Image { get; set; }
     public string? Tip { get; set; }
@@ -67,6 +69,10 @@ public static class TrayHost
     static Dispatcher? _ui, _thread;
     static IntPtr _window, _real;
     static volatile Clicked? _clicked;
+    static readonly uint Announce = (uint)Native.RegisterWindowMessageW("TaskbarCreated");
+    static long _started, _askedAt;
+    static bool _lost;
+    static int _broadcasts;
 
     /// <summary>Lida e alterada so na thread da interface.</summary>
     public static ObservableCollection<TrayIcon> Icons { get; } = [];
@@ -110,19 +116,59 @@ public static class TrayHost
         if (_window == IntPtr.Zero) return;
         ChangeWindowMessageFilterEx(_window, WM_COPYDATA, 1, IntPtr.Zero); // aceita avisos de apps com menos privilegio
         KeepFirst();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        timer.Tick += (_, _) => KeepFirst();
+        _started = Environment.TickCount64;
+        _lost = false;
+        _broadcasts = 0;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(StartInterval) };
+        timer.Tick += (_, _) => Watch(timer);
         timer.Start();
-        // Pede que os apps abertos anunciem os icones de novo, como quando o Explorer reinicia.
-        SendNotifyMessageW(0xFFFF, (uint)Native.RegisterWindowMessageW("TaskbarCreated"), OwnAnnouncement, IntPtr.Zero);
+        AskAll();
     }
 
-    /// <summary>Os apps falam com a primeira janela da classe, entao ela precisa ser a nossa.</summary>
-    static void KeepFirst()
+    const int StartInterval = 25, Interval = 250, StartTime = 6000, Settle = 1500, MaxBroadcasts = 3, MaxAsks = 3;
+
+    /// <summary>Pede que os apps abertos anunciem os icones de novo, como quando o Explorer reinicia.</summary>
+    static void AskAll()
+    {
+        _broadcasts++;
+        _askedAt = Environment.TickCount64;
+        SendNotifyMessageW(0xFFFF, Announce, OwnAnnouncement, IntPtr.Zero);
+    }
+
+    /// <summary>
+    /// Segura o primeiro lugar. Enquanto ele esteve perdido, um anuncio pode ter ido so para a outra bandeja: faltaria o
+    /// icone, ou o formato de clique que o app espera, e o menu dele nao abriria. Por isso, pouco depois, pergunta de novo.
+    /// </summary>
+    static void Watch(DispatcherTimer timer)
+    {
+        var now = Environment.TickCount64;
+        _lost |= KeepFirst();
+        var starting = now - _started < StartTime;
+        if (!starting && timer.Interval.TotalMilliseconds < Interval) timer.Interval = TimeSpan.FromMilliseconds(Interval);
+        if (!_lost || now - _askedAt < Settle) return;
+        _lost = false;
+        _askedAt = now;
+        if (starting && _broadcasts < MaxBroadcasts) AskAll();
+        else _ui!.BeginInvoke(AskUnsure);
+    }
+
+    /// <summary>Repete a pergunta so a quem nao disse o formato de clique; muitos apps nunca dizem, dai o limite.</summary>
+    static void AskUnsure()
+    {
+        foreach (var icon in Icons.Where(i => i.Version == 0 && i.Asked < MaxAsks))
+        {
+            icon.Asked++;
+            Post(icon.Window, Announce, OwnAnnouncement, IntPtr.Zero);
+        }
+    }
+
+    /// <summary>Os apps falam com a primeira janela da classe, entao ela precisa ser a nossa. Diz se tinha perdido o lugar.</summary>
+    static bool KeepFirst()
     {
         const uint noSize = 1, noMove = 2;
-        if (_window != IntPtr.Zero && Native.FindWindowW(ClassName, null) != _window)
-            Native.SetWindowPos(_window, Native.HWND_TOPMOST, 0, 0, 0, 0, noSize | noMove | Native.SWP_NOACTIVATE);
+        if (_window == IntPtr.Zero || Native.FindWindowW(ClassName, null) == _window) return false;
+        Native.SetWindowPos(_window, Native.HWND_TOPMOST, 0, 0, 0, 0, noSize | noMove | Native.SWP_NOACTIVATE);
+        return true;
     }
 
     static IntPtr FindReal()
