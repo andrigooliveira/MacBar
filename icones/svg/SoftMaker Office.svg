@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none"><defs><linearGradient id="f1552" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECEEF2"/></linearGradient></defs><path id="Base" d="M328 0c64.41 0 96.61 0 121.21 12.53a115 115 0 0 1 50.26 50.26c12.53 24.6 12.53 56.8 12.53 121.21V328c0 64.41 0 96.61 -12.53 121.21a115 115 0 0 1 -50.26 50.26c-24.6 12.53 -56.8 12.53 -121.21 12.53H184c-64.41 0 -96.61 0 -121.21 -12.53a115 115 0 0 1 -50.26 -50.26c-12.53 -24.6 -12.53 -56.8 -12.53 -121.21V184c0 -64.41 0 -96.61 12.53 -121.21a115 115 0 0 1 50.26 -50.26c24.6 -12.53 56.8 -12.53 121.21 -12.53Z" fill="url(#f1552)"/><g id="Logo" transform="translate(73.89 73.89) scale(0.94851)"><g fill="#111111"><defs>
+  <linearGradient id="d175_linearGradient5" x1="160" x2="270" y1="100" y2="270" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#4e94c8" offset="0"/>
+   <stop stop-color="#406ba3" offset="1"/>
+  </linearGradient>
+  <linearGradient id="d175_linearGradient7" x1="65" x2="160" y1="280" y2="100" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#e53036" offset="0"/>
+   <stop stop-color="#cf2c31" offset="1"/>
+  </linearGradient>
+  <linearGradient id="d175_linearGradient9" x1="170" x2="270" y1="280" y2="100" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#fdc752" offset="0"/>
+   <stop stop-color="#f68420" stop-opacity=".94902" offset="1"/>
+  </linearGradient>
+  <linearGradient id="d175_linearGradient11" x1="275" x2="380" y1="280" y2="100" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#6db330" offset="0"/>
+   <stop stop-color="#5a8e3c" offset="1"/>
+  </linearGradient>
+  <filter id="d175_filter14" x="-.0098" y="-.0089833" width="1.0196" height="1.018" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="0.67375"/>
+  </filter>
+  <filter id="d175_filter15" x="-.010106" y="-.0089833" width="1.0202" height="1.018" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="0.67375"/>
+  </filter>
+  <filter id="d175_filter16" x="-.0098" y="-.0089833" width="1.0196" height="1.018" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="0.67375"/>
+  </filter>
+  <filter id="d175_filter17" x="-.010432" y="-.0089833" width="1.0209" height="1.018" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="0.67375"/>
+  </filter>
+ </defs>
+ <g transform="translate(-33.383,-98.383)">
+  <g transform="translate(5.383 100.38)">
+   <path d="m150 125 90 155h55l5-40-25-10-75-130h-55z" filter="url(#d175_filter17)" opacity=".2"/>
+   <path d="m150 125 90 155h55l5-40-25-10-75-130h-55z" fill="url(#d175_linearGradient5)"/>
+   <path d="m140 100c-7.6316 0.26316-16.842 4.7368-22.368 14.737l-82.632 165.26h50c15 0 20-10 25-20 33.333-61.667 75.263-160 90-160z" filter="url(#d175_filter16)" opacity=".2"/>
+   <path d="m140 100c-7.6316 0.26316-16.842 4.7368-22.368 14.737l-82.632 165.26h50c15 0 20-10 25-20 33.333-61.667 75.263-160 90-160z" fill="url(#d175_linearGradient7)"/>
+   <path d="m245 100c-7.6316 0.26316-16.842 4.7368-22.368 14.737l-82.632 165.26h50c15 0 20-10 25-20 33.333-61.667 85-160 85-160z" filter="url(#d175_filter15)" opacity=".2"/>
+   <path d="m245 100c-7.6316 0.26316-16.842 4.7368-22.368 14.737l-82.632 165.26h50c15 0 20-10 25-20 33.333-61.667 85-160 85-160z" fill="url(#d175_linearGradient9)"/>
+   <path d="m300 280c7.6316-0.26316 16.842-4.7368 22.368-14.737l82.632-165.26h-50c-15 0-20 10-25 20-33.333 61.667-75.263 160-90 160z" filter="url(#d175_filter14)" opacity=".2"/>
+   <path d="m300 280c7.6316-0.26316 16.842-4.7368 22.368-14.737l82.632-165.26h-50c-15 0-20 10-25 20-33.333 61.667-75.263 160-90 160z" fill="url(#d175_linearGradient11)"/>
+  </g>
+ </g></g></g></svg>

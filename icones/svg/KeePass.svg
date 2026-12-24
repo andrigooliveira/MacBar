@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none"><defs><linearGradient id="f1596" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECEEF2"/></linearGradient></defs><path id="Base" d="M328 0c64.41 0 96.61 0 121.21 12.53a115 115 0 0 1 50.26 50.26c12.53 24.6 12.53 56.8 12.53 121.21V328c0 64.41 0 96.61 -12.53 121.21a115 115 0 0 1 -50.26 50.26c-24.6 12.53 -56.8 12.53 -121.21 12.53H184c-64.41 0 -96.61 0 -121.21 -12.53a115 115 0 0 1 -50.26 -50.26c-12.53 -24.6 -12.53 -56.8 -12.53 -121.21V184c0 -64.41 0 -96.61 12.53 -121.21a115 115 0 0 1 50.26 -50.26c24.6 -12.53 56.8 -12.53 121.21 -12.53Z" fill="url(#f1596)"/><g id="Logo" transform="translate(116 116) scale(2.73438)"><g fill="#111111"><defs>
+		<linearGradient id="d222_G1" x1="18.7261" y1="18.7261" x2="83.6739" y2="83.6739" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#fdfdfe"/>
+			<stop offset="1" stop-color="#d0daf8"/>
+		</linearGradient>
+		<linearGradient id="d222_G2" x1="22.1202" y1="22.1202" x2="80.2798" y2="80.2798" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#eef1fc"/>
+			<stop offset="1" stop-color="#4971e4"/>
+		</linearGradient>
+	</defs>
+	<circle cx="51.2" cy="51.2" r="51.2"/>
+	<circle cx="51.2" cy="51.2" r="45.925" fill="url(#d222_G1)"/>
+	<circle cx="51.2" cy="51.2" r="41.125" fill="url(#d222_G2)"/>
+	<path fill="none" stroke="#000" stroke-width="7.8" d="m33.825,44.85v-7.575c0-9.5959,7.7791-17.375,17.375-17.375s17.375,7.7791,17.375,17.375v7.575"/>
+	<path fill="none" stroke="#000" stroke-width="6.2" d="m26.175,49.5h50.05m-50.05,24.125h50.05m-50.05-16.0833h21.55m-21.55,8.0417h21.55m7.75-8.0417h20.75m-20.75,8.0417h20.75"/></g></g></svg>

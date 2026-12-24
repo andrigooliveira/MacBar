@@ -9,7 +9,7 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 
 ## O que tem
 
-- **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack de ícones próprio.
+- **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack com 1.874 ícones.
 - **Barra superior:** menus, bandeja do sistema, música tocando, bateria, relógio e notificações.
 - **Menu iniciar:** abre no lugar do menu do Windows, com programas fixados, todos os programas, arquivos recentes, busca e energia. Posição, tamanho, cores, conteúdo e rodapé se ajustam em **Ajustes > Iniciar** e **Visual do iniciar**, com uma amostra ao lado. Para voltar ao original, desligue em **Ajustes > Iniciar**. Para isso o MacBar observa a tecla Windows; nada do que é digitado é guardado.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
@@ -76,7 +76,7 @@ Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animaçõ
 ## Onde ficam os dados
 
 As configurações ficam em `%USERPROFILE%\.macbar`: ajustes, apps fixados na dock e no iniciar, buscas recentes e os ícones do pack, na pasta `icones`.
-O pack é opcional e se baixa à parte: veja [como usar](icones/README.md).
+O pack tem 1.874 ícones, é opcional e se baixa à parte: veja [como usar](icones/README.md).
 
 ## Créditos
 

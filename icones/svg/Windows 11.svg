@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none"><defs><clipPath id="c1621"><path d="M328 0c64.41 0 96.61 0 121.21 12.53a115 115 0 0 1 50.26 50.26c12.53 24.6 12.53 56.8 12.53 121.21V328c0 64.41 0 96.61 -12.53 121.21a115 115 0 0 1 -50.26 50.26c-24.6 12.53 -56.8 12.53 -121.21 12.53H184c-64.41 0 -96.61 0 -121.21 -12.53a115 115 0 0 1 -50.26 -50.26c-12.53 -24.6 -12.53 -56.8 -12.53 -121.21V184c0 -64.41 0 -96.61 12.53 -121.21a115 115 0 0 1 50.26 -50.26c24.6 -12.53 56.8 -12.53 121.21 -12.53Z"/></clipPath></defs><path id="Base" d="M328 0c64.41 0 96.61 0 121.21 12.53a115 115 0 0 1 50.26 50.26c12.53 24.6 12.53 56.8 12.53 121.21V328c0 64.41 0 96.61 -12.53 121.21a115 115 0 0 1 -50.26 50.26c-24.6 12.53 -56.8 12.53 -121.21 12.53H184c-64.41 0 -96.61 0 -121.21 -12.53a115 115 0 0 1 -50.26 -50.26c-12.53 -24.6 -12.53 -56.8 -12.53 -121.21V184c0 -64.41 0 -96.61 12.53 -121.21a115 115 0 0 1 50.26 -50.26c24.6 -12.53 56.8 -12.53 121.21 -12.53Z" fill="#000000"/><g clip-path="url(#c1621)"><g id="Logo" transform="translate(-2.56 -2.56) scale(1.07286)"><g fill="none"><g clip-path="url(#d250_clip0_146_52)">
+<rect width="230" height="230" fill="url(#d250_paint0_linear_146_52)"/>
+<rect x="252" width="230" height="230" fill="url(#d250_paint1_linear_146_52)"/>
+<rect y="252" width="230" height="230" fill="url(#d250_paint2_linear_146_52)"/>
+<rect x="252" y="252" width="230" height="230" fill="url(#d250_paint3_linear_146_52)"/>
+</g>
+<defs>
+<linearGradient id="d250_paint0_linear_146_52" x1="0" y1="0" x2="230" y2="230" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4BD1FF"/>
+<stop offset="1" stop-color="#20A4E5"/>
+</linearGradient>
+<linearGradient id="d250_paint1_linear_146_52" x1="252" y1="0" x2="482" y2="230" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0DACEA"/>
+<stop offset="1" stop-color="#0686DA"/>
+</linearGradient>
+<linearGradient id="d250_paint2_linear_146_52" x1="0" y1="252" x2="230" y2="482" gradientUnits="userSpaceOnUse">
+<stop stop-color="#26A3ED"/>
+<stop offset="1" stop-color="#0379D2"/>
+</linearGradient>
+<linearGradient id="d250_paint3_linear_146_52" x1="252" y1="252" x2="482" y2="482" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0D89DD"/>
+<stop offset="1" stop-color="#0377D3"/>
+</linearGradient>
+<clipPath id="d250_clip0_146_52">
+<rect width="482" height="482" rx="30" fill="white"/>
+</clipPath>
+</defs></g></g></g></svg>

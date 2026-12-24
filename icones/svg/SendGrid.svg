@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none"><defs><linearGradient id="f1408" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#3E96E6"/><stop offset="1" stop-color="#156DBD"/></linearGradient></defs><path id="Base" d="M328 0c64.41 0 96.61 0 121.21 12.53a115 115 0 0 1 50.26 50.26c12.53 24.6 12.53 56.8 12.53 121.21V328c0 64.41 0 96.61 -12.53 121.21a115 115 0 0 1 -50.26 50.26c-24.6 12.53 -56.8 12.53 -121.21 12.53H184c-64.41 0 -96.61 0 -121.21 -12.53a115 115 0 0 1 -50.26 -50.26c-12.53 -24.6 -12.53 -56.8 -12.53 -121.21V184c0 -64.41 0 -96.61 12.53 -121.21a115 115 0 0 1 50.26 -50.26c24.6 -12.53 56.8 -12.53 121.21 -12.53Z" fill="url(#f1408)"/><g id="Logo" transform="translate(116 116) scale(1.09375)"><g fill="#FFFFFF"><g fill="none"><g clip-path="url(#l26_clip0_2_15388)">
+<path d="M256 0V170.667H170.667V255.996H0.00201097L0.002 170.666L0 170.667V85.3315H85.3335V0H256Z" fill="#FFFFFF"/>
+<path d="M0.00195312 255.996H85.3354V170.663H0.00195312V255.996Z" fill="#FFFFFF"/>
+<path d="M170.667 170.667H256V85.3315H170.667V170.667Z" fill="#FFFFFF"/>
+<path d="M85.3335 85.3335H170.667V0H85.3335V85.3335Z" fill="#FFFFFF"/>
+<path d="M85.3335 170.665H170.667V85.3315H85.3335V170.665Z" fill="#FFFFFF"/>
+<path d="M170.667 85.3335H256V0H170.667V85.3335Z" fill="#FFFFFF"/>
+</g>
+<defs>
+<clipPath id="l26_clip0_2_15388">
+<rect width="256" height="256" fill="#FFFFFF"/>
+</clipPath>
+</defs></g></g></g></svg>

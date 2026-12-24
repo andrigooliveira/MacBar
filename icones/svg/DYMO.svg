@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512" fill="none"><defs><linearGradient id="f1728" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#32ABC0"/><stop offset="1" stop-color="#0A8397"/></linearGradient></defs><path id="Base" d="M328 0c64.41 0 96.61 0 121.21 12.53a115 115 0 0 1 50.26 50.26c12.53 24.6 12.53 56.8 12.53 121.21V328c0 64.41 0 96.61 -12.53 121.21a115 115 0 0 1 -50.26 50.26c-24.6 12.53 -56.8 12.53 -121.21 12.53H184c-64.41 0 -96.61 0 -121.21 -12.53a115 115 0 0 1 -50.26 -50.26c-12.53 -24.6 -12.53 -56.8 -12.53 -121.21V184c0 -64.41 0 -96.61 12.53 -121.21a115 115 0 0 1 50.26 -50.26c24.6 -12.53 56.8 -12.53 121.21 -12.53Z" fill="url(#f1728)"/><g id="Logo" transform="translate(102.16 128.6) scale(5.33254)"><g fill="#FFFFFF"><g fill="#FFFFFF"><g>
+	<defs>
+		<rect id="d360_SVGID_1_" width="239.6" height="47.7">
+</rect>
+	</defs>
+	<clipPath id="d360_SVGID_2_">
+		<use xlink:href="#d360_SVGID_1_">
+</use>
+	</clipPath>
+	
+	
+	
+	
+	<path d="M33.8,0H4.5C2,0,0,2,0,4.5v38.7c0,2.5,2,4.5,4.5,4.5h29.3C47,47.7,57.7,37,57.7,23.8C57.7,10.7,47,0,33.8,0
+		 M28.1,37.7H15c-0.3,0-0.4-0.1-0.4-0.4V10.4c0-0.3,0.1-0.5,0.4-0.5h13.1c7.7,0,13.9,6.2,13.9,13.9C41.9,31.5,35.7,37.7,28.1,37.7" clip-path="url(#d360_SVGID_2_)" fill="#FFFFFF">
+</path>
+	
+</g></g></g></g></svg>
