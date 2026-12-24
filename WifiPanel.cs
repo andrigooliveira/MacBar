@@ -22,12 +22,12 @@ public sealed class WifiPanel : StackPanel
         _switch = Kit.Switch("Wi-Fi", true, Switch);
         _message.TextWrapping = TextWrapping.Wrap;
         Say("");
-        Children.Add(Kit.Header("Wi-Fi", back, Kit.Round("\uE72C", "Procurar redes", Scan, 26), _switch));
+        Children.Add(Kit.Header("Wi-Fi", back, Kit.Round("\uE72C", Tr("Procurar redes"), Scan, 26), _switch));
         Children.Add(Kit.Divider());
         Children.Add(_message);
         Children.Add(Kit.Scroll(_list, 400));
         Children.Add(Kit.Divider());
-        Children.Add(Kit.Item("Ajustes de Wi-Fi…", () => Kit.Open(this, "ms-settings:network-wifi")));
+        Children.Add(Kit.Item(Tr("Ajustes de Wi-Fi…"), () => Kit.Open(this, "ms-settings:network-wifi")));
         Kit.Every(this, 3, Refresh);
         Scan();
     }
@@ -65,12 +65,12 @@ public sealed class WifiPanel : StackPanel
             _switch.IsChecked = wifi == true;
             _networks = wifi == false ? [] : networks;
             var net = SystemStatus.Network();
-            Say(wifi == false ? "O Wi-Fi está desligado."
-                : state == WifiState.NoAdapter ? "Este PC não tem uma placa de Wi-Fi."
-                : state == WifiState.Denied ? "O Windows só mostra as redes com a localização liberada para os programas."
-                : state == WifiState.Unavailable ? "O Wi-Fi não respondeu. Tente procurar de novo."
-                : _networks.Count == 0 ? "Procurando redes…"
-                : net.Kind == NetworkKind.Ethernet ? $"Usando a internet pelo cabo: {net.Name}" : "");
+            Say(wifi == false ? Tr("O Wi-Fi está desligado.")
+                : state == WifiState.NoAdapter ? Tr("Este PC não tem uma placa de Wi-Fi.")
+                : state == WifiState.Denied ? Tr("O Windows só mostra as redes com a localização liberada para os programas.")
+                : state == WifiState.Unavailable ? Tr("O Wi-Fi não respondeu. Tente procurar de novo.")
+                : _networks.Count == 0 ? Tr("Procurando redes…")
+                : net.Kind == NetworkKind.Ethernet ? Tr("Usando a internet pelo cabo: {0}", net.Name) : "");
             if (_asking) return; // nao mexe na lista com a senha sendo digitada
             Draw(state == WifiState.Denied && wifi != false);
         }
@@ -90,9 +90,9 @@ public sealed class WifiPanel : StackPanel
         if (key == _key) return;
         _key = key;
         _list.Children.Clear();
-        if (denied) _list.Children.Add(Kit.Item("Liberar a localização…", () => Kit.Open(this, "ms-settings:privacy-location")));
-        Group(_networks.Count(n => n.Known) > 1 ? "Redes Conhecidas" : "Rede Conhecida", _networks.Where(n => n.Known));
-        Group("Outras Redes", _networks.Where(n => !n.Known));
+        if (denied) _list.Children.Add(Kit.Item(Tr("Liberar a localização…"), () => Kit.Open(this, "ms-settings:privacy-location")));
+        Group(_networks.Count(n => n.Known) > 1 ? Tr("Redes Conhecidas") : Tr("Rede Conhecida"), _networks.Where(n => n.Known));
+        Group(Tr("Outras Redes"), _networks.Where(n => !n.Known));
     }
 
     void Group(string title, IEnumerable<WifiNetwork> networks)
@@ -108,16 +108,16 @@ public sealed class WifiPanel : StackPanel
     FrameworkElement Item(WifiNetwork n)
     {
         var signal = n.Bars switch { 1 => "\uE872", 2 => "\uE873", 3 => "\uE874", _ => "\uE701" };
-        var status = n.Name == _connecting ? "Conectando…"
-            : n.Name == _failed ? (n.Known ? "Não conectou. Se a senha mudou, esqueça a rede e tente de novo." : "Não conectou. Confira a senha.")
-            : n.Connected ? "Conectado"
-            : n.Secure ? "" : "Aberta: outras pessoas podem ver o que você envia";
+        var status = n.Name == _connecting ? Tr("Conectando…")
+            : n.Name == _failed ? (n.Known ? Tr("Não conectou. Se a senha mudou, esqueça a rede e tente de novo.") : Tr("Não conectou. Confira a senha."))
+            : n.Connected ? Tr("Conectado")
+            : n.Secure ? "" : Tr("Aberta: outras pessoas podem ver o que você envia");
         var right = new List<UIElement>();
         if (n.Secure) right.Add(Kit.Glyph("\uE72E", 11));
         if (n.Known)
         {
             Button? more = null;
-            more = Kit.Round("\uE712", "Opções de " + n.Name, () => Options(more!, n), 24);
+            more = Kit.Round("\uE712", Tr("Opções de {0}", n.Name), () => Options(more!, n), 24);
             right.Add(more);
         }
         var row = Kit.Entry(signal, n.Connected, n.Name, status, () => Pick(n), [.. right]);
@@ -141,11 +141,11 @@ public sealed class WifiPanel : StackPanel
     void Options(Button from, WifiNetwork n)
     {
         var menu = new ContextMenu();
-        if (n.Connected) menu.Add("close", "Desconectar", () => Do(Wlan.Disconnect));
-        else menu.Add("wifi", "Conectar", () => Pick(n));
-        menu.Add("info", "Propriedades…", () => Kit.Open(this, "ms-settings:network-wifi"));
+        if (n.Connected) menu.Add("close", Tr("Desconectar"), () => Do(Wlan.Disconnect));
+        else menu.Add("wifi", Tr("Conectar"), () => Pick(n));
+        menu.Add("info", Tr("Propriedades…"), () => Kit.Open(this, "ms-settings:network-wifi"));
         menu.AddSeparator();
-        menu.Add("trash", "Esquecer Esta Rede", () => Do(() => Wlan.Forget(n.Profile)));
+        menu.Add("trash", Tr("Esquecer Esta Rede"), () => Do(() => Wlan.Forget(n.Profile)));
         Kit.Drop(from, menu);
     }
 
@@ -162,17 +162,17 @@ public sealed class WifiPanel : StackPanel
     {
         var box = new PasswordBox { Margin = new(10, 4, 8, 4) };
         box.SetResourceReference(StyleProperty, "PasswordField");
-        AutomationProperties.SetName(box, "Senha da rede " + n.Name);
-        var go = Kit.Plain("Conectar", () => Connect(n, box.Password));
+        AutomationProperties.SetName(box, Tr("Senha da rede {0}", n.Name));
+        var go = Kit.Plain(Tr("Conectar"), () => Connect(n, box.Password));
         go.IsEnabled = false;
         box.PasswordChanged += (_, _) => go.IsEnabled = box.Password.Length is >= 8 and <= 64;
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter && go.IsEnabled) Connect(n, box.Password); };
         box.Loaded += (_, _) => box.Focus();
-        var automatic = Kit.Line(null, Kit.Text("Conectar automaticamente", 12), Kit.Switch("Conectar automaticamente", _automatic, on => _automatic = on));
+        var automatic = Kit.Line(null, Kit.Text(Tr("Conectar automaticamente"), 12), Kit.Switch(Tr("Conectar automaticamente"), _automatic, on => _automatic = on));
         automatic.Margin = new(10, 4, 6, 2);
-        var label = Kit.Text("Senha da rede", 12);
+        var label = Kit.Text(Tr("Senha da rede"), 12);
         label.Margin = new(10, 2, 8, 0);
-        return new StackPanel { Children = { label, box, automatic, Buttons(Kit.Plain("Cancelar", () => { _asking = false; Draw(); }), go) } };
+        return new StackPanel { Children = { label, box, automatic, Buttons(Kit.Plain(Tr("Cancelar"), () => { _asking = false; Draw(); }), go) } };
     }
 
     async void Do(Action action)

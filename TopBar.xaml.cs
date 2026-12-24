@@ -11,7 +11,6 @@ namespace MacBar;
 public partial class TopBar : Window
 {
     const int HotkeyId = 1, SearchHotkeyId = 2;
-    static readonly CultureInfo PtBr = new("pt-BR");
     static readonly string ExplorerKey = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
 
     readonly TaskbarController _taskbar;
@@ -42,6 +41,7 @@ public partial class TopBar : Window
     public TopBar(TaskbarController taskbar)
     {
         InitializeComponent();
+        Lang.Apply(this);
         _taskbar = taskbar;
         _onForeground = (_, _, h, _, _, _, _) => { UpdateActive(h); UpdateMode(); };
         _tick.Tick += (_, _) => { UpdateStatus(); TrayHost.Prune(); };
@@ -89,7 +89,7 @@ public partial class TopBar : Window
 
     void OnUpdate(object s, RoutedEventArgs e)
     {
-        if (Updater.Available is { } release) Toggle(UpdateButton, () => new UpdatePanel(release), "Atualização");
+        if (Updater.Available is { } release) Toggle(UpdateButton, () => new UpdatePanel(release), Tr("Atualização"));
     }
 
     // ---- Faixa reservada no topo ----
@@ -243,13 +243,13 @@ public partial class TopBar : Window
         get
         {
             var s = Settings.Current;
-            var date = s.BarDate switch { BarDate.Full => "ddd d 'de' MMM  ", BarDate.Short => "dd/MM  ", _ => "" };
-            return date + (s.Clock12 ? "h:mm" : "HH:mm") + (s.ShowSeconds ? ":ss" : "") + (s.Clock12 ? DateTime.Now.Hour < 12 ? "' AM'" : "' PM'" : ""); // o portugues nao tem AM e PM
+            var date = s.BarDate switch { BarDate.Full => Tr("ddd d 'de' MMM") + "  ", BarDate.Short => Tr("dd/MM") + "  ", _ => "" };
+            return date + (s.Clock12 ? "h:mm" : "HH:mm") + (s.ShowSeconds ? ":ss" : "") + (s.Clock12 ? DateTime.Now.Hour < 12 ? "' AM'" : "' PM'" : ""); // nem toda lingua tem AM e PM
         }
     }
 
     void UpdateClock() =>
-        Clock.Text = DateTime.Now.ToString(ClockFormat, PtBr);
+        Clock.Text = DateTime.Now.ToString(ClockFormat, Lang.Culture);
 
     // ---- App ativo ----
 
@@ -351,29 +351,29 @@ public partial class TopBar : Window
     void OnSystemMenu(object s, RoutedEventArgs e)
     {
         var m = new ContextMenu();
-        m.Add("info", "Sobre Este PC", () => Ui.Run("ms-settings:about"));
+        m.Add("info", Tr("Sobre Este PC"), () => Ui.Run("ms-settings:about"));
         m.AddSeparator();
-        m.Add("gear", "Configurações do Sistema…", () => Ui.Run("ms-settings:"));
-        m.Add("brush", "Ajustes do MacBar…", SettingsWindow.Open);
-        m.Add("store", "Loja de Aplicativos…", () => Ui.Run("ms-windows-store:"));
+        m.Add("gear", Tr("Configurações do Sistema…"), () => Ui.Run("ms-settings:"));
+        m.Add("brush", Tr("Ajustes do MacBar…"), SettingsWindow.Open);
+        m.Add("store", Tr("Loja de Aplicativos…"), () => Ui.Run("ms-windows-store:"));
         m.AddSeparator();
-        m.Add("tasks", "Forçar Encerrar…", () => Ui.Run(Lean.Tool("taskmgr.exe")));
+        m.Add("tasks", Tr("Forçar Encerrar…"), () => Ui.Run(Lean.Tool("taskmgr.exe")));
         m.AddSeparator();
-        m.Add("moon", "Repouso", SystemStatus.Sleep);
-        m.Add("restart", "Reiniciar…", () => Confirm("Reiniciar o computador agora?", "/r /t 0"));
-        m.Add("power", "Desligar…", () => Confirm("Desligar o computador agora?", "/s /t 0"));
+        m.Add("moon", Tr("Repouso"), SystemStatus.Sleep);
+        m.Add("restart", Tr("Reiniciar…"), () => Confirm(Tr("Reiniciar o computador agora?"), "/r /t 0"));
+        m.Add("power", Tr("Desligar…"), () => Confirm(Tr("Desligar o computador agora?"), "/s /t 0"));
         m.AddSeparator();
-        m.Add("lock", "Bloquear Tela", () => SystemStatus.LockWorkStation(), "Win+L");
-        m.Add("signout", "Finalizar Sessão…", () => Confirm("Finalizar a sessão agora?", "/l"));
+        m.Add("lock", Tr("Bloquear Tela"), () => SystemStatus.LockWorkStation(), "Win+L");
+        m.Add("signout", Tr("Finalizar Sessão…"), () => Confirm(Tr("Finalizar a sessão agora?"), "/l"));
         m.AddSeparator();
-        m.Add("dock", _taskbar.Hidden ? "Mostrar Barra do Windows" : "Esconder Barra do Windows", ToggleTaskbar, "Ctrl+Alt+B");
-        m.Add("close", "Sair do MacBar", () => Application.Current.Shutdown());
+        m.Add("dock", _taskbar.Hidden ? Tr("Mostrar Barra do Windows") : Tr("Esconder Barra do Windows"), ToggleTaskbar, "Ctrl+Alt+B");
+        m.Add("close", Tr("Sair do MacBar"), () => Application.Current.Shutdown());
         DropMenu(SystemButton, m);
     }
 
     internal static void Confirm(string question, string shutdownArgs)
     {
-        var text = question + "\nO que não estiver salvo pode ser perdido.";
+        var text = question + "\n" + Tr("O que não estiver salvo pode ser perdido.");
         if (MessageBox.Show(text, "MacBar", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
             Ui.Run(Lean.Tool("shutdown.exe"), shutdownArgs);
     }
@@ -382,11 +382,11 @@ public partial class TopBar : Window
     {
         var windows = ActiveWindows();
         var m = new ContextMenu();
-        m.Add("newwindow", "Nova Janela", new DockItem(_activeKey).Launch);
+        m.Add("newwindow", Tr("Nova Janela"), new DockItem(_activeKey).Launch);
         m.AddSeparator();
-        m.Add("hide", "Ocultar " + AppName.Text, () => windows.ForEach(WindowGenie.MinimizeWindow)).IsEnabled = windows.Count > 0;
+        m.Add("hide", Tr("Ocultar {0}", AppName.Text), () => windows.ForEach(WindowGenie.MinimizeWindow)).IsEnabled = windows.Count > 0;
         m.AddSeparator();
-        m.Add("close", "Encerrar " + AppName.Text, () => windows.ForEach(Close)).IsEnabled = windows.Count > 0;
+        m.Add("close", Tr("Encerrar {0}", AppName.Text), () => windows.ForEach(Close)).IsEnabled = windows.Count > 0;
         DropMenu(AppButton, m);
     }
 
@@ -394,9 +394,9 @@ public partial class TopBar : Window
     {
         var h = _active;
         var m = new ContextMenu();
-        m.Add("minimize", "Minimizar", () => WindowGenie.MinimizeWindow(h)).IsEnabled = h != IntPtr.Zero;
-        m.Add("zoom", "Zoom", () => Native.ShowWindowAsync(h, Native.IsZoomed(h) ? Native.SW_RESTORE : Native.SW_MAXIMIZE)).IsEnabled = h != IntPtr.Zero;
-        m.Add("close", "Fechar", () => Close(h)).IsEnabled = h != IntPtr.Zero;
+        m.Add("minimize", Tr("Minimizar"), () => WindowGenie.MinimizeWindow(h)).IsEnabled = h != IntPtr.Zero;
+        m.Add("zoom", Tr("Zoom"), () => Native.ShowWindowAsync(h, Native.IsZoomed(h) ? Native.SW_RESTORE : Native.SW_MAXIMIZE)).IsEnabled = h != IntPtr.Zero;
+        m.Add("close", Tr("Fechar"), () => Close(h)).IsEnabled = h != IntPtr.Zero;
         var windows = ActiveWindows();
         if (windows.Count > 0) m.AddSeparator();
         foreach (var w in windows) m.Add("window", Native.TitleOf(w), () => Native.Focus(w));
@@ -407,11 +407,11 @@ public partial class TopBar : Window
 
     // ---- Icones da direita ----
 
-    void OnClock(object s, RoutedEventArgs e) => Toggle(ClockButton, () => new NotificationsPanel(), "Notificações");
-    void OnControlCenter(object s, RoutedEventArgs e) => Toggle(ControlButton, () => new ControlPanel(_media), "Central de ações");
+    void OnClock(object s, RoutedEventArgs e) => Toggle(ClockButton, () => new NotificationsPanel(), Tr("Notificações"));
+    void OnControlCenter(object s, RoutedEventArgs e) => Toggle(ControlButton, () => new ControlPanel(_media), Tr("Central de ações"));
     void OnNetwork(object s, RoutedEventArgs e) => Toggle(NetworkButton, () => new WifiPanel(), "Wi-Fi");
-    void OnBluetooth(object s, RoutedEventArgs e) => Toggle(BluetoothButton, () => new BluetoothPanel(), "Bluetooth");
-    void OnVolume(object s, RoutedEventArgs e) => Toggle(VolumeButton, () => new SoundPanel(), "Som");
+    void OnBluetooth(object s, RoutedEventArgs e) => Toggle(BluetoothButton, () => new BluetoothPanel(), Tr("Bluetooth"));
+    void OnVolume(object s, RoutedEventArgs e) => Toggle(VolumeButton, () => new SoundPanel(), Tr("Som"));
     void OnSearch(object s, RoutedEventArgs e) => ToggleSearch();
 
     void ToggleSearch()
@@ -427,9 +427,9 @@ public partial class TopBar : Window
     void OnBattery(object s, RoutedEventArgs e)
     {
         var m = new ContextMenu();
-        if (SystemStatus.Battery() is { } b) m.Add("battery", b.Charging ? $"{b.Percent}%, na tomada" : $"{b.Percent}%, na bateria", () => { }).IsEnabled = false;
+        if (SystemStatus.Battery() is { } b) m.Add("battery", b.Charging ? Tr("{0}%, na tomada", b.Percent) : Tr("{0}%, na bateria", b.Percent), () => { }).IsEnabled = false;
         m.AddSeparator();
-        m.Add("gear", "Ajustes de Bateria…", () => Ui.Run("ms-settings:powersleep"));
+        m.Add("gear", Tr("Ajustes de Bateria…"), () => Ui.Run("ms-settings:powersleep"));
         DropMenu(BatteryButton, m);
     }
 
@@ -463,7 +463,7 @@ public partial class TopBar : Window
         var title = new TextBlock { FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
         var artist = Kit.Text("", 11.5, dim: true);
         var text = new StackPanel { Width = 210, VerticalAlignment = VerticalAlignment.Center, Children = { title, artist } };
-        Button prev = RoundButton("\uE892", "Anterior"), play = RoundButton("\uE768", "Tocar ou pausar"), next = RoundButton("\uE893", "Próxima");
+        Button prev = RoundButton("\uE892", Tr("Anterior")), play = RoundButton("\uE768", Tr("Tocar ou pausar")), next = RoundButton("\uE893", Tr("Próxima"));
 
         async void Fill(bool withCover)
         {
@@ -495,7 +495,7 @@ public partial class TopBar : Window
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 8, 0, 0), Children = { prev, play, next } }
             }
         };
-    }, "Tocando agora");
+    }, Tr("Tocando agora"));
 
     // ---- Barra do Windows ----
 

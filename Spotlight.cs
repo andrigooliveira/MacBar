@@ -70,7 +70,7 @@ public sealed class Spotlight : SearchWindow
 
     readonly FrameworkElement _line = Kit.Divider();
 
-    public Spotlight() : base("Busca", "Busca", 22, 56, 470)
+    public Spotlight() : base(Tr("Busca"), Tr("Busca"), 22, 56, 470)
     {
         Width = PanelWidth + 2 * Halo;
         _line.Margin = new(0, 0, 0, 8);

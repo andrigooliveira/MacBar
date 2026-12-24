@@ -63,11 +63,11 @@ public sealed class AppRow(string key, string name) : LazyPicture
 
     public string Status => (Source, Icon) switch
     {
-        (IconSource.Image, _) => "Imagem escolhida por você",
-        (IconSource.Original, _) => "Ícone original, escolhido por você",
-        (IconSource.Pack, _) => $"Escolhido por você: {Icon}",
-        (_, null) => Settings.Current.IconPack ? "Sem ícone no pack" : "Ícone original",
-        _ => $"Automático: {Icon}"
+        (IconSource.Image, _) => Tr("Imagem escolhida por você"),
+        (IconSource.Original, _) => Tr("Ícone original, escolhido por você"),
+        (IconSource.Pack, _) => Tr("Escolhido por você: {0}", Icon),
+        (_, null) => Settings.Current.IconPack ? Tr("Sem ícone no pack") : Tr("Ícone original"),
+        _ => Tr("Automático: {0}", Icon)
     };
 
     protected override Task<ImageSource?> Read() => AppIcons.Get(key, name);
@@ -105,6 +105,6 @@ public static class IconCategories
     {
         var file = Application.GetResourceStream(new Uri("pack://application:,,,/icones/categorias.txt"))!;
         using var reader = new StreamReader(file.Stream);
-        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split('|')).Select(p => (p[0], p[1..])).ToArray();
+        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split('|')).Select(p => (Tr(p[0]), p[1..])).ToArray();
     }
 }

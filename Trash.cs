@@ -11,7 +11,7 @@ public sealed class Trash
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHEmptyRecycleBinW(IntPtr owner, string? root, uint flags);
 
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
-    public DockItem Item { get; } = new(DockItem.TrashKey, "Lixeira");
+    public DockItem Item { get; } = new(DockItem.TrashKey, Tr("Lixeira"));
     public bool HasItems { get; private set; }
 
     public Trash()

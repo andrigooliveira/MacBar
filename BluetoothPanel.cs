@@ -65,7 +65,7 @@ public sealed class BluetoothPanel : StackPanel
 {
     readonly CheckBox _switch;
     readonly StackPanel _list = new();
-    readonly TextBlock _section = Kit.Section("Dispositivos");
+    readonly TextBlock _section = Kit.Section(Tr("Dispositivos"));
     readonly Dictionary<Guid, string> _notes = [];
     List<PairedDevice> _devices = [];
     string? _key;
@@ -76,14 +76,14 @@ public sealed class BluetoothPanel : StackPanel
     public BluetoothPanel(bool back = false)
     {
         Width = Kit.PanelWidth;
-        _switch = Kit.Switch("Bluetooth", true, Switch);
-        Children.Add(Kit.Header("Bluetooth", back, _switch));
+        _switch = Kit.Switch(Tr("Bluetooth"), true, Switch);
+        Children.Add(Kit.Header(Tr("Bluetooth"), back, _switch));
         Children.Add(Kit.Divider());
         Children.Add(_section);
         Children.Add(Kit.Scroll(_list, 380));
         Children.Add(Kit.Divider());
-        Children.Add(Kit.Item("Adicionar Dispositivo…", () => Kit.Open(this, "ms-settings:bluetooth")));
-        Children.Add(Kit.Item("Ajustes de Bluetooth…", () => Kit.Open(this, "ms-settings:bluetooth")));
+        Children.Add(Kit.Item(Tr("Adicionar Dispositivo…"), () => Kit.Open(this, "ms-settings:bluetooth")));
+        Children.Add(Kit.Item(Tr("Ajustes de Bluetooth…"), () => Kit.Open(this, "ms-settings:bluetooth")));
         Kit.Every(this, 3, Refresh);
     }
 
@@ -124,16 +124,16 @@ public sealed class BluetoothPanel : StackPanel
         _key = key;
         _section.Text = _on switch
         {
-            null => "Este PC não tem Bluetooth",
-            false => "O Bluetooth está desligado",
-            _ => _devices.Count == 0 ? "Nenhum dispositivo pareado" : "Dispositivos"
+            null => Tr("Este PC não tem Bluetooth"),
+            false => Tr("O Bluetooth está desligado"),
+            _ => _devices.Count == 0 ? Tr("Nenhum dispositivo pareado") : Tr("Dispositivos")
         };
         _list.Children.Clear();
         foreach (var d in _devices)
         {
-            var status = d.Container == _busy ? (d.Connected ? "Desconectando…" : "Conectando…")
+            var status = d.Container == _busy ? (d.Connected ? Tr("Desconectando…") : Tr("Conectando…"))
                 : _notes.TryGetValue(d.Container, out var note) ? note
-                : d.Connected ? "Conectado" : "";
+                : d.Connected ? Tr("Conectado") : "";
             // Desligado, o Windows ainda guarda a ultima bateria, que ja nao vale.
             UIElement[] battery = d is { Connected: true, Battery: { } level } ? [Kit.Text($"{level}%", 11, dim: true)] : [];
             _list.Children.Add(Kit.Entry(d.Glyph, d.Connected, d.Name, status, () => Change(d), battery));
@@ -157,8 +157,8 @@ public sealed class BluetoothPanel : StackPanel
         }
         _busy = null;
         // Teclados, mouses e controles se conectam sozinhos: o Windows so aceita este pedido para audio.
-        if (!asked) _notes[device.Container] = connect ? "Ligue o aparelho para ele se conectar" : "Desligue o aparelho para desconectar";
-        else if (!done) _notes[device.Container] = connect ? "Não conectou. Ele está ligado e por perto?" : "Não desconectou";
+        if (!asked) _notes[device.Container] = connect ? Tr("Ligue o aparelho para ele se conectar") : Tr("Desligue o aparelho para desconectar");
+        else if (!done) _notes[device.Container] = connect ? Tr("Não conectou. Ele está ligado e por perto?") : Tr("Não desconectou");
         Draw();
         Refresh();
     }

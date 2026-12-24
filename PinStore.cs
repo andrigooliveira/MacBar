@@ -71,7 +71,7 @@ public static class PinStore
         dynamic link = shell.CreateShortcut(lnk);
         string target = link.TargetPath, args = link.Arguments;
         if (target == "" && name is "File Explorer" or "Explorador de Arquivos")
-            return new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "Explorador de Arquivos");
+            return new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), Tr("Explorador de Arquivos"));
         if (target == "") return null;
         return new(Unwrap(target, args), name);
     }

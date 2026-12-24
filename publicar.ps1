@@ -1,5 +1,5 @@
-# Publica uma versao nova no GitHub: .\publicar.ps1 1.0.1 "O que mudou"
-param([Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version, [Parameter(Mandatory)][string]$Notes)
+# Publica uma versao nova no GitHub: .\publicar.ps1 1.0.1 "O que mudou" "What changed"
+param([Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version, [Parameter(Mandatory)][string]$Notes, [string]$NotesEn)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Invoke-Step([scriptblock]$Step) { & $Step; if ($LASTEXITCODE -ne 0) { throw "Falhou: $Step" } }
@@ -24,7 +24,8 @@ $files = Get-ChildItem "$out\app" -Recurse -File | ForEach-Object { $_.FullName.
 Compress-Archive "$out\app\*" "$out\MacBar.zip"
 Invoke-Step { dotnet build $setup -c Release "-p:Version=$Version" "-p:Pacote=$out\MacBar.zip" "-p:BaseIntermediateOutputPath=$out/obj2/" "-p:OutDir=$out/instalar/" }
 # E por este arquivo que o app descobre a versao nova.
-$info = [ordered]@{ versao = $Version; notas = $Notes; sha256 = (Get-FileHash "$out\MacBar.zip" -Algorithm SHA256).Hash.ToLower() }
+if (-not $NotesEn) { $NotesEn = $Notes } # quem usa em outra lingua le estas
+$info = [ordered]@{ versao = $Version; notas = $Notes; notas_en = $NotesEn; sha256 = (Get-FileHash "$out\MacBar.zip" -Algorithm SHA256).Hash.ToLower() }
 [IO.File]::WriteAllText("$out\versao.json", ($info | ConvertTo-Json))
 
 # So o que ja esta no repositorio: arquivo novo precisa de um "git add" antes.
@@ -33,5 +34,5 @@ git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) { Invoke-Step { git commit -m "Versao $Version" } }
 Invoke-Step { git tag "v$Version" }
 Invoke-Step { git push origin main "v$Version" }
-[IO.File]::WriteAllText("$out\notas.md", $Notes)
+[IO.File]::WriteAllText("$out\notas.md", $(if ($NotesEn -ne $Notes) { "$Notes`n`n---`n`n$NotesEn" } else { $Notes }))
 Invoke-Step { gh release create "v$Version" "$out\instalar\MacBar-Instalador.exe" "$out\MacBar.zip" "$out\versao.json" --verify-tag --title "MacBar $Version" --notes-file "$out\notas.md" }

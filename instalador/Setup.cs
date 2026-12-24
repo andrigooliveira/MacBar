@@ -50,7 +50,7 @@ public static class Installer
     {
         await Friendly(async () =>
         {
-            if (Environment.OSVersion.Version.Build is > 9999 and < 19041) throw new SetupException("O MacBar precisa do Windows 10 (2004) ou mais novo.");
+            if (Environment.OSVersion.Version.Build is > 9999 and < 19041) throw new SetupException(Tr("O MacBar precisa do Windows 10 (2004) ou mais novo."));
             await Task.Run(() => CheckWritable(folder));
             var start = 0.0;
             if (Dotnet.Missing)
@@ -59,14 +59,15 @@ public static class Installer
                 start = 0.7;
             }
             void Step(double p, string text) => progress(start + p * (1 - start), text);
-            Step(0.02, "Fechando o MacBar…");
+            Step(0.02, Tr("Fechando o MacBar…"));
             await Task.Run(CloseApp);
-            await Task.Run(() => Copy(folder, p => Step(0.05 + p * 0.85, "Copiando os arquivos…")));
-            Step(0.93, "Criando os atalhos…");
+            await Task.Run(() => Copy(folder, p => Step(0.05 + p * 0.85, Tr("Copiando os arquivos…"))));
+            Step(0.93, Tr("Criando os atalhos…"));
             // Atalho e registro na thread da tela: o Explorer exige.
             Places.WriteLinks(folder, desktop, startup);
             Places.Register(folder, Version);
-            Step(1, "Pronto");
+            Lang.Save(); // o app abre na lingua escolhida aqui
+            Step(1, Tr("Pronto"));
         });
     }
 
@@ -79,7 +80,7 @@ public static class Installer
             File.WriteAllText(probe, "");
             File.Delete(probe);
         }
-        catch (UnauthorizedAccessException) { throw new SetupException("O Windows não deixa gravar nesta pasta. Volte e escolha uma pasta sua."); }
+        catch (UnauthorizedAccessException) { throw new SetupException(Tr("O Windows não deixa gravar nesta pasta. Volte e escolha uma pasta sua.")); }
     }
 
     static void Copy(string folder, Action<double> progress)
@@ -88,13 +89,13 @@ public static class Installer
         var staging = Path.Combine(folder, $".instalando-{Guid.NewGuid():N}");
         try
         {
-            using (var zip = new ZipArchive(OpenPackage() ?? throw new SetupException("Este arquivo não traz o MacBar dentro."), ZipArchiveMode.Read))
+            using (var zip = new ZipArchive(OpenPackage() ?? throw new SetupException(Tr("Este arquivo não traz o MacBar dentro.")), ZipArchiveMode.Read))
             {
                 double total = zip.Entries.Sum(e => e.Length), done = 0;
                 var buffer = new byte[262144];
                 foreach (var entry in zip.Entries.Where(e => e.Name != ""))
                 {
-                    var file = Inside(staging, entry.FullName) ?? throw new SetupException("O pacote está estragado. Baixe o instalador de novo.");
+                    var file = Inside(staging, entry.FullName) ?? throw new SetupException(Tr("O pacote está estragado. Baixe o instalador de novo."));
                     Directory.CreateDirectory(Path.GetDirectoryName(file));
                     using var from = entry.Open();
                     using var to = File.Create(file);
@@ -138,27 +139,27 @@ public static class Installer
             if (open.Length == 0) return;
             Thread.Sleep(200);
         }
-        throw new SetupException("O MacBar ainda está aberto. Feche pelo menu dele e tente de novo.");
+        throw new SetupException(Tr("O MacBar ainda está aberto. Feche pelo menu dele e tente de novo."));
     }
 
     public static async Task Uninstall(string folder, bool data, Action<double, string> progress)
     {
         await Friendly(async () =>
         {
-            if (!File.Exists(Path.Combine(folder, "MacBar.exe"))) throw new SetupException("O MacBar não está mais nesta pasta.");
-            progress(0.05, "Fechando o MacBar…");
+            if (!File.Exists(Path.Combine(folder, "MacBar.exe"))) throw new SetupException(Tr("O MacBar não está mais nesta pasta."));
+            progress(0.05, Tr("Fechando o MacBar…"));
             await Task.Run(CloseApp);
-            progress(0.2, "Tirando os atalhos…");
+            progress(0.2, Tr("Tirando os atalhos…"));
             Places.RemoveLinks(folder);
-            progress(0.3, "Apagando os arquivos…");
-            await Task.Run(() => RemoveFiles(folder, p => progress(0.3 + p * 0.5, "Apagando os arquivos…")));
+            progress(0.3, Tr("Apagando os arquivos…"));
+            await Task.Run(() => RemoveFiles(folder, p => progress(0.3 + p * 0.5, Tr("Apagando os arquivos…"))));
             Places.Unregister(folder);
             if (data && Directory.Exists(Places.Data))
             {
-                progress(0.85, "Levando seus ajustes para a Lixeira…");
+                progress(0.85, Tr("Levando seus ajustes para a Lixeira…"));
                 await Task.Run(() => FileSystem.DeleteDirectory(Places.Data, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin));
             }
-            progress(1, "Pronto");
+            progress(1, Tr("Pronto"));
         });
     }
 

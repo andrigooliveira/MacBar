@@ -32,7 +32,7 @@ public static class ShellLink
         var shell = (IShellLinkW)new CShellLink();
         shell.SetPath(target);
         shell.SetWorkingDirectory(System.IO.Path.GetDirectoryName(target));
-        shell.SetDescription("Dock e barra superior no estilo do macOS");
+        shell.SetDescription(Tr("Dock e barra superior no estilo do macOS"));
         ((IPersistFile)shell).Save(link, true);
     }
 
@@ -82,8 +82,8 @@ public static class FolderPicker
         var dialog = (IFileDialog)new CFileOpenDialog();
         dialog.GetOptions(out var options);
         dialog.SetOptions(options | pickFolders | fileSystemOnly);
-        dialog.SetTitle("Onde instalar o MacBar");
-        dialog.SetOkButtonLabel("Escolher");
+        dialog.SetTitle(Tr("Onde instalar o MacBar"));
+        dialog.SetOkButtonLabel(Tr("Escolher"));
         if (dialog.Show(owner) != 0) return null;
         dialog.GetResult(out var item);
         item.GetDisplayName(filePath, out var path);

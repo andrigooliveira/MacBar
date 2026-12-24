@@ -15,6 +15,7 @@ public static class Program
             case "--watchdog": Watchdog(int.Parse(args[1])); return;
             case "--restore": TaskbarController.RestoreFromFile(); return;
             case "--dock-only" or "--bar-only": // desenvolvimento: uma peca so, sem mexer na barra do Windows
+                Lang.Start();
                 Lean.Start();
                 var dev = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 Ui.LoadTheme(dev);
@@ -25,7 +26,7 @@ public static class Program
                     dev.Run();
                 }
                 return;
-            case "--update": Environment.ExitCode = Updater.RunFromConsole(); return;
+            case "--update": Lang.Start(); Environment.ExitCode = Updater.RunFromConsole(); return;
             case "--quit":
                 if (EventWaitHandle.TryOpenExisting(QuitName, out var q)) q.Set();
                 return;
@@ -38,6 +39,7 @@ public static class Program
         using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName);
         using (Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"--watchdog {Environment.ProcessId}") { UseShellExecute = false })) { }
 
+        Lang.Start();
         Lean.Start();
         WindowGenie.RestoreFromFile();
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -47,7 +49,7 @@ public static class Program
         var dock = new Dock();
         app.SessionEnding += (_, _) => taskbar.Restore();
         ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, -1, true);
-        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Launchpad.Watch(); };
+        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); };
         app.Run();
         Settings.Current.Flush();
     }

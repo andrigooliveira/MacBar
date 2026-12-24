@@ -16,7 +16,7 @@ public sealed class Toggle : DockPanel
     {
         Margin = new(0, 5, 0, 5);
         _circle = Kit.Circle(glyph, false, name, click, 30);
-        var texts = Kit.Row(new StackPanel { Children = { Kit.Text(name, 12.5, bold: true), _status } }, name + ": detalhes", details ?? click);
+        var texts = Kit.Row(new StackPanel { Children = { Kit.Text(name, 12.5, bold: true), _status } }, Tr("{0}: detalhes", name), details ?? click);
         texts.Margin = new(2, -5, -4, -5);
         SetDock(_circle, System.Windows.Controls.Dock.Left);
         Children.Add(_circle);
@@ -28,7 +28,7 @@ public sealed class Toggle : DockPanel
     public void Set(bool on, string? status = null)
     {
         On = on;
-        _status.Text = status ?? (on ? "Ligado" : "Desligado");
+        _status.Text = status ?? (on ? Tr("Ligado") : Tr("Desligado"));
         Kit.Light(_circle, on);
     }
 
@@ -60,19 +60,19 @@ public sealed class ControlPanel : StackPanel
         void Page(string page) => Kit.Open(this, "ms-settings:" + page);
 
         _wifi = new("\uE701", "Wi-Fi", () => Change(_wifi!, on => Radios.Set(RadioKind.WiFi, on)), () => Kit.Go(this, new WifiPanel(back: true)));
-        _bluetooth = new("\uE702", "Bluetooth", () => Change(_bluetooth!, on => Radios.Set(RadioKind.Bluetooth, on)), () => Kit.Go(this, new BluetoothPanel(back: true)));
-        _airplane = new("\uE709", "Modo avião", () => Change(_airplane!, Radios.SetAirplane));
+        _bluetooth = new("\uE702", Tr("Bluetooth"), () => Change(_bluetooth!, on => Radios.Set(RadioKind.Bluetooth, on)), () => Kit.Go(this, new BluetoothPanel(back: true)));
+        _airplane = new("\uE709", Tr("Modo avião"), () => Change(_airplane!, Radios.SetAirplane));
         var radios = Kit.Card(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _wifi, _bluetooth, _airplane } });
-        var access = Kit.Text("Acessibilidade", 12.5, bold: true);
+        var access = Kit.Text(Tr("Acessibilidade"), 12.5, bold: true);
         access.Margin = new(8, 0, 0, 0);
         var side = new Grid();
         side.RowDefinitions.Add(new());
         side.RowDefinitions.Add(new() { Height = new(Gap) });
         side.RowDefinitions.Add(new());
-        side.Children.Add(Kit.CardButton(Kit.Line(Disc("\uE776"), access), "Acessibilidade", () => Page("easeofaccess")));
+        side.Children.Add(Kit.CardButton(Kit.Line(Disc("\uE776"), access), Tr("Acessibilidade"), () => Page("easeofaccess")));
         var small = Columns(
-            Kit.CardButton(Tall(Kit.Glyph("\uEBC6", 18), "Projetar", 10), "Projetar", () => Kit.Leave(this, () => Ui.WinKey('P'))),
-            Kit.CardButton(Tall(Kit.Glyph("\uEC15", 18), "Transmitir", 10), "Transmitir", () => Kit.Leave(this, () => Ui.WinKey('K'))));
+            Kit.CardButton(Tall(Kit.Glyph("\uEBC6", 18), Tr("Projetar"), 10), Tr("Projetar"), () => Kit.Leave(this, () => Ui.WinKey('P'))),
+            Kit.CardButton(Tall(Kit.Glyph("\uEC15", 18), Tr("Transmitir"), 10), Tr("Transmitir"), () => Kit.Leave(this, () => Ui.WinKey('K'))));
         Grid.SetRow(small, 2);
         side.Children.Add(small);
         var top = Columns(radios, side);
@@ -82,25 +82,25 @@ public sealed class ControlPanel : StackPanel
         _captions = Disc("\uED1E");
         _saver = Disc("\uEC0A");
         Block(Columns(
-            Kit.CardButton(Tall(Disc("\uF08C"), "Luz noturna", 11), "Luz noturna", () => Page("nightlight")),
-            Kit.CardButton(Tall(_captions, "Legendas", 11), "Legendas ao vivo", ToggleCaptions),
-            Kit.CardButton(Tall(_saver, "Economia", 11), "Economia de energia", () => Page("powersleep")))).Height = 78;
+            Kit.CardButton(Tall(Disc("\uF08C"), Tr("Luz noturna"), 11), Tr("Luz noturna"), () => Page("nightlight")),
+            Kit.CardButton(Tall(_captions, Tr("Legendas"), 11), Tr("Legendas ao vivo"), ToggleCaptions),
+            Kit.CardButton(Tall(_saver, Tr("Economia"), 11), Tr("Economia de energia"), () => Page("powersleep")))).Height = 78;
 
-        var sound = Kit.Text("Som", 12.5, bold: true);
+        var sound = Kit.Text(Tr("Som"), 12.5, bold: true);
         sound.Margin = new(1, 0, 0, 7);
-        var mixer = Kit.Circle("\uE9E9", false, "Saída e programas", () => Kit.Go(this, new SoundPanel(back: true)));
+        var mixer = Kit.Circle("\uE9E9", false, Tr("Saída e programas"), () => Kit.Go(this, new SoundPanel(back: true)));
         mixer.Margin = new(8, 0, 0, 0);
         Block(Kit.Card(new StackPanel { Children = { sound, Kit.Line(null, _volume, mixer) } }));
 
         _cover.SetResourceReference(Border.BackgroundProperty, "CircleBrush");
-        _play = Kit.Round("\uE768", "Tocar ou pausar", () => Send(_media.PlayPause), 30);
-        var next = Kit.Round("\uE893", "Próxima", () => Send(_media.Next), 30);
+        _play = Kit.Round("\uE768", Tr("Tocar ou pausar"), () => Send(_media.PlayPause), 30);
+        var next = Kit.Round("\uE893", Tr("Próxima"), () => Send(_media.Next), 30);
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(10, 0, 4, 0), Children = { _title, _artist } };
         _player = Kit.Card(Kit.Line(_cover, texts, _play, next));
         _player.Visibility = Visibility.Collapsed;
         Block(_player);
 
-        var footer = Kit.Line(null, _battery, Kit.Plain("Ajustes do Sistema…", () => Page("")));
+        var footer = Kit.Line(null, _battery, Kit.Plain(Tr("Ajustes do Sistema…"), () => Page("")));
         footer.Margin = new(4, Gap, 0, 0);
         Children.Add(footer);
         Kit.Every(this, 2, Refresh);
@@ -188,7 +188,7 @@ public sealed class ControlPanel : StackPanel
         try
         {
             ShowTrack();
-            _battery.Text = SystemStatus.Battery() is not { } b ? "" : b.Charging ? $"{b.Percent}%, na tomada" : $"{b.Percent}%, na bateria";
+            _battery.Text = SystemStatus.Battery() is not { } b ? "" : b.Charging ? Tr("{0}%, na tomada", b.Percent) : Tr("{0}%, na bateria", b.Percent);
             Kit.Light(_saver, SystemStatus.EnergySaver());
             var captions = Captions();
             Kit.Light(_captions, captions.Length > 0);

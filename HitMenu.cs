@@ -22,9 +22,9 @@ public abstract partial class SearchWindow
     ContextMenu MenuOf(Hit hit)
     {
         var m = new ContextMenu();
-        m.Add("open", "Abrir", () => Leave(() => Finder.Open(hit)));
+        m.Add("open", Tr("Abrir"), () => Leave(() => Finder.Open(hit)));
         if (hit.Kind == HitKind.App) AddAppItems(m, hit);
-        else if (hit.Kind == HitKind.File) m.Add("picture", "Abrir Local do Arquivo", () => Leave(() => ShowInFolder(hit.Key)));
+        else if (hit.Kind == HitKind.File) m.Add("picture", Tr("Abrir Local do Arquivo"), () => Leave(() => ShowInFolder(hit.Key)));
         return m;
     }
 
@@ -36,17 +36,17 @@ public abstract partial class SearchWindow
         {
             // Um atalho com argumentos (o prompt do Visual Studio e o cmd com um arquivo) precisa deles.
             var args = Facts.Of(app.Key).Exe == "" ? ShellApi.LinkOf(@"shell:AppsFolder\" + app.Key).Args : "";
-            m.Add("unlock", "Abrir como Administrador", () => Leave(() => Ui.Run(file, args, "runas")));
+            m.Add("unlock", Tr("Abrir como Administrador"), () => Leave(() => Ui.Run(file, args, "runas")));
         }
         m.AddSeparator();
         var pinned = IsPinned(app);
-        m.Add(pinned ? "unpin" : "pin", pinned ? "Desafixar do Iniciar" : "Fixar no Iniciar", () => TogglePin(app));
+        m.Add(pinned ? "unpin" : "pin", pinned ? Tr("Desafixar do Iniciar") : Tr("Fixar no Iniciar"), () => TogglePin(app));
         if (Application.Current.Windows.OfType<Dock>().FirstOrDefault() is { } dock && !dock.IsPinned(key))
-            m.Add("dock", "Manter no Dock", () => dock.Pin(key, app.Name));
+            m.Add("dock", Tr("Manter no Dock"), () => dock.Pin(key, app.Name));
         m.AddSeparator();
-        if (isFile) m.Add("picture", "Abrir Local do Arquivo", () => Leave(() => ShowInFolder(file)));
-        m.Add("palette", "Trocar Ícone…", () => Leave(() => IconsWindow.Open(app.Key, app.Name)));
-        m.Add("trash", "Desinstalar…", () => Leave(() => Ui.Run("ms-settings:appsfeatures")));
+        if (isFile) m.Add("picture", Tr("Abrir Local do Arquivo"), () => Leave(() => ShowInFolder(file)));
+        m.Add("palette", Tr("Trocar Ícone…"), () => Leave(() => IconsWindow.Open(app.Key, app.Name)));
+        m.Add("trash", Tr("Desinstalar…"), () => Leave(() => Ui.Run("ms-settings:appsfeatures")));
     }
 
     protected virtual bool IsPinned(Hit app) => StartPins.Load().Pins.Any(p => StartPins.Same(p, app));

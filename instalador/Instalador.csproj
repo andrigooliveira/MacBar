@@ -25,6 +25,8 @@
     <ApplicationIcon>..\assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\idiomas\*.cs" Link="idiomas\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\idiomas\textos.txt" LogicalName="textos.txt" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.Net.Http" />
     <Reference Include="Microsoft.VisualBasic" />

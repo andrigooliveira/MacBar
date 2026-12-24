@@ -27,7 +27,7 @@ public sealed class VolumeSlider : Grid
         VerticalAlignment = VerticalAlignment.Center;
         _slider.Height = height;
         _slider.SetResourceReference(StyleProperty, slim ? "SlimSlider" : "PillSlider");
-        AutomationProperties.SetName(_slider, "Volume: " + name);
+        AutomationProperties.SetName(_slider, Tr("Volume: {0}", name));
         _slider.ValueChanged += (_, e) =>
         {
             if (_syncing) return;
@@ -41,7 +41,7 @@ public sealed class VolumeSlider : Grid
         _mute = new Button { Content = _glyph, Width = 28, Padding = new(0), HorizontalAlignment = HorizontalAlignment.Left };
         _mute.SetResourceReference(StyleProperty, "CircleButton");
         _mute.Background = Brushes.Transparent;
-        AutomationProperties.SetName(_mute, "Mudo: " + name);
+        AutomationProperties.SetName(_mute, Tr("Mudo: {0}", name));
         _mute.Click += (_, _) => { toggleMute(); Sync(); };
         Children.Add(_slider);
         if (!slim) Children.Add(_mute);
@@ -67,7 +67,7 @@ public sealed class VolumeSlider : Grid
     public static string Icon(double level, bool muted) =>
         muted ? "\uE74F" : level switch { <= 0.005 => "\uE992", < 0.34 => "\uE993", < 0.67 => "\uE994", _ => "\uE995" };
 
-    public static VolumeSlider Master() => new("Geral", AudioVolume.Get, AudioVolume.Set, AudioVolume.ToggleMute);
+    public static VolumeSlider Master() => new(Tr("Geral"), AudioVolume.Get, AudioVolume.Set, AudioVolume.ToggleMute);
 }
 
 /// <summary>Volume geral, saida de som e volume por programa.</summary>
@@ -84,17 +84,17 @@ public sealed class SoundPanel : StackPanel
         Width = Kit.PanelWidth;
         _master.Margin = new(6, 4, 6, 2);
         _percent.Margin = new(0, 0, 4, 0);
-        Children.Add(Kit.Header("Som", back, _percent));
+        Children.Add(Kit.Header(Tr("Som"), back, _percent));
         Children.Add(_master);
         Children.Add(Kit.Divider());
-        Children.Add(Kit.Section("Saída"));
+        Children.Add(Kit.Section(Tr("Saída")));
         Children.Add(_outputs);
         Children.Add(Kit.Divider());
-        Children.Add(Kit.Section("Programas"));
+        Children.Add(Kit.Section(Tr("Programas")));
         Children.Add(Kit.Scroll(_apps, 300));
         Children.Add(Kit.Divider());
-        Children.Add(Kit.Item("Ajustes de Som…", () => Kit.Open(this, "ms-settings:sound")));
-        Children.Add(Kit.Item("Mixer do Windows…", () => Kit.Open(this, "ms-settings:apps-volume")));
+        Children.Add(Kit.Item(Tr("Ajustes de Som…"), () => Kit.Open(this, "ms-settings:sound")));
+        Children.Add(Kit.Item(Tr("Mixer do Windows…"), () => Kit.Open(this, "ms-settings:apps-volume")));
         Refresh();
         Kit.Every(this, 1, Refresh);
         AudioVolume.Changed += ShowPercent;
@@ -119,7 +119,7 @@ public sealed class SoundPanel : StackPanel
             _outputsKey = key;
             _outputs.Children.Clear();
             foreach (var o in outputs) _outputs.Children.Add(OutputRow(o));
-            if (outputs.Count == 0) _outputs.Children.Add(Kit.Item("Nenhuma saída de som ligada", () => { }));
+            if (outputs.Count == 0) _outputs.Children.Add(Kit.Item(Tr("Nenhuma saída de som ligada"), () => { }));
         }
 
         key = AudioVolume.AppsKey();

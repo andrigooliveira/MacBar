@@ -34,7 +34,7 @@ public readonly record struct Hotkey(uint Modifiers, uint Key)
 
     public override string ToString()
     {
-        if (IsNone) return "Nenhum";
+        if (IsNone) return Tr("Nenhum");
         var text = "";
         if ((Modifiers & Win) != 0) text += "Win+";
         if ((Modifiers & Ctrl) != 0) text += "Ctrl+";
@@ -45,7 +45,7 @@ public readonly record struct Hotkey(uint Modifiers, uint Key)
 
     static string NameOf(uint key)
     {
-        if (key == 0x20) return "Espaço";
+        if (key == 0x20) return Tr("Espaço");
         if (key == 0x13) return "Pause";
         var extended = key is (>= 0x21 and <= 0x2E) or 0x5D or 0x6F; // setas, Home, Insert...
         var name = new StringBuilder(64);
@@ -61,13 +61,13 @@ public sealed class HotkeyBox : Button
     public HotkeyBox()
     {
         SetResourceReference(StyleProperty, "PlainButton");
-        AutomationProperties.SetName(this, "Atalho da busca");
+        AutomationProperties.SetName(this, Tr("Atalho da busca"));
         Show();
         Click += (_, _) =>
         {
             _recording = true;
             Focus();
-            Content = "Aperte o atalho…";
+            Content = Tr("Aperte o atalho…");
         };
         LostKeyboardFocus += (_, _) => { if (_recording) Stop(); };
     }
@@ -93,10 +93,10 @@ public sealed class HotkeyBox : Button
 
         var hotkey = new Hotkey(modifiers, (uint)KeyInterop.VirtualKeyFromKey(key));
         if (hotkey.Save() == Settings.Current.SearchHotkey) { Stop(); return; }
-        if (!hotkey.IsSafe) { Content = "Junte com Ctrl, Alt ou Win"; return; }
+        if (!hotkey.IsSafe) { Content = Tr("Junte com Ctrl, Alt ou Win"); return; }
         const int testId = 100;
         var window = new WindowInteropHelper(Window.GetWindow(this)!).Handle;
-        if (!hotkey.Register(window, testId)) { Content = $"{hotkey} já está em uso. Tente outro"; return; }
+        if (!hotkey.Register(window, testId)) { Content = Tr("{0} já está em uso. Tente outro", hotkey); return; }
         Native.UnregisterHotKey(window, testId);
         Settings.Current.SearchHotkey = hotkey.Save();
         Stop();

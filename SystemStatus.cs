@@ -32,11 +32,11 @@ public static class SystemStatus
         try
         {
             var profile = NetworkInformation.GetInternetConnectionProfile();
-            if (profile is null) return (NetworkKind.None, "Sem conexão", 0);
+            if (profile is null) return (NetworkKind.None, Tr("Sem conexão"), 0);
             return profile.IsWlanConnectionProfile
                 ? (NetworkKind.Wifi, profile.ProfileName, profile.GetSignalBars() ?? 5)
                 : (NetworkKind.Ethernet, profile.ProfileName, 0);
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { return (NetworkKind.None, "Sem conexão", 0); }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { return (NetworkKind.None, Tr("Sem conexão"), 0); }
     }
 }

@@ -10,6 +10,8 @@ public static class Program
     [STAThread]
     public static void Main()
     {
+        Lang.Folder = Places.Data;
+        Lang.Start();
         var app = new Application();
         Paint(app.Resources);
         app.Run(new SetupWindow());

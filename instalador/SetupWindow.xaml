@@ -64,6 +64,16 @@
           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="F" Property="Opacity" Value="0.5"/></Trigger>
         </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Margin" Value="4,0"/><Setter Property="GroupName" Value="Flags"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="R" CornerRadius="8" Padding="3" BorderThickness="2" BorderBrush="Transparent" Background="Transparent"><ContentPresenter x:Name="F" Opacity="0.75"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Opacity" Value="1"/><Setter TargetName="R" Property="Background" Value="{DynamicResource Soft}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="R" Property="Background" Value="{DynamicResource Soft}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="F" Property="Opacity" Value="1"/><Setter TargetName="R" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style x:Key="Group" TargetType="Border"><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="16,0"/><Setter Property="Margin" Value="0,0,0,14"/></Style>
     <Style x:Key="Muted" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Dim}"/></Style>
     <Style x:Key="Rule" TargetType="Rectangle"><Setter Property="Height" Value="1"/><Setter Property="Fill" Value="{DynamicResource Line}"/></Style>
@@ -96,6 +106,7 @@
           <Button x:Name="RemoveButton" Style="{StaticResource Pill}" Width="150" Margin="0,0,12,0" Content="Desinstalar" Click="OnRemove"/>
           <Button x:Name="InstallButton" Style="{StaticResource Main}" Width="150" Content="Instalar" Click="OnInstall"/>
         </StackPanel>
+        <StackPanel x:Name="FlagRow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0" AutomationProperties.Name="Idioma"/>
       </StackPanel>
       <TextBlock Style="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Bottom">Desenvolvido por <Hyperlink Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}" Click="OnAuthor">Andrigo Oliveira</Hyperlink></TextBlock>
     </Grid>

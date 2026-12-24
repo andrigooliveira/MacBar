@@ -102,6 +102,8 @@
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.power}"/><TextBlock Style="{StaticResource Label}" Text="Iniciar com o Windows"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Abrir pasta Inicializar…" Click="OnStartupFolder"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.globe}"/><TextBlock Style="{StaticResource Label}" Text="Idioma"/><Button x:Name="LanguageButton" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" ToolTip="O MacBar reabre para trocar o idioma" Click="OnLanguage"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.contrast}"/><TextBlock Style="{StaticResource Label}" Text="Aparência"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
             <RadioButton Content="Automática" IsChecked="{Binding Theme, Converter={StaticResource Option}, ConverterParameter=Auto}"/>
             <RadioButton Content="Clara" IsChecked="{Binding Theme, Converter={StaticResource Option}, ConverterParameter=Light}"/>

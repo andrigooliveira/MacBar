@@ -27,6 +27,7 @@ public static class Ui
 
     public static void LoadTheme(Application app)
     {
+        Lang.Everywhere();
         Theme.Start(app);
         app.Resources["MenuHalo"] = MenuHalo;
         app.Resources["Still"] = Kit.Still();

@@ -51,7 +51,7 @@ public static class OwnIcons
         SvgDocument.ResolveExternalXmlEntites = SvgDocument.ResolveExternalImages = SvgDocument.ResolveExternalElements = ExternalType.None;
         using var svg = new SKSvg();
         if (svg.Load(source) is not { } picture || picture.CullRect is not { Width: > 0, Height: > 0 } area)
-            throw new NotSupportedException("O SVG está vazio ou não tem tamanho.");
+            throw new NotSupportedException(Tr("O SVG está vazio ou não tem tamanho."));
         var scale = MaxSize / Math.Max(area.Width, area.Height);
         using var bitmap = new SKBitmap(Math.Max(1, (int)Math.Round(area.Width * scale)), Math.Max(1, (int)Math.Round(area.Height * scale)));
         using (var canvas = new SKCanvas(bitmap))
@@ -88,7 +88,7 @@ public partial class Dock
     /// <summary>Opcoes de icone no menu de um item.</summary>
     void AddIconMenu(System.Windows.Controls.ContextMenu menu, DockItem item)
     {
-        menu.Add("picture", "Trocar Ícone…", () => IconsWindow.Open(item.Key, item.Name));
-        if (IconChoices.Look(item.Key, item.Name).Source != IconSource.Auto) menu.Add("restart", "Voltar ao Ícone Automático", () => IconChoices.UseAuto(item.Key));
+        menu.Add("picture", Tr("Trocar Ícone…"), () => IconsWindow.Open(item.Key, item.Name));
+        if (IconChoices.Look(item.Key, item.Name).Source != IconSource.Auto) menu.Add("restart", Tr("Voltar ao Ícone Automático"), () => IconChoices.UseAuto(item.Key));
     }
 }

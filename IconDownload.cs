@@ -30,7 +30,7 @@ public static class IconDownload
                 while (await source.ReadAsync(buffer) is var read and > 0)
                 {
                     await file.WriteAsync(buffer.AsMemory(0, read));
-                    if (file.Length > MaxSize) throw new InvalidDataException("O arquivo é grande demais.");
+                    if (file.Length > MaxSize) throw new InvalidDataException(Tr("O arquivo é grande demais."));
                     if (total > 0) progress((double)file.Length / total);
                 }
             }

@@ -21,18 +21,20 @@ public partial class SetupWindow : Window
     public SetupWindow()
     {
         InitializeComponent();
+        Lang.Apply(this);
+        AddFlags();
         _folder = _installed ?? Places.DefaultTarget;
-        VersionText.Text = "Versão " + Installer.Version;
-        InstallButton.Content = _installed is null ? "Instalar" : "Atualizar";
+        VersionText.Text = Tr("Versão {0}", Installer.Version);
+        InstallButton.Content = _installed is null ? Tr("Instalar") : Tr("Atualizar");
         if (!Installer.HasPackage)
         {
-            Title = "Desinstalador do MacBar";
+            Title = Tr("Desinstalador do MacBar");
             InstallButton.Visibility = Visibility.Collapsed;
             RemoveButton.Margin = new(0);
         }
         Caption.Text = Title;
         RemoveButton.IsEnabled = _installed is not null;
-        if (_installed is null) RemoveButton.ToolTip = "O MacBar não está instalado";
+        if (_installed is null) RemoveButton.ToolTip = Tr("O MacBar não está instalado");
         ToolTipService.SetShowOnDisabled(RemoveButton, true);
         StartupBox.IsChecked = Places.StartsWithWindows;
         if (_installed is not null) DesktopBox.IsChecked = Places.OnDesktop; // atualizar nao traz de volta um atalho apagado
@@ -59,6 +61,29 @@ public partial class SetupWindow : Window
         page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time));
     }
 
+    // ---- Idioma ----
+
+    void AddFlags()
+    {
+        foreach (var (code, name, _) in Lang.All)
+        {
+            var flag = new RadioButton { Content = new Image { Source = Flags.Get(code), Width = 28 }, ToolTip = name, IsChecked = code == Lang.Code };
+            AutomationProperties.SetName(flag, name);
+            flag.Click += (_, _) => Speak(code);
+            FlagRow.Children.Add(flag);
+        }
+    }
+
+    /// <summary>Troca por uma janela igual, ja na outra lingua. A escolha so e gravada ao instalar.</summary>
+    void Speak(string code)
+    {
+        if (code == Lang.Code) return;
+        Lang.Use(code);
+        var next = new SetupWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = Left, Top = Top };
+        next.ContentRendered += (_, _) => Close();
+        next.Show();
+    }
+
     // ---- Tela 1 e 2 ----
 
     void OnInstall(object s, RoutedEventArgs e) => ShowOptions(removing: false);
@@ -69,13 +94,13 @@ public partial class SetupWindow : Window
     {
         _removing = removing;
         if (removing) _folder = _installed!;
-        OptionsTitle.Text = removing ? "Desinstalar o MacBar" : "Como você quer instalar?";
-        OptionsText.Text = removing ? "O app e os atalhos dele saem do computador, e a barra do Windows volta." : "Escolha a pasta e os atalhos.";
+        OptionsTitle.Text = removing ? Tr("Desinstalar o MacBar") : Tr("Como você quer instalar?");
+        OptionsText.Text = removing ? Tr("O app e os atalhos dele saem do computador, e a barra do Windows volta.") : Tr("Escolha a pasta e os atalhos.");
         InstallRows.Visibility = removing ? Visibility.Collapsed : Visibility.Visible;
         RemoveRows.Visibility = removing ? Visibility.Visible : Visibility.Collapsed;
         PickButton.Visibility = removing || _installed is not null ? Visibility.Collapsed : Visibility.Visible;
-        NoteText.Text = !removing && Dotnet.Missing ? "O MacBar precisa do .NET 11, que falta neste computador. Ele será baixado da Microsoft (cerca de 60 MB), e o Windows vai pedir sua permissão." : "";
-        GoButton.Content = removing ? "Desinstalar" : _installed is null ? "Instalar" : "Atualizar";
+        NoteText.Text = !removing && Dotnet.Missing ? Tr("O MacBar precisa do .NET 11, que falta neste computador. Ele será baixado da Microsoft (cerca de 60 MB), e o Windows vai pedir sua permissão.") : "";
+        GoButton.Content = removing ? Tr("Desinstalar") : _installed is null ? Tr("Instalar") : Tr("Atualizar");
         ShowFolder();
         Show(Options, back);
         GoButton.Focus();
@@ -105,10 +130,10 @@ public partial class SetupWindow : Window
         Badge.Visibility = Visibility.Collapsed;
         FromImage.Visibility = Arrow.Visibility = ToImage.Visibility = BarRow.Visibility = PercentText.Visibility = Visibility.Visible;
         DoneRow.Visibility = Visibility.Hidden;
-        WorkTitle.Text = _removing ? "Desinstalando o MacBar" : _installed is null ? "Instalando o MacBar" : "Atualizando o MacBar";
+        WorkTitle.Text = _removing ? Tr("Desinstalando o MacBar") : _installed is null ? Tr("Instalando o MacBar") : Tr("Atualizando o MacBar");
         BarFill.BeginAnimation(WidthProperty, null);
         BarFill.Width = 0;
-        Report(0, "Preparando…");
+        Report(0, Tr("Preparando…"));
         RunArrow(true);
         Show(Working);
         string? problem = null;
@@ -164,9 +189,9 @@ public partial class SetupWindow : Window
         Badge.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
         Badge.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
 
-        WorkTitle.Text = _failed ? "Não deu certo" : _removing ? "MacBar desinstalado" : "Tudo pronto!";
-        WorkText.Text = problem ?? (_removing ? "Valeu por ter usado." : "O MacBar está instalado e pode ser aberto agora.");
-        NextButton.Content = _failed ? "Voltar" : "Abrir o MacBar";
+        WorkTitle.Text = _failed ? Tr("Não deu certo") : _removing ? Tr("MacBar desinstalado") : Tr("Tudo pronto!");
+        WorkText.Text = problem ?? (_removing ? Tr("Valeu por ter usado.") : Tr("O MacBar está instalado e pode ser aberto agora."));
+        NextButton.Content = _failed ? Tr("Voltar") : Tr("Abrir o MacBar");
         NextButton.Visibility = _failed || !_removing ? Visibility.Visible : Visibility.Collapsed;
         DoneRow.Visibility = Visibility.Visible;
         (NextButton.IsVisible ? NextButton : FinishButton).Focus();

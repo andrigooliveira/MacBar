@@ -60,7 +60,8 @@ public static class Updater
         var hash = json.GetProperty("sha256").GetString();
         if (hash?.Length != 64) return null; // sem como conferir, nao instala
         version = Short(version);
-        return new(version, json.GetProperty("notas").GetString() ?? "", new($"{Releases}download/v{version}/MacBar.zip"), hash);
+        var notes = Lang.Code != "pt" && json.TryGetProperty("notas_en", out var english) ? english : json.GetProperty("notas");
+        return new(version, notes.GetString() ?? "", new($"{Releases}download/v{version}/MacBar.zip"), hash);
     }
 
     /// <summary>Baixa, confere e troca os arquivos. O app aberto segue na versao antiga ate reiniciar. false se ja havia uma instalacao em andamento.</summary>
@@ -75,11 +76,11 @@ public static class Updater
             await Task.Run(() =>
             {
                 if (!Convert.ToHexString(SHA256.HashData(zip)).Equals(release.Hash, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("O arquivo baixado não confere com o publicado.");
+                    throw new InvalidDataException(Tr("O arquivo baixado não confere com o publicado."));
                 zip.Position = 0;
                 Directory.CreateDirectory(staging);
                 ZipFile.ExtractToDirectory(zip, staging);
-                if (!File.Exists(Path.Combine(staging, "MacBar.exe"))) throw new InvalidDataException("O pacote veio incompleto.");
+                if (!File.Exists(Path.Combine(staging, "MacBar.exe"))) throw new InvalidDataException(Tr("O pacote veio incompleto."));
                 Swap(staging);
                 TellWindows(release.Version);
             });
@@ -103,7 +104,7 @@ public static class Updater
         while (await source.ReadAsync(buffer) is var read and > 0)
         {
             file.Write(buffer, 0, read);
-            if (file.Length > MaxSize) throw new InvalidDataException("O arquivo é grande demais.");
+            if (file.Length > MaxSize) throw new InvalidDataException(Tr("O arquivo é grande demais."));
             if (total > 0) progress?.Invoke((double)file.Length / total);
         }
         file.Position = 0;
@@ -165,9 +166,10 @@ public static class Updater
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // ainda em uso: fica para a proxima
     }
 
-    public static void Restart()
+    /// <summary>then: um argumento a mais para quando reabrir.</summary>
+    public static void Restart(string then = "")
     {
-        using (Process.Start(new ProcessStartInfo(Path.Combine(Folder, "MacBar.exe"), "--updated") { UseShellExecute = false })) { }
+        using (Process.Start(new ProcessStartInfo(Path.Combine(Folder, "MacBar.exe"), ("--updated " + then).Trim()) { UseShellExecute = false })) { }
         Application.Current.Shutdown();
     }
 
@@ -194,10 +196,10 @@ public sealed class UpdatePanel : StackPanel
     public UpdatePanel(Release release)
     {
         Width = Kit.PanelWidth;
-        var status = Kit.Text($"Versão {release.Version}. Você está na {Updater.Current}.", 12, dim: true);
+        var status = Kit.Text(Tr("Versão {0}. Você está na {1}.", release.Version, Updater.Current), 12, dim: true);
         status.TextWrapping = TextWrapping.Wrap;
         status.Margin = new(6, 0, 6, 0);
-        Children.Add(Kit.Header("Atualização disponível", false));
+        Children.Add(Kit.Header(Tr("Atualização disponível"), false));
         Children.Add(status);
         if (release.Notes.Trim() != "")
         {
@@ -208,18 +210,18 @@ public sealed class UpdatePanel : StackPanel
             Children.Add(Kit.Scroll(notes, 220));
         }
         Button install = null!;
-        install = Kit.Plain("Atualizar", async () =>
+        install = Kit.Plain(Tr("Atualizar"), async () =>
         {
             install.IsEnabled = false;
-            status.Text = "Baixando…";
+            status.Text = Tr("Baixando…");
             try
             {
-                if (await Updater.Install(release, p => status.Text = p < 1 ? $"Baixando… {p:P0}" : "Instalando…")) Updater.Restart();
-                else status.Text = "A atualização já está sendo instalada.";
+                if (await Updater.Install(release, p => status.Text = p < 1 ? Tr("Baixando… {0:P0}", p) : Tr("Instalando…"))) Updater.Restart();
+                else status.Text = Tr("A atualização já está sendo instalada.");
             }
             catch (Exception e) when (Updater.IsExpected(e))
             {
-                status.Text = "Não deu para atualizar: " + e.Message;
+                status.Text = Tr("Não deu para atualizar: {0}", e.Message);
                 install.IsEnabled = true;
             }
         });

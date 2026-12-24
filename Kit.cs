@@ -150,7 +150,7 @@ public static class Kit
         Button? arrow = null;
         if (back)
         {
-            arrow = Round("\uE76B", "Voltar", () => (Window.GetWindow(arrow!) as Flyout)?.Back(), 26);
+            arrow = Round("\uE76B", Tr("Voltar"), () => (Window.GetWindow(arrow!) as Flyout)?.Back(), 26);
             arrow.Margin = new(-4, 0, 4, 0);
         }
         var name = Text(title);

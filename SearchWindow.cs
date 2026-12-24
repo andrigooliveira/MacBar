@@ -65,9 +65,9 @@ public sealed class HitList
         {
             if (Finder.Recents.Count > 0)
             {
-                var clear = Kit.Plain("Limpar", () => { Finder.ForgetRecents(); Draw(); });
+                var clear = Kit.Plain(Tr("Limpar"), () => { Finder.ForgetRecents(); Draw(); });
                 clear.Focusable = false; // o texto continua no campo
-                var title = Kit.Line(null, Kit.Section("Recentes"), clear);
+                var title = Kit.Line(null, Kit.Section(Tr("Recentes")), clear);
                 title.Margin = new(4, 0, 4, 4);
                 _list.Children.Add(title);
                 foreach (var r in Finder.Recents) AddRow(r.Hit, NotificationsPanel.Ago(r.When));
@@ -76,11 +76,11 @@ public sealed class HitList
         else
         {
             var quick = Finder.Quick(_query);
-            Group("Resultado", quick.Where(h => h.Kind == HitKind.Answer));
-            Group("Aplicativos", quick.Where(h => h.Kind == HitKind.App));
-            Group("Ajustes", quick.Where(h => h.Kind == HitKind.Setting));
-            Group("Arquivos", _files);
-            Group("Web", [Finder.Web(_query)]);
+            Group(Tr("Resultado"), quick.Where(h => h.Kind == HitKind.Answer));
+            Group(Tr("Aplicativos"), quick.Where(h => h.Kind == HitKind.App));
+            Group(Tr("Ajustes"), quick.Where(h => h.Kind == HitKind.Setting));
+            Group(Tr("Arquivos"), _files);
+            Group(Tr("Web"), [Finder.Web(_query)]);
         }
         View.Visibility = _rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         var again = chosen is null ? -1 : _rows.FindIndex(r => r.Hit == chosen);

@@ -69,7 +69,7 @@ public sealed partial class Launchpad : SearchWindow
     bool _showAll;
 
     /// <summary>Sem live, e so uma amostra para os ajustes: nao pega o foco nem o mouse.</summary>
-    Launchpad(bool live) : base("Iniciar", "Buscar apps, arquivos e ajustes", 17, 52, double.PositiveInfinity, live)
+    Launchpad(bool live) : base(Tr("Iniciar"), Tr("Buscar apps, arquivos e ajustes"), 17, 52, double.PositiveInfinity, live)
     {
         var s = Settings.Current;
         var (m, scale) = Native.PrimaryMonitor();
@@ -78,10 +78,10 @@ public sealed partial class Launchpad : SearchWindow
         Width = inner + 2 * Side + 2 * Halo;
 
         (_pins, _fresh) = StartPins.Load();
-        var pinned = Kit.Line(null, Kit.Section("Fixados"), Quiet(Kit.Plain("Todos os aplicativos", () => ShowAll(true))));
-        var every = Kit.Line(null, Kit.Section("Todos os aplicativos"), Quiet(Kit.Plain("Voltar aos fixados", () => ShowAll(false))));
+        var pinned = Kit.Line(null, Kit.Section(Tr("Fixados")), Quiet(Kit.Plain(Tr("Todos os aplicativos"), () => ShowAll(true))));
+        var every = Kit.Line(null, Kit.Section(Tr("Todos os aplicativos")), Quiet(Kit.Plain(Tr("Voltar aos fixados"), () => ShowAll(false))));
         pinned.Margin = every.Margin = new(0, 0, 0, 6);
-        _recent.Children.Add(Kit.Section("Arquivos recentes"));
+        _recent.Children.Add(Kit.Section(Tr("Arquivos recentes")));
         _recent.Children.Add(_recentGrid);
         _home = Page(new StackPanel { Children = { pinned, _pinGrid, _recent } });
         _all = Page(new StackPanel { Children = { every, _allList } });
@@ -187,7 +187,7 @@ public sealed partial class Launchpad : SearchWindow
             {
                 if (!old.Remove(pin.Key, out var tile))
                 {
-                    tile = Tile(new(HitKind.App, pin.Key, pin.Name ?? DockItem.NameOf(pin.Key), "Aplicativo"));
+                    tile = Tile(new(HitKind.App, pin.Key, pin.Name ?? DockItem.NameOf(pin.Key), Tr("Aplicativo")));
                     AllowDrag(tile);
                 }
                 _pinGrid.Children.Add(tile);
@@ -326,7 +326,7 @@ public sealed partial class Launchpad : SearchWindow
         var photo = new Ellipse { Width = 30, Height = 30, Fill = Photo() ?? (Brush)Application.Current.Resources["CircleBrush"] };
         var name = Kit.Text(Account.DisplayName, 13);
         name.Margin = new(10, 0, 4, 0);
-        var account = Quiet(Kit.Row(Kit.Line(photo, name), "Sua conta", () => Leave(() => Ui.Run("ms-settings:yourinfo"))));
+        var account = Quiet(Kit.Row(Kit.Line(photo, name), Tr("Sua conta"), () => Leave(() => Ui.Run("ms-settings:yourinfo"))));
         account.HorizontalAlignment = HorizontalAlignment.Left;
         var buttons = new List<UIElement>();
         Button Side(bool wanted, string glyph, string label, Action click)
@@ -336,12 +336,12 @@ public sealed partial class Launchpad : SearchWindow
             if (wanted) buttons.Add(b);
             return b;
         }
-        Side(s.StartHome, "\uE8B7", "Pasta pessoal", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
-        Side(s.StartDocuments, "\uE8A5", "Documentos", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
-        Side(s.StartDownloads, "\uE896", "Downloads", () => Leave(() => Ui.Run(Lean.Tool("explorer.exe"), "shell:Downloads")));
-        Side(s.StartGear, "\uE713", "Configurações do Windows", () => Leave(() => Ui.Run("ms-settings:")));
+        Side(s.StartHome, "\uE8B7", Tr("Pasta pessoal"), () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+        Side(s.StartDocuments, "\uE8A5", Tr("Documentos"), () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
+        Side(s.StartDownloads, "\uE896", Tr("Downloads"), () => Leave(() => Ui.Run(Lean.Tool("explorer.exe"), "shell:Downloads")));
+        Side(s.StartGear, "\uE713", Tr("Configurações do Windows"), () => Leave(() => Ui.Run("ms-settings:")));
         Button? power = null;
-        power = Side(s.StartPower, "\uE7E8", "Energia", () => PowerMenu(power!));
+        power = Side(s.StartPower, "\uE7E8", Tr("Energia"), () => PowerMenu(power!));
         if (!s.StartAccount && buttons.Count == 0) return new Border { Height = 10 };
         if (!s.StartAccount) account.Visibility = Visibility.Hidden;
         var line = Kit.Line(null, account, [.. buttons]);
@@ -353,13 +353,13 @@ public sealed partial class Launchpad : SearchWindow
     void PowerMenu(Button from)
     {
         var m = new ContextMenu();
-        m.Add("lock", "Bloquear Tela", () => Leave(() => SystemStatus.LockWorkStation()), "Win+L");
-        m.Add("moon", "Repouso", () => Leave(SystemStatus.Sleep));
+        m.Add("lock", Tr("Bloquear Tela"), () => Leave(() => SystemStatus.LockWorkStation()), "Win+L");
+        m.Add("moon", Tr("Repouso"), () => Leave(SystemStatus.Sleep));
         m.AddSeparator();
-        m.Add("restart", "Reiniciar…", () => Leave(() => TopBar.Confirm("Reiniciar o computador agora?", "/r /t 0")));
-        m.Add("power", "Desligar…", () => Leave(() => TopBar.Confirm("Desligar o computador agora?", "/s /t 0")));
+        m.Add("restart", Tr("Reiniciar…"), () => Leave(() => TopBar.Confirm(Tr("Reiniciar o computador agora?"), "/r /t 0")));
+        m.Add("power", Tr("Desligar…"), () => Leave(() => TopBar.Confirm(Tr("Desligar o computador agora?"), "/s /t 0")));
         m.AddSeparator();
-        m.Add("signout", "Finalizar Sessão…", () => Leave(() => TopBar.Confirm("Finalizar a sessão agora?", "/l")));
+        m.Add("signout", Tr("Finalizar Sessão…"), () => Leave(() => TopBar.Confirm(Tr("Finalizar a sessão agora?"), "/l")));
         m.PlacementTarget = from;
         m.Placement = PlacementMode.Top;
         m.HorizontalOffset = -Ui.MenuHalo.Left;

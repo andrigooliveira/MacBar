@@ -75,8 +75,8 @@ public partial class TopBar
     {
         if (e.Handled) return;
         var m = new ContextMenu();
-        m.Add("brush", "Ajustes da Barra…", SettingsWindow.OpenBar);
-        m.Add("tasks", "Gerenciador de Tarefas", () => Ui.Run(Lean.Tool("taskmgr.exe")));
+        m.Add("brush", Tr("Ajustes da Barra…"), SettingsWindow.OpenBar);
+        m.Add("tasks", Tr("Gerenciador de Tarefas"), () => Ui.Run(Lean.Tool("taskmgr.exe")));
         m.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         _menuOpen = true;
         m.Closed += (_, _) => _menuOpen = false;

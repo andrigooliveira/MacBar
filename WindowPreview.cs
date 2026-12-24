@@ -171,7 +171,7 @@ public sealed class WindowPreview : Window
         var icon = Picture(18);
         icon.Margin = new(0, 0, 7, 0);
         var close = new Button { Content = "\uE8BB", Style = (Style)FindResource("RoundButton"), Width = 24, Height = 24, FontSize = 9 };
-        AutomationProperties.SetName(close, "Fechar " + name);
+        AutomationProperties.SetName(close, Tr("Fechar {0}", name));
         close.Click += (_, _) => Native.PostMessageW(window, Native.WM_CLOSE, 0, 0);
         DockPanel.SetDock(icon, System.Windows.Controls.Dock.Left);
         DockPanel.SetDock(close, System.Windows.Controls.Dock.Right);

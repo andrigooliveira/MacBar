@@ -1,7 +1,9 @@
 using System.Globalization;
+using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -15,8 +17,10 @@ public partial class SettingsWindow : Window
     SettingsWindow()
     {
         InitializeComponent();
+        Lang.Apply(this);
+        ShowLanguage();
         DataContext = Settings.Current;
-        VersionText.Text = $"Versão {Updater.Current}";
+        VersionText.Text = Tr("Versão {0}", Updater.Current);
         OfferUpdate();
         Updater.Found += OfferUpdate;
         Closed += (_, _) => Updater.Found -= OfferUpdate;
@@ -72,6 +76,39 @@ public partial class SettingsWindow : Window
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
     void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
 
+    // ---- Idioma ----
+
+    void ShowLanguage()
+    {
+        var name = Lang.All.First(l => l.Code == Lang.Code).Name;
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(new Image { Source = Flags.Get(Lang.Code), Height = 14, Margin = new(0, 1, 8, 0) });
+        row.Children.Add(new TextBlock { Text = name + "  ⌄" });
+        LanguageButton.Content = row;
+        System.Windows.Automation.AutomationProperties.SetName(LanguageButton, Tr("Idioma") + ": " + name);
+    }
+
+    /// <summary>Cada lingua com o proprio nome, para quem caiu na errada achar a sua.</summary>
+    void OnLanguage(object s, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu();
+        foreach (var (code, name, _) in Lang.All)
+        {
+            var item = menu.Add("globe", name, () => ChangeLanguage(code), code == Lang.Code ? "✓" : "");
+            item.Icon = new Image { Source = Flags.Get(code), Width = 20 };
+        }
+        Kit.Drop(LanguageButton, menu);
+    }
+
+    /// <summary>Os textos ja estao espalhados pelas janelas abertas: reabrir e o jeito seguro de trocar todos.</summary>
+    void ChangeLanguage(string code)
+    {
+        if (code == Lang.Code) return;
+        try { Lang.Use(code); Lang.Save(); }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { MessageBox.Show(this, x.Message, "MacBar"); return; }
+        Updater.Restart("--settings");
+    }
+
     /// <summary>Procura; se ja achou, o mesmo botao baixa e instala.</summary>
     void OnCheckUpdate(object s, RoutedEventArgs e)
     {
@@ -82,11 +119,11 @@ public partial class SettingsWindow : Window
     async void CheckUpdate()
     {
         UpdateNow.IsEnabled = false;
-        UpdateNow.Content = "Procurando…";
-        try { if (await Updater.Check() is null) UpdateNow.Content = "Você está na última versão"; }
+        UpdateNow.Content = Tr("Procurando…");
+        try { if (await Updater.Check() is null) UpdateNow.Content = Tr("Você está na última versão"); }
         catch (Exception x) when (Updater.IsExpected(x))
         {
-            UpdateNow.Content = x is HttpRequestException { StatusCode: not null } ? "GitHub ocupado. Tentar mais tarde" : "Sem conexão. Tentar de novo";
+            UpdateNow.Content = x is HttpRequestException { StatusCode: not null } ? Tr("GitHub ocupado. Tentar mais tarde") : Tr("Sem conexão. Tentar de novo");
         }
         UpdateNow.IsEnabled = true;
         OfferUpdate();
@@ -96,8 +133,8 @@ public partial class SettingsWindow : Window
     void OfferUpdate()
     {
         if (Updater.Available is not { } release) return;
-        VersionText.Text = $"Versão {Updater.Current}, com a {release.Version} disponível";
-        UpdateNow.Content = Updater.Installing ? "Instalando…" : "Baixar e instalar";
+        VersionText.Text = Tr("Versão {0}, com a {1} disponível", Updater.Current, release.Version);
+        UpdateNow.Content = Updater.Installing ? Tr("Instalando…") : Tr("Baixar e instalar");
         UpdateNow.IsHitTestVisible = !Updater.Installing; // desligado de vez, o progresso ficaria apagado
         UpdateNow.SetResourceReference(BackgroundProperty, "Accent");
         UpdateNow.Foreground = System.Windows.Media.Brushes.White;
@@ -106,16 +143,16 @@ public partial class SettingsWindow : Window
     async void InstallUpdate(Release release)
     {
         UpdateNow.IsHitTestVisible = false;
-        UpdateNow.Content = "Baixando…";
+        UpdateNow.Content = Tr("Baixando…");
         try
         {
-            if (await Updater.Install(release, p => UpdateNow.Content = p < 1 ? $"Baixando… {p:P0}" : "Instalando…")) Updater.Restart();
+            if (await Updater.Install(release, p => UpdateNow.Content = p < 1 ? Tr("Baixando… {0:P0}", p) : Tr("Instalando…"))) Updater.Restart();
         }
         catch (Exception x) when (Updater.IsExpected(x))
         {
             OfferUpdate();
-            VersionText.ToolTip = VersionText.Text = "Não deu para atualizar: " + x.Message;
-            UpdateNow.Content = "Tentar de novo";
+            VersionText.ToolTip = VersionText.Text = Tr("Não deu para atualizar: {0}", x.Message);
+            UpdateNow.Content = Tr("Tentar de novo");
         }
     }
 

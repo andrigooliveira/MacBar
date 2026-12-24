@@ -69,7 +69,7 @@ public partial class Dock
     {
         var s = Settings.Current;
         if (!s.ShowStart) _lead.Clear();
-        else if (_lead.Count == 0) _lead.Add(new DockItem(DockItem.StartKey, "Iniciar"));
+        else if (_lead.Count == 0) _lead.Add(new DockItem(DockItem.StartKey, Tr("Iniciar")));
         if (!s.ShowTrash)
         {
             _trash?.Stop();

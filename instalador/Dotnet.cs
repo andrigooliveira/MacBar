@@ -27,11 +27,11 @@ public static class Dotnet
         var file = Path.Combine(Path.GetTempPath(), $"dotnet-{Guid.NewGuid():N}.exe");
         try
         {
-            await Download(Source, file, p => progress(p * 0.8, "Baixando o .NET da Microsoft…"));
+            await Download(Source, file, p => progress(p * 0.8, Tr("Baixando o .NET da Microsoft…")));
             // Aberto ate o fim: entre conferir e abrir, nenhum outro programa pode trocar o arquivo.
             using var locked = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (!Signature.IsMicrosoft(file)) throw new SetupException("O .NET baixado não tem a assinatura da Microsoft, então não foi aberto. Tente de novo.");
-            progress(0.85, "Instalando o .NET. O Windows vai pedir sua permissão…");
+            if (!Signature.IsMicrosoft(file)) throw new SetupException(Tr("O .NET baixado não tem a assinatura da Microsoft, então não foi aberto. Tente de novo."));
+            progress(0.85, Tr("Instalando o .NET. O Windows vai pedir sua permissão…"));
             var code = await Task.Run(() =>
             {
                 try
@@ -43,8 +43,8 @@ public static class Dotnet
                 catch (Win32Exception e) { return e.NativeErrorCode; }
             });
             const int cancelled = 1223, cancelledInside = 1602;
-            if (code is cancelled or cancelledInside) throw new SetupException("O MacBar precisa do .NET 11 para abrir, e a instalação dele foi cancelada.");
-            if (Missing) throw new SetupException($"Não deu para instalar o .NET 11 (código {code}).");
+            if (code is cancelled or cancelledInside) throw new SetupException(Tr("O MacBar precisa do .NET 11 para abrir, e a instalação dele foi cancelada."));
+            if (Missing) throw new SetupException(Tr("Não deu para instalar o .NET 11 (código {0}).", code));
         }
         finally { if (File.Exists(file)) File.Delete(file); }
     }
@@ -68,6 +68,6 @@ public static class Dotnet
                 if (total > 0) progress((double)to.Length / total);
             }
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { throw new SetupException("Sem conexão para baixar o .NET 11. Confira a internet e tente de novo."); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { throw new SetupException(Tr("Sem conexão para baixar o .NET 11. Confira a internet e tente de novo.")); }
     }
 }

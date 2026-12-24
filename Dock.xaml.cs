@@ -287,39 +287,39 @@ public partial class Dock : Window
         var menu = new ContextMenu();
         if (ItemAt(e) is not { } item) // pontas e divisorias
         {
-            menu.Add("tasks", "Gerenciador de Tarefas", () => Ui.Run(Lean.Tool("taskmgr.exe")));
-            menu.Add("gear", "Configurações do Windows", () => Ui.Run("ms-settings:"));
-            menu.Add("terminal", "Terminal", () => Ui.Run("wt.exe"));
-            menu.Add("run", "Executar…", () => Ui.WinKey('R'), "Win+R");
+            menu.Add("tasks", Tr("Gerenciador de Tarefas"), () => Ui.Run(Lean.Tool("taskmgr.exe")));
+            menu.Add("gear", Tr("Configurações do Windows"), () => Ui.Run("ms-settings:"));
+            menu.Add("terminal", Tr("Terminal"), () => Ui.Run("wt.exe"));
+            menu.Add("run", Tr("Executar…"), () => Ui.WinKey('R'), "Win+R");
             menu.AddSeparator();
-            menu.Add("desktop", "Mostrar Área de Trabalho", () => Ui.WinKey('D'), "Win+D");
-            menu.Add(Settings.Current.LockDock ? "unlock" : "lock", Settings.Current.LockDock ? "Destravar Ordem dos Ícones" : "Travar Ordem dos Ícones", () => Settings.Current.LockDock = !Settings.Current.LockDock);
+            menu.Add("desktop", Tr("Mostrar Área de Trabalho"), () => Ui.WinKey('D'), "Win+D");
+            menu.Add(Settings.Current.LockDock ? "unlock" : "lock", Settings.Current.LockDock ? Tr("Destravar Ordem dos Ícones") : Tr("Travar Ordem dos Ícones"), () => Settings.Current.LockDock = !Settings.Current.LockDock);
             menu.AddSeparator();
-            menu.Add("brush", "Ajustes do Dock…", SettingsWindow.OpenDock);
+            menu.Add("brush", Tr("Ajustes do Dock…"), SettingsWindow.OpenDock);
             ShowMenu(menu, e);
             return;
         }
         void Add(string icon, string text, Action action) => menu.Add(icon, text, action);
         if (item.IsSpecial)
         {
-            Add("open", "Abrir", item.Launch);
-            if (_trash is { } trash && item == trash.Item) menu.Add("trash", "Esvaziar Lixeira…", trash.Empty).IsEnabled = trash.HasItems;
-            if (item.Key == DockItem.StartKey && Settings.Current.OwnStart) Add("start", "Abrir o Iniciar do Windows", Ui.StartMenu);
+            Add("open", Tr("Abrir"), item.Launch);
+            if (_trash is { } trash && item == trash.Item) menu.Add("trash", Tr("Esvaziar Lixeira…"), trash.Empty).IsEnabled = trash.HasItems;
+            if (item.Key == DockItem.StartKey && Settings.Current.OwnStart) Add("start", Tr("Abrir o Iniciar do Windows"), Ui.StartMenu);
             AddIconMenu(menu, item);
             menu.AddSeparator();
-            Add("unpin", "Remover do Dock", () => { if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
+            Add("unpin", Tr("Remover do Dock"), () => { if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
             ShowMenu(menu, e);
             return;
         }
 
         foreach (var h in item.Windows) Add("window", Native.TitleOf(h), () => Native.Focus(h));
         if (item.IsRunning) menu.AddSeparator();
-        Add(item.IsRunning ? "newwindow" : "open", item.IsRunning ? "Nova janela" : "Abrir", item.IsRunning ? item.Launch : () => LaunchWithBounce(item));
-        if (_pinned.Contains(item)) Add("unpin", "Remover do Dock", () => { _pinned.Remove(item); SavePins(); Refresh(); });
-        else Add("pin", "Manter no Dock", () => { _running.Remove(item); _pinned.Add(item); SavePins(); Refresh(); });
+        Add(item.IsRunning ? "newwindow" : "open", item.IsRunning ? Tr("Nova janela") : Tr("Abrir"), item.IsRunning ? item.Launch : () => LaunchWithBounce(item));
+        if (_pinned.Contains(item)) Add("unpin", Tr("Remover do Dock"), () => { _pinned.Remove(item); SavePins(); Refresh(); });
+        else Add("pin", Tr("Manter no Dock"), () => { _running.Remove(item); _pinned.Add(item); SavePins(); Refresh(); });
         AddIconMenu(menu, item);
         if (item.IsRunning)
-            Add("close", "Encerrar", () => { foreach (var h in item.Windows) Native.PostMessageW(h, Native.WM_CLOSE, 0, 0); });
+            Add("close", Tr("Encerrar"), () => { foreach (var h in item.Windows) Native.PostMessageW(h, Native.WM_CLOSE, 0, 0); });
         ShowMenu(menu, e);
     }
 

@@ -8,7 +8,7 @@ namespace MacBar;
 /// <summary>Os programas de um lado e a biblioteca de icones do outro. Clicar em um icone ja vale para o programa escolhido.</summary>
 public partial class IconsWindow : Window
 {
-    const string Everything = "Todos os ícones", Others = "Outros";
+    static readonly string Everything = Tr("Todos os ícones"), Others = Tr("Outros");
     const double TileWidth = 92;
     static IconsWindow? _open;
 
@@ -23,6 +23,7 @@ public partial class IconsWindow : Window
     IconsWindow()
     {
         InitializeComponent();
+        Lang.Apply(this);
         CategoryButton.Content = _category + "  ⌄";
         SourceInitialized += (_, _) => Ui.PaintTitleBar(this);
         Theme.Changed += Repaint;
@@ -56,7 +57,7 @@ public partial class IconsWindow : Window
 
     async void LoadApps()
     {
-        NoApps.Text = "Procurando programas…";
+        NoApps.Text = Tr("Procurando programas…");
         // Os da dock primeiro: o mesmo programa pode vir tambem pela lista do Windows.
         var docked = Application.Current.Windows.OfType<Dock>().SelectMany(d => d.Items).Select(i => new Hit(HitKind.App, i.Key, i.Name, "")).ToList();
         await Finder.LoadApps();
@@ -100,7 +101,7 @@ public partial class IconsWindow : Window
             .Where(a => ShowMissing.IsChecked == true ? a is { Source: IconSource.Auto, Icon: null } : ShowChosen.IsChecked != true || a.Source != IconSource.Auto).ToList();
         AppList.ItemsSource = rows;
         if (chosen is not null && rows.Contains(chosen)) AppList.SelectedItem = chosen;
-        NoApps.Text = rows.Count > 0 ? "" : text != "" ? "Nenhum programa com esse nome" : ShowMissing.IsChecked == true ? "Todos os programas têm ícone" : ShowChosen.IsChecked == true ? "Nenhum ícone trocado ainda" : "Procurando programas…";
+        NoApps.Text = rows.Count > 0 ? "" : text != "" ? Tr("Nenhum programa com esse nome") : ShowMissing.IsChecked == true ? Tr("Todos os programas têm ícone") : ShowChosen.IsChecked == true ? Tr("Nenhum ícone trocado ainda") : Tr("Procurando programas…");
     }
 
     void OnApp(object s, SelectionChangedEventArgs e)
@@ -118,7 +119,7 @@ public partial class IconsWindow : Window
         var app = _shown;
         Side.IsEnabled = app is not null;
         Side.Opacity = app is null ? 0.4 : 1;
-        AppName.Text = app?.Name ?? "Escolha um programa";
+        AppName.Text = app?.Name ?? Tr("Escolha um programa");
         AppStatus.Text = app?.Status ?? "";
         AutoButton.IsEnabled = app is { Source: not IconSource.Auto };
         OriginalButton.IsEnabled = app is { Source: not IconSource.Original };
@@ -156,23 +157,23 @@ public partial class IconsWindow : Window
             lines.Add(new IconHeading(title));
             lines.AddRange(cells.Chunk(_columns).Select(c => new IconLine(c)));
         }
-        if (text != "") Add("Resultados", Search(all, text));
+        if (text != "") Add(Tr("Resultados"), Search(all, text));
         else
         {
             if (app is not null && _category == Everything)
             {
                 var near = await Task.Run(() => IconMatch.Suggest(app.Key, app.Name, _columns * 2));
                 if (draw != _draw) return; // ja mudou de programa
-                Add("Sugestões", near);
+                Add(Tr("Sugestões"), near);
             }
             Add(_category, InCategory(all));
         }
         Mark();
         IconList.ItemsSource = lines;
         if (lines.Count > 0) IconList.ScrollIntoView(lines[0]);
-        NoIcons.Text = lines.Count > 0 ? "" : all.Count == 0 ? "A pasta de ícones está vazia. Baixe a biblioteca no botão abaixo." : "Nenhum ícone com esse nome";
-        if (!IconDownload.Running) Count.Text = $"{all.Count:N0} ícones";
-        DownloadButton.Content = all.Count == 0 ? "Baixar biblioteca" : "Baixar ícones novos";
+        NoIcons.Text = lines.Count > 0 ? "" : all.Count == 0 ? Tr("A pasta de ícones está vazia. Baixe a biblioteca no botão abaixo.") : Tr("Nenhum ícone com esse nome");
+        if (!IconDownload.Running) Count.Text = Tr("{0:N0} ícones", all.Count);
+        DownloadButton.Content = all.Count == 0 ? Tr("Baixar biblioteca") : Tr("Baixar ícones novos");
     }
 
     static IEnumerable<string> Search(IEnumerable<string> all, string text)
@@ -229,8 +230,8 @@ public partial class IconsWindow : Window
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = $"Ícone de {_shown?.Name}",
-            Filter = "Imagens (*.svg;*.png;*.ico;*.jpg;*.webp;*.bmp)|*.svg;*.png;*.ico;*.jpg;*.jpeg;*.webp;*.bmp"
+            Title = Tr("Ícone de {0}", _shown?.Name),
+            Filter = Tr("Imagens") + " (*.svg;*.png;*.ico;*.jpg;*.webp;*.bmp)|*.svg;*.png;*.ico;*.jpg;*.jpeg;*.webp;*.bmp"
         };
         if (dialog.ShowDialog(this) == true) Change(app => IconChoices.UseImage(app.Key, dialog.FileName));
     }
@@ -251,7 +252,7 @@ public partial class IconsWindow : Window
         try { change(app); }
         catch (Exception e) when (OwnIcons.IsExpected(e))
         {
-            MessageBox.Show(this, "Não deu para usar este ícone.\n" + e.Message, "MacBar", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Tr("Não deu para usar este ícone.") + "\n" + e.Message, "MacBar", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -287,10 +288,10 @@ public partial class IconsWindow : Window
         string done;
         try
         {
-            var added = await IconDownload.Run(p => Count.Text = $"Baixando… {p:P0}");
-            done = added switch { 0 => "Você já tem todos os ícones", 1 => "1 ícone novo", _ => $"{added:N0} ícones novos" };
+            var added = await IconDownload.Run(p => Count.Text = Tr("Baixando… {0:P0}", p));
+            done = added switch { 0 => Tr("Você já tem todos os ícones"), 1 => Tr("1 ícone novo"), _ => Tr("{0:N0} ícones novos", added) };
         }
-        catch (Exception x) when (IconDownload.IsExpected(x)) { done = "Não deu para baixar. Confira a internet e tente de novo"; }
+        catch (Exception x) when (IconDownload.IsExpected(x)) { done = Tr("Não deu para baixar. Confira a internet e tente de novo"); }
         Count.Text = done;
         DownloadButton.IsEnabled = true;
     }

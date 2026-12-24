@@ -108,14 +108,14 @@ public static partial class AudioVolume
 
     static string NameOf(IMMDevice device)
     {
-        if (device.OpenPropertyStore(0, out var store) != 0 || store is null) return "Saída de som";
+        if (device.OpenPropertyStore(0, out var store) != 0 || store is null) return Tr("Saída de som");
         try
         {
             var friendlyName = new PROPERTYKEY { Id = new("A45C254E-DF1C-4EFD-8020-67D146A850E0"), Pid = 14 };
-            if (store.GetValue(ref friendlyName, out var v) != 0) return "Saída de som";
+            if (store.GetValue(ref friendlyName, out var v) != 0) return Tr("Saída de som");
             var name = v.Type == 31 ? Marshal.PtrToStringUni(v.Value) : null;
             PropVariantClear(ref v);
-            return name ?? "Saída de som";
+            return name ?? Tr("Saída de som");
         }
         finally { Free(store); }
     }
@@ -148,7 +148,7 @@ public static partial class AudioVolume
         internal App(string exe)
         {
             Exe = exe;
-            if (exe == "") { Name = "Sons do sistema"; return; }
+            if (exe == "") { Name = Tr("Sons do sistema"); return; }
             var item = new DockItem(DockItem.NormalizePath(exe));
             (Name, Icon) = (item.Name, item.Icon);
         }

@@ -15,6 +15,9 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
 - **Painéis:** central de ações, som com mixer por programa, Wi-Fi e Bluetooth.
 - **Ajustes:** tamanho, cores, comportamento e atalhos, com tema claro e escuro.
+- **7 idiomas:** português, inglês, espanhol, francês, chinês simplificado, japonês e russo. Começa na língua do Windows; troque no instalador ou em **Ajustes > Geral > Idioma**.
+
+*MacBar speaks English, Spanish, French, Simplified Chinese, Japanese and Russian too. Pick a flag in the installer, or change it later in **Settings > General > Language**.*
 
 ## Instalar
 
@@ -51,6 +54,10 @@ O instalador fica em `instalador/`, usa o .NET Framework que já vem no Windows 
 | `MacBar.exe --quit` | Fecha o app e devolve a barra do Windows |
 | `MacBar.exe --update` | Atualiza sem abrir o app |
 | `MacBar.exe --restore` | Só devolve a barra, se ela tiver ficado escondida |
+
+## Traduções
+
+Os textos ficam em `idiomas/textos.txt`: uma linha por texto e uma coluna por língua. Achou uma tradução estranha? Corrija ali e mande um pull request.
 
 ## Personalizar
 

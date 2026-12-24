@@ -23,6 +23,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);instalador\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="idiomas\textos.txt" LogicalName="textos.txt" />
     <Resource Include="Glass.ps" />
     <Resource Include="icones\categorias.txt" />
     <None Include="AVISOS.md" CopyToOutputDirectory="PreserveNewest" />
