@@ -21,6 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Glass.ps" />
+    <Resource Include="icones\categorias.txt" />
     <None Include="AVISOS.md" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Svg.Skia" Version="6.0.0" />
   </ItemGroup>

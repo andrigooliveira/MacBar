@@ -21,6 +21,7 @@ public sealed class HitList
 
     public ScrollViewer View { get; }
     public event Action<Hit, bool>? Chosen; // o bool pede a pasta do arquivo
+    public event Action<Hit>? MenuAsked;
 
     public HitList(double maxHeight)
     {
@@ -108,6 +109,7 @@ public sealed class HitList
         var index = _rows.Count;
         row.MouseMove += (_, _) => { if (_selected != index) Select(index, scroll: false); }; // so ao mexer: a lista pode surgir embaixo do mouse
         row.MouseLeftButtonUp += (_, _) => Chosen?.Invoke(hit, false);
+        row.MouseRightButtonUp += (_, _) => { Select(index, scroll: false); MenuAsked?.Invoke(hit); };
         _rows.Add(row);
         _list.Children.Add(row);
     }
@@ -132,13 +134,16 @@ public sealed class HitList
             case Key.Enter:
                 if (_selected < _rows.Count) Chosen?.Invoke(_rows[_selected].Hit, Keyboard.Modifiers == ModifierKeys.Control);
                 return true;
+            case Key.Apps:
+                if (_selected < _rows.Count) MenuAsked?.Invoke(_rows[_selected].Hit);
+                return true;
             default: return false;
         }
     }
 }
 
 /// <summary>Janela com um campo de busca no topo, que some ao perder o foco: a busca e o iniciar.</summary>
-public abstract class SearchWindow : Window
+public abstract partial class SearchWindow : Window
 {
     protected const double Halo = 30;
 
@@ -182,9 +187,10 @@ public abstract class SearchWindow : Window
         Hits.Chosen += (hit, folder) =>
         {
             CloseOnce();
-            if (folder && hit.Kind == HitKind.File) Ui.Run("explorer.exe", $"/select,\"{hit.Key}\"");
+            if (folder && hit.Kind == HitKind.File) ShowInFolder(hit.Key);
             else Finder.Open(hit);
         };
+        Hits.MenuAsked += ShowMenu;
         Box.TextChanged += (_, _) => Search();
         PreviewKeyDown += (_, e) => e.Handled = Press(e.Key);
         ShowActivated = live;

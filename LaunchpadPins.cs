@@ -29,6 +29,12 @@ public static class StartPins
         return Finder.Apps.Count > 0;
     }
 
+    /// <summary>Tira se ja estiver; senao, poe no fim.</summary>
+    public static void Toggle(List<Pin> pins, Hit app)
+    {
+        if (pins.RemoveAll(p => Same(p, app)) == 0) pins.Add(new(app.Key, app.Name));
+    }
+
     /// <summary>O mesmo programa pode vir pelo caminho (dock) ou pelo identificador (lista do Windows); o nome e igual.</summary>
     public static bool Same(Pin pin, Hit app) =>
         pin.Key.Equals(app.Key, StringComparison.OrdinalIgnoreCase) || string.Equals(pin.Name, app.Name, StringComparison.CurrentCultureIgnoreCase);
@@ -99,29 +105,12 @@ public sealed partial class Launchpad
         };
     }
 
-    void TileMenu(Hit app)
+    protected override bool IsPinned(Hit app) => _pins.Exists(p => StartPins.Same(p, app));
+
+    protected override void TogglePin(Hit app)
     {
-        var m = new ContextMenu();
-        m.Add("open", "Abrir", () => Launch(app));
-        var (key, file) = Finder.TargetOf(app.Key);
-        if (file)
-        {
-            m.Add("unlock", "Abrir como Administrador", () => Leave(() => Ui.Run(key, verb: "runas")));
-            m.Add("picture", "Mostrar na Pasta", () => Leave(() => Ui.Run("explorer.exe", $"/select,\"{key}\"")));
-        }
-        m.AddSeparator();
-        if (_pins.Find(p => StartPins.Same(p, app)) is { } pin)
-            m.Add("unpin", "Desafixar do Iniciar", () => { _pins.Remove(pin); SavePins(); DrawPins(); });
-        else
-            m.Add("pin", "Fixar no Iniciar", () => { _pins.Add(new(app.Key, app.Name)); SavePins(); DrawPins(); });
-        if (Application.Current.Windows.OfType<Dock>().FirstOrDefault() is { } dock && !dock.IsPinned(key))
-            m.Add("dock", "Manter no Dock", () => dock.Pin(key, app.Name));
-        m.AddSeparator();
-        m.Add("trash", "Desinstalar…", () => Leave(() => Ui.Run("ms-settings:appsfeatures")));
-        m.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
-        m.PlacementTarget = this;
-        m.HorizontalOffset = -Ui.MenuHalo.Left;
-        m.VerticalOffset = -Ui.MenuHalo.Top;
-        m.IsOpen = true;
+        StartPins.Toggle(_pins, app);
+        SavePins();
+        DrawPins();
     }
 }

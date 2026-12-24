@@ -15,12 +15,16 @@ public static class OwnIcons
     static readonly string Folder = Path.Combine(PinStore.Folder, "proprios");
     const int MaxSize = 512;
 
-    static string FileOf(string key) =>
-        Path.Combine(Folder, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToLowerInvariant())))[..24] + ".png");
+    static string FileOf(string key) => Hashed(Facts.SameFor(key));
 
-    public static bool Has(string key) => File.Exists(FileOf(key));
+    static string Hashed(string key) => Path.Combine(Folder, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..24] + ".png");
 
-    public static ImageSource? For(string key) => Has(key) ? IconPack.Load(FileOf(key)) : null;
+    /// <summary>Ate a 1.10 o arquivo seguia o caminho exato do programa.</summary>
+    static string OldFileOf(string key) => Hashed(key.ToLowerInvariant());
+
+    public static bool Has(string key) => Directory.Exists(Folder) && (File.Exists(FileOf(key)) || File.Exists(OldFileOf(key)));
+
+    public static ImageSource? For(string key) => IconPack.LoadFile(File.Exists(FileOf(key)) ? FileOf(key) : OldFileOf(key));
 
     /// <summary>Copia a imagem, para o original poder mudar de lugar. Lanca uma excecao de IsExpected se nao der.</summary>
     public static void Set(string key, string source)
@@ -65,7 +69,12 @@ public static class OwnIcons
         File.Move(tmp, FileOf(key), true);
     }
 
-    public static void Clear(string key) => File.Delete(FileOf(key));
+    public static void Clear(string key)
+    {
+        if (!Has(key)) return;
+        File.Delete(FileOf(key));
+        File.Delete(OldFileOf(key));
+    }
 
     public static bool IsExpected(Exception e) =>
         e is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or System.Xml.XmlException or ArgumentException or OverflowException or System.Runtime.InteropServices.COMException;
@@ -76,29 +85,7 @@ public partial class Dock
     /// <summary>Opcoes de icone no menu de um item.</summary>
     void AddIconMenu(System.Windows.Controls.ContextMenu menu, DockItem item)
     {
-        menu.Add("picture", "Trocar Ícone…", () => ChooseIcon(item));
-        if (OwnIcons.Has(item.Key)) menu.Add("restart", "Voltar ao Ícone Padrão", () => ChangeIcon(item, () => OwnIcons.Clear(item.Key)));
-    }
-
-    void ChooseIcon(DockItem item)
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = $"Ícone de {item.Name}",
-            Filter = "Imagens (*.svg;*.png;*.ico;*.jpg;*.webp;*.bmp)|*.svg;*.png;*.ico;*.jpg;*.jpeg;*.webp;*.bmp"
-        };
-        if (dialog.ShowDialog(this) == true) ChangeIcon(item, () => OwnIcons.Set(item.Key, dialog.FileName));
-    }
-
-    void ChangeIcon(DockItem item, Action change)
-    {
-        try { change(); }
-        catch (Exception e) when (OwnIcons.IsExpected(e))
-        {
-            MessageBox.Show("Não deu para usar esta imagem.\n" + e.Message, "MacBar", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        AppIcons.Clear();
-        item.ReloadIcon();
+        menu.Add("picture", "Trocar Ícone…", () => IconsWindow.Open(item.Key, item.Name));
+        if (IconChoices.Look(item.Key, item.Name).Source != IconSource.Auto) menu.Add("restart", "Voltar ao Ícone Automático", () => IconChoices.UseAuto(item.Key));
     }
 }

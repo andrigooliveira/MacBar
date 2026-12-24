@@ -15,6 +15,16 @@ public static class Ui
     /// <summary>Margem transparente em volta dos menus, onde fica a sombra. Quem posiciona um menu precisa descontar.</summary>
     public static readonly Thickness MenuHalo = new(16, 8, 16, 20);
 
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+
+    /// <summary>A barra de titulo do Windows acompanha o tema do MacBar.</summary>
+    public static void PaintTitleBar(Window window)
+    {
+        const int immersiveDarkMode = 20;
+        var dark = Theme.IsLight ? 0 : 1;
+        DwmSetWindowAttribute(new WindowInteropHelper(window).Handle, immersiveDarkMode, ref dark, sizeof(int));
+    }
+
     public static void LoadTheme(Application app)
     {
         Theme.Start(app);

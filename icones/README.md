@@ -6,10 +6,14 @@
 
 ## Como usar
 
+No MacBar, abra **Ajustes > Visual da dock > Ícones dos programas…** e clique em **Baixar biblioteca** (ou **Baixar ícones novos**, que só põe os que faltam).
+
+Para fazer à mão:
+
 1. Baixe o [MacBar-icones.zip](https://github.com/andrigooliveira/MacBar/releases/download/icones/MacBar-icones.zip).
 2. Extraia os PNGs em `%USERPROFILE%\.macbar\icones`.
 
-O nome do arquivo é o nome do programa. Para trocar um ícone, substitua o PNG; para adicionar, salve um PNG quadrado com o nome do programa.
+O MacBar liga cada programa ao ícone pelo nome, ignorando versão, acentos e palavras como "Launcher". O nome do arquivo é o nome do programa. Para trocar um ícone, substitua o PNG; para adicionar, salve um PNG quadrado com o nome do programa.
 
 ## Em vetor
 

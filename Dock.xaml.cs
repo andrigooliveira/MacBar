@@ -34,6 +34,7 @@ public partial class Dock : Window
         Theme.Changed += PaintShelf;
         IconPack.Watch();
         IconPack.Changed += ReloadIcons;
+        IconChoices.Changed += ReloadIcons;
         _backdrop.Show();
         Owner = _backdrop; // garante a dock sempre na frente do vidro
         Shelf.SizeChanged += (_, _) => SyncBackdrop();
@@ -115,6 +116,9 @@ public partial class Dock : Window
         Animate();
         SyncPreview();
     }
+
+    /// <summary>Os programas que aparecem na dock agora.</summary>
+    public IEnumerable<DockItem> Items => Cells().OfType<DockItem>();
 
     void ReloadIcons()
     {
@@ -409,6 +413,7 @@ public partial class Dock : Window
         Settings.Changed -= ApplySettings;
         Theme.Changed -= PaintShelf;
         IconPack.Changed -= ReloadIcons;
+        IconChoices.Changed -= ReloadIcons;
         _trash?.Stop();
         Release();
         _refresh.Stop();

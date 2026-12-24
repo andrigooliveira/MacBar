@@ -328,7 +328,7 @@
         </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Ícones"/>
         <Border Style="{StaticResource Group}"><StackPanel>
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.apps}"/><TextBlock Style="{StaticResource Label}" Text="Usar o pack de ícones personalizado"/><CheckBox AutomationProperties.Name="Usar o pack de ícones personalizado" IsChecked="{Binding IconPack}"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource PlainButton}" Content="Abrir pasta…" Click="OnIconFolder"/></DockPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.apps}"/><TextBlock Style="{StaticResource Label}" Text="Usar o pack de ícones personalizado"/><CheckBox AutomationProperties.Name="Usar o pack de ícones personalizado" IsChecked="{Binding IconPack}"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource PlainButton}" Content="Ícones dos programas…" Click="OnIcons"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.plate}"/><TextBlock Style="{StaticResource Label}" Text="Fundo padronizado atrás dos ícones"/><CheckBox AutomationProperties.Name="Fundo padronizado atrás dos ícones" IsChecked="{Binding IconPlate}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>

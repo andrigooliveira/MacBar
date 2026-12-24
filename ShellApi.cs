@@ -31,6 +31,7 @@ public static class ShellApi
     }
 
     [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid iid, out IPropertyStore? store);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHGetPropertyStoreFromParsingName(string path, IntPtr ctx, int flags, ref Guid iid, out IPropertyStore? store);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     static extern int SHCreateItemFromParsingName(string path, IntPtr ctx, ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object? item);
     [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT v);
@@ -42,13 +43,27 @@ public static class ShellApi
         if (SHGetPropertyStoreForWindow(hwnd, ref iid, out var store) != 0 || store is null) return "";
         try
         {
-            var key = new PROPERTYKEY { Id = new("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Pid = 5 };
-            if (store.GetValue(ref key, out var v) != 0) return "";
-            var s = v.Type == 31 ? Marshal.PtrToStringUni(v.Value) ?? "" : "";
-            PropVariantClear(ref v);
-            return s;
+            return Text(store, new("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), 5);
         }
         finally { Marshal.ReleaseComObject(store); }
+    }
+
+    /// <summary>Para onde aponta um item da lista de programas do Windows.</summary>
+    public static (string Target, string Args) LinkOf(string path)
+    {
+        var iid = typeof(IPropertyStore).GUID;
+        if (SHGetPropertyStoreFromParsingName(path, IntPtr.Zero, 0, ref iid, out var store) != 0 || store is null) return ("", "");
+        try { return (Text(store, new("B9B4B3FC-2B51-4A42-B5D8-324146AFCF25"), 2), Text(store, new("436F2667-14E2-4FEB-B30A-146C53B5B674"), 100)); }
+        finally { Marshal.ReleaseComObject(store); }
+    }
+
+    static string Text(IPropertyStore store, Guid id, uint pid)
+    {
+        var key = new PROPERTYKEY { Id = id, Pid = pid };
+        if (store.GetValue(ref key, out var v) != 0) return "";
+        var s = v.Type == 31 ? Marshal.PtrToStringUni(v.Value) ?? "" : "";
+        PropVariantClear(ref v);
+        return s;
     }
 
     static object? Item(string path, Guid iid) =>

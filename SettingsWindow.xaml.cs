@@ -10,7 +10,6 @@ namespace MacBar;
 
 public partial class SettingsWindow : Window
 {
-    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
     static SettingsWindow? _open;
 
     SettingsWindow()
@@ -85,7 +84,7 @@ public partial class SettingsWindow : Window
     /// <summary>O proprio usuario poe ali um atalho; o app nao se registra sozinho.</summary>
     void OnStartupFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", "shell:startup");
 
-    void OnIconFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", $"\"{IconPack.Folder}\"");
+    void OnIcons(object s, RoutedEventArgs e) => IconsWindow.Open();
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -93,12 +92,7 @@ public partial class SettingsWindow : Window
         PaintTitleBar();
     }
 
-    void PaintTitleBar()
-    {
-        const int immersiveDarkMode = 20;
-        var dark = Theme.IsLight ? 0 : 1;
-        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, immersiveDarkMode, ref dark, sizeof(int));
-    }
+    void PaintTitleBar() => Ui.PaintTitleBar(this);
 }
 
 /// <summary>Liga cada botao de um grupo a um valor da enumeracao.</summary>

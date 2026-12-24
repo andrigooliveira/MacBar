@@ -54,7 +54,8 @@ O instalador fica em `instalador/`, usa o .NET Framework que já vem no Windows 
 
 ## Personalizar
 
-- **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita SVG, PNG, ICO, JPG, WebP e BMP.
+- **Ícone de um app:** botão direito nele na dock, no iniciar ou na busca, **Trocar Ícone…**. Escolha um do pack, o original ou uma imagem sua (SVG, PNG, ICO, JPG, WebP ou BMP). Vale nos três lugares.
+- **Ícones de todos os programas:** **Ajustes > Visual da dock > Ícones dos programas…** mostra qual ícone cada um recebeu, quais ficaram sem e quais você trocou.
 - **Barra do topo:** em **Ajustes > Visual da barra** ficam os modelos prontos (Mac, Compacta, Transparente e Preta para OLED), altura, tamanho, espaços, cores, opacidade e desfoque. Em **Ajustes > Barra** você escolhe o que aparece nela e o formato do relógio. O botão direito na barra também leva para lá.
 - **Liquid Glass:** em **Ajustes > Geral**, ligue **Usar vidro líquido na interface**. Você escolhe onde ele aparece (dock, barra, painéis, busca, menu iniciar, menus e prévias) e ajusta cor, desfoque, refração, borda e separação de cores. Onde há vidro, a opacidade e o desfoque comuns da dock e da barra não valem. Precisa do Windows 11.
 - **Telas OLED:** em **Ajustes > Barra**, ligue **Recolher a barra**. Ela some por inteiro e desce quando o mouse encosta no topo.
@@ -76,7 +77,7 @@ Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animaçõ
 ## Onde ficam os dados
 
 As configurações ficam em `%USERPROFILE%\.macbar`: ajustes, apps fixados na dock e no iniciar, buscas recentes e os ícones do pack, na pasta `icones`.
-O pack tem 1.874 ícones, é opcional e se baixa à parte: veja [como usar](icones/README.md).
+O pack tem 1.874 ícones, é opcional e se baixa na janela **Ícones dos programas**: veja [como usar](icones/README.md).
 
 ## Créditos
 

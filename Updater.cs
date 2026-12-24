@@ -23,7 +23,7 @@ public static class Updater
     const long MaxSize = 200_000_000;
 
     static readonly string Folder = AppContext.BaseDirectory;
-    static readonly HttpClient Http = CreateClient();
+    internal static readonly HttpClient Http = CreateClient();
 
     public static Version Current { get; } = Short(Assembly.GetExecutingAssembly().GetName().Version!);
     public static Release? Available { get; private set; }

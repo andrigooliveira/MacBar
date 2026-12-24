@@ -213,7 +213,7 @@ public sealed partial class Launchpad : SearchWindow
     {
         var row = new HitRow(app with { Detail = "" }, "");
         Pickable(row, () => Launch(app));
-        row.MouseRightButtonUp += (_, _) => TileMenu(app);
+        row.MouseRightButtonUp += (_, _) => ShowMenu(app);
         return row;
     }
 
@@ -234,7 +234,7 @@ public sealed partial class Launchpad : SearchWindow
     {
         var tile = new LaunchTile(app);
         Pickable(tile, () => Launch(app));
-        tile.MouseRightButtonUp += (_, _) => TileMenu(app);
+        tile.MouseRightButtonUp += (_, _) => ShowMenu(app);
         return tile;
     }
 
@@ -336,12 +336,6 @@ public sealed partial class Launchpad : SearchWindow
         line.Height = FooterHeight;
         line.Margin = new(12, 0, 14, 0);
         return line;
-    }
-
-    void Leave(Action then)
-    {
-        CloseOnce();
-        then();
     }
 
     void PowerMenu(Button from)

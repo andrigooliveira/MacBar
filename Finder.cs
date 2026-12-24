@@ -202,7 +202,7 @@ public static class Finder
     }
 
     /// <summary>Minusculas e sem acento.</summary>
-    static string Plain(string text)
+    public static string Plain(string text)
     {
         var s = new StringBuilder();
         foreach (var c in text.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD))

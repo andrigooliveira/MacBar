@@ -114,11 +114,11 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public static ImageSource? IconFor(string key, string? name, int size = 256) => OwnIcons.For(key) ?? key switch
+    public static ImageSource? IconFor(string key, string? name, int size = 256) => IconChoices.For(key, name) ?? key switch
     {
         StartKey => StartIcon(),
         TrashKey => ShellApi.Icon("shell:RecycleBinFolder", 256),
-        _ => IconPack.For(key, name) ?? ShellApi.Icon(IconSource(key), size)
+        _ => ShellApi.Icon(FileOf(key), size)
     };
 
     static DrawingImage StartIcon()
@@ -139,12 +139,13 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public static string NameOf(string key)
     {
         if (!IsPath(key)) return ShellApi.DisplayName(AppsFolder + key) ?? key;
-        var file = IconSource(key);
+        var file = FileOf(key);
         var desc = File.Exists(file) ? FileVersionInfo.GetVersionInfo(file).FileDescription : null;
         return string.IsNullOrWhiteSpace(desc) ? Path.GetFileNameWithoutExtension(key) : desc.Trim();
     }
 
-    static string IconSource(string key)
+    /// <summary>O executavel que existe de fato, ou o endereco do app da Store.</summary>
+    public static string FileOf(string key)
     {
         if (!IsPath(key)) return AppsFolder + key;
         if (File.Exists(key)) return key;
