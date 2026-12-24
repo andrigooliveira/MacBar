@@ -13,7 +13,7 @@ using Microsoft.Win32;
 namespace MacBar;
 
 /// <summary>Um programa no iniciar: icone grande e nome embaixo.</summary>
-public sealed class LaunchTile : Border
+public sealed partial class LaunchTile : Border
 {
     public Hit App { get; }
 
@@ -41,6 +41,7 @@ public sealed class LaunchTile : Border
         ToolTip = app.Name;
         ToolTipService.SetInitialShowDelay(this, s.StartNames ? 900 : 250);
         AutomationProperties.SetName(this, app.Name);
+        Prepare();
     }
 
     public void Select(bool on)
@@ -174,13 +175,21 @@ public sealed partial class Launchpad : SearchWindow
     void DrawPins()
     {
         Choose(null);
-        _pinGrid.Children.Clear();
-        foreach (var pin in _pins)
+        // Quem ja estava continua o mesmo azulejo, para poder deslizar ate o lugar novo.
+        var old = _pinGrid.Children.Cast<LaunchTile>().DistinctBy(t => t.App.Key).ToDictionary(t => t.App.Key);
+        Rearrange(() =>
         {
-            var tile = Tile(new(HitKind.App, pin.Key, pin.Name ?? DockItem.NameOf(pin.Key), "Aplicativo"));
-            AllowDrag(tile);
-            _pinGrid.Children.Add(tile);
-        }
+            _pinGrid.Children.Clear();
+            foreach (var pin in _pins)
+            {
+                if (!old.Remove(pin.Key, out var tile))
+                {
+                    tile = Tile(new(HitKind.App, pin.Key, pin.Name ?? DockItem.NameOf(pin.Key), "Aplicativo"));
+                    AllowDrag(tile);
+                }
+                _pinGrid.Children.Add(tile);
+            }
+        });
     }
 
     void DrawAll()

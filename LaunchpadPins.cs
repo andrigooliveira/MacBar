@@ -59,6 +59,7 @@ static class Account
 public sealed partial class Launchpad
 {
     Point _grabbed;
+    LaunchTile? _held;
     bool _dragging;
 
     void SavePins() => StartPins.Save(_pins);
@@ -66,21 +67,27 @@ public sealed partial class Launchpad
     /// <summary>Arrastar um fixado muda a ordem: ele troca de lugar conforme passa pelos outros.</summary>
     void AllowDrag(LaunchTile tile)
     {
-        tile.MouseLeftButtonDown += (_, e) => { _grabbed = e.GetPosition(_pinGrid); tile.CaptureMouse(); };
-        tile.MouseMove += (_, e) =>
+        tile.MouseLeftButtonDown += (_, e) => { Grab(tile, e.GetPosition(_pinGrid)); tile.CaptureMouse(); };
+        tile.MouseMove += (_, e) => { if (tile.IsMouseCaptured) DragTo(tile, e.GetPosition(_pinGrid)); };
+        tile.PreviewMouseLeftButtonUp += (_, e) =>
         {
-            if (!tile.IsMouseCaptured) return;
-            var at = e.GetPosition(_pinGrid);
-            if (!_dragging && (at - _grabbed).Length < 8) return;
-            _dragging = true;
-            Choose(tile);
-            tile.Opacity = 0.6;
-            var columns = _pinGrid.Columns;
-            var column = Math.Clamp((int)(at.X / (_pinGrid.ActualWidth / columns)), 0, columns - 1);
-            var row = Math.Max(0, (int)(at.Y / tile.ActualHeight));
-            var to = Math.Min(row * columns + column, _pins.Count - 1);
-            var from = _pinGrid.Children.IndexOf(tile);
-            if (to == from) return;
+            tile.ReleaseMouseCapture();
+            e.Handled = _dragging; // soltar depois de arrastar nao abre o programa
+        };
+        tile.LostMouseCapture += (_, _) => LetGo(tile);
+    }
+
+    void DragTo(LaunchTile tile, Point at)
+    {
+        if (!_dragging && (at - _grabbed).Length < 8) return;
+        if (!_dragging) { Choose(tile); PickUp(tile); }
+        var columns = _pinGrid.Columns;
+        var column = Math.Clamp((int)(at.X / (_pinGrid.ActualWidth / columns)), 0, columns - 1);
+        var row = Math.Max(0, (int)(at.Y / tile.ActualHeight));
+        var to = Math.Min(row * columns + column, _pins.Count - 1);
+        var from = _pinGrid.Children.IndexOf(tile);
+        if (to != from) Rearrange(() =>
+        {
             // Move os vizinhos, e nao ele: tirar da tela quem segura o mouse o soltaria.
             var step = to > from ? 1 : -1;
             for (var i = from; i != to; i += step)
@@ -90,19 +97,18 @@ public sealed partial class Launchpad
                 _pinGrid.Children.Insert(i, other);
                 (_pins[i], _pins[i + step]) = (_pins[i + step], _pins[i]);
             }
-        };
-        tile.PreviewMouseLeftButtonUp += (_, e) =>
-        {
-            tile.ReleaseMouseCapture();
-            e.Handled = _dragging; // soltar depois de arrastar nao abre o programa
-        };
-        tile.LostMouseCapture += (_, _) =>
-        {
-            if (!_dragging) return;
-            tile.Opacity = 1;
-            SavePins();
-            Dispatcher.BeginInvoke(() => _dragging = false);
-        };
+        });
+        Follow(tile, at);
+    }
+
+    void LetGo(LaunchTile tile)
+    {
+        if (!_dragging) return;
+        _held = null;
+        tile.Glide(tile.Shift);
+        tile.Zoom(1);
+        SavePins();
+        Dispatcher.BeginInvoke(() => _dragging = false);
     }
 
     protected override bool IsPinned(Hit app) => _pins.Exists(p => StartPins.Same(p, app));
