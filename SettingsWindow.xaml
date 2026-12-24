@@ -230,7 +230,18 @@
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel ToolTip="Vale para abrir, minimizar, restaurar e fechar."><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.minimize}"/><TextBlock Style="{StaticResource Label}" Text="Efeito gênio"/><CheckBox AutomationProperties.Name="Efeito gênio" IsChecked="{Binding Genie}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.speed}"/><TextBlock Style="{StaticResource Label}" Text="Duração"/><TextBlock Style="{StaticResource Value}" Text="{Binding GenieTime, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="200" Maximum="1200" SmallChange="20" LargeChange="100" TickFrequency="20" IsSnapToTickEnabled="True" AutomationProperties.Name="Duração do efeito gênio" Value="{Binding GenieTime}"/></DockPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.speed}"/><TextBlock Style="{StaticResource Label}" Text="Velocidade"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Suave" IsChecked="{Binding GenieSpeed, Converter={StaticResource Option}, ConverterParameter=Slow}"/>
+            <RadioButton Content="Normal" IsChecked="{Binding GenieSpeed, Converter={StaticResource Option}, ConverterParameter=Normal}"/>
+            <RadioButton Content="Rápida" IsChecked="{Binding GenieSpeed, Converter={StaticResource Option}, ConverterParameter=Fast}"/>
+            <RadioButton Content="Relâmpago" IsChecked="{Binding GenieSpeed, Converter={StaticResource Option}, ConverterParameter=Instant}"/>
+          </StackPanel></Border></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Abrir e restaurar"/><TextBlock Style="{StaticResource Value}" Text="{Binding GenieOpenTime, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="80" Maximum="1000" SmallChange="20" LargeChange="100" TickFrequency="20" IsSnapToTickEnabled="True" AutomationProperties.Name="Duração: Abrir e restaurar" Value="{Binding GenieOpenTime}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Minimizar"/><TextBlock Style="{StaticResource Value}" Text="{Binding GenieMinimizeTime, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="80" Maximum="1000" SmallChange="20" LargeChange="100" TickFrequency="20" IsSnapToTickEnabled="True" AutomationProperties.Name="Duração: Minimizar" Value="{Binding GenieMinimizeTime}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Fechar"/><TextBlock Style="{StaticResource Value}" Text="{Binding GenieCloseTime, StringFormat={}{0:0} ms}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="80" Maximum="1000" SmallChange="20" LargeChange="100" TickFrequency="20" IsSnapToTickEnabled="True" AutomationProperties.Name="Duração: Fechar" Value="{Binding GenieCloseTime}"/></DockPanel>
         </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Esconder"/>
         <Border Style="{StaticResource Group}"><StackPanel>

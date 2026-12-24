@@ -76,18 +76,18 @@ public sealed class GenieCapture : IDisposable
         _session.StartCapture();
     }
 
-    /// <summary>Fica com o quadro mais novo.</summary>
-    public void Refresh()
+    /// <summary>Fica com o quadro mais novo; true se havia um.</summary>
+    public bool Refresh()
     {
         const int titleOnly = 48; // minimizada, a janela vira so a barrinha de titulo
-        var fresh = false;
+        bool fresh = false, changed = false;
         while (_pool.TryGetNextFrame() is { } next)
         {
             var size = next.ContentSize;
             if (size.Width < 1 || size.Height <= titleOnly) { next.Dispose(); fresh = true; continue; }
             _frame?.Dispose();
             _frame = next;
-            fresh = true;
+            fresh = changed = true;
             if (size.Width == _size.Width && size.Height == _size.Height) continue;
             _size = size;
             Renew(); // a janela mudou de tamanho
@@ -96,6 +96,7 @@ public sealed class GenieCapture : IDisposable
         // Mudancas feitas com a fila cheia se perdem. Quando a janela sossega, pede um quadro novo, uma vez so.
         if (fresh) { if (_renewed) _renewed = _late = false; else _late = true; }
         else if (_late) { Renew(); _renewed = true; }
+        return changed;
     }
 
     void Renew() => _pool.Recreate(_device, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _size);

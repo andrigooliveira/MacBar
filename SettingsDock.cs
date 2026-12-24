@@ -4,7 +4,7 @@ namespace MacBar;
 public sealed partial class Settings
 {
     bool _genie = true;
-    double _genieTime = 480;
+    double _genieOpenTime = 300, _genieMinimizeTime = 300, _genieCloseTime = 300;
     double _spacing = 10, _thickness = 72, _edgeGap = 6, _cornerRadius = 20, _reach = 150, _shelfOpacity = 0.47, _slideTime = 220, _hideDelay, _endSpace = 28, _previewDelay = 350, _peekDelay = 200;
     DockAlignment _alignment = DockAlignment.Center;
     IndicatorStyle _indicator = IndicatorStyle.Dot;
@@ -52,7 +52,18 @@ public sealed partial class Settings
     public double PeekDelay { get => _peekDelay; set => Set(ref _peekDelay, Math.Clamp(value, 0, 1500)); }
     /// <summary>As janelas saem do icone e voltam para ele, como no Mac.</summary>
     public bool Genie { get => _genie; set => Set(ref _genie, value); }
-    public double GenieTime { get => _genieTime; set => Set(ref _genieTime, Math.Clamp(value, 200, 1200)); }
+    public double GenieOpenTime { get => _genieOpenTime; set { Set(ref _genieOpenTime, GenieTime(value)); Tell(nameof(GenieSpeed)); } }
+    public double GenieMinimizeTime { get => _genieMinimizeTime; set { Set(ref _genieMinimizeTime, GenieTime(value)); Tell(nameof(GenieSpeed)); } }
+    public double GenieCloseTime { get => _genieCloseTime; set { Set(ref _genieCloseTime, GenieTime(value)); Tell(nameof(GenieSpeed)); } }
+    static double GenieTime(double ms) => Math.Clamp(ms, 80, 1000);
+
+    /// <summary>As tres duracoes de uma vez. Custom e qualquer outra combinacao.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public GenieSpeed GenieSpeed
+    {
+        get => _genieOpenTime == _genieMinimizeTime && _genieOpenTime == _genieCloseTime && Enum.IsDefined((GenieSpeed)(int)_genieOpenTime) ? (GenieSpeed)(int)_genieOpenTime : GenieSpeed.Custom;
+        set { if (value != GenieSpeed.Custom) GenieOpenTime = GenieMinimizeTime = GenieCloseTime = (int)value; }
+    }
     public double SlideTime { get => _slideTime; set => Set(ref _slideTime, Math.Clamp(value, 0, 800)); }
     public double HideDelay { get => _hideDelay; set => Set(ref _hideDelay, Math.Clamp(value, 0, 3000)); }
     public bool ShowWithStart { get => _showWithStart; set => Set(ref _showWithStart, value); }
@@ -72,7 +83,7 @@ public sealed partial class Settings
         nameof(DockHiding), nameof(IconPack), nameof(Alignment), nameof(ShowStart), nameof(ShowTrash), nameof(ShowRunning), nameof(ShowNames),
         nameof(ShowWithStart), nameof(SlideTime), nameof(HideDelay), nameof(ClickActive), nameof(MiddleClickOpens), nameof(Bounce), nameof(LockDock),
         nameof(WindowPreviews), nameof(PreviewDelay), nameof(WindowPeek), nameof(PeekDelay),
-        nameof(Genie), nameof(GenieTime)
+        nameof(Genie), nameof(GenieOpenTime), nameof(GenieMinimizeTime), nameof(GenieCloseTime)
     ];
 
     void Reset(IEnumerable<string> names)

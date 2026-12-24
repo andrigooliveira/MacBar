@@ -20,6 +20,7 @@ public sealed class GenieWindow : Window
     readonly IntPtr _hwnd;
     RECT _area;
     IntPtr _mirror;
+    bool _primed; // a imagem ja esta na tela, embaixo da janela de verdade
 
     public IntPtr Handle => _hwnd;
 
@@ -87,32 +88,59 @@ public sealed class GenieWindow : Window
         _mirror = IntPtr.Zero;
     }
 
+    /// <summary>Deixa a imagem parada logo abaixo da janela de verdade: quando ela sumir, nada muda na tela.</summary>
+    public void Prime(BitmapSource image, RECT frame, Native.POINT to, double neck, IntPtr window)
+    {
+        Load(image);
+        _area = AreaOf(frame, to, neck); // ja do tamanho do voo: crescer depois daria uma piscada
+        Native.SetWindowPos(_hwnd, window, _area.Left, _area.Top, _area.Width, _area.Height, Native.SWP_NOACTIVATE);
+        Frame();
+        Shape(0, frame, to, neck, _scale);
+        UpdateLayout();
+        _primed = true;
+    }
+
+    static RECT AreaOf(RECT from, Native.POINT to, double neck) => new()
+    {
+        Left = Math.Min(from.Left, to.X - (int)neck), Top = from.Top,
+        Right = Math.Max(from.Right, to.X + (int)neck), Bottom = Math.Max(from.Bottom, to.Y)
+    };
+
+    void Load(BitmapSource image)
+    {
+        _view.Visibility = Visibility.Visible;
+        _brush.ImageSource = image;
+    }
+
+    double _scale = 1;
+
+    /// <summary>Ajusta a camera ao tamanho da janela, um para um com os pixels.</summary>
+    void Frame()
+    {
+        _scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        _camera.Width = _area.Width / _scale;
+        _camera.Position = new(_area.Width / _scale / 2, -_area.Height / _scale / 2, 1);
+    }
+
     /// <summary>Escorre a imagem de "from" ate o ponto "to", ou sai dele com "reverse". Medidas em pixels da tela.</summary>
     public async Task Pour(BitmapSource image, RECT from, Native.POINT to, double neck, bool reverse, IntPtr behind, double ms, Action started, CancellationToken cancel)
     {
-        var area = new RECT
-        {
-            Left = Math.Min(from.Left, to.X - (int)neck), Top = from.Top,
-            Right = Math.Max(from.Right, to.X + (int)neck), Bottom = Math.Max(from.Bottom, to.Y)
-        };
-        _view.Visibility = Visibility.Visible;
-        _brush.ImageSource = image;
-        Place(area, behind);
-        if (_mirror != IntPtr.Zero) EndMirror();
-        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        _camera.Width = area.Width / scale;
-        _camera.Position = new(area.Width / scale / 2, -area.Height / scale / 2, 1);
+        if (!_primed) Load(image);
+        Place(AreaOf(from, to, neck), behind);
+        Frame();
+        var scale = _scale;
         Shape(reverse ? 1 : 0, from, to, neck, scale);
         UpdateLayout();
 
         var done = new TaskCompletionSource();
         var clock = new Stopwatch();
         var frames = 0;
+        var lead = _primed ? 1 : 4;
         void Step(object? s, EventArgs e)
         {
             // Os primeiros quadros so enviam a imagem para a placa. A parada sai um pouco depois, ja encoberta.
-            if (++frames == 4) clock.Start();
-            if (frames == 8) started();
+            if (++frames == lead) clock.Start();
+            if (frames == lead + 4) started();
             var t = Math.Min(1, clock.Elapsed.TotalMilliseconds / ms);
             Shape(reverse ? 1 - t : t, from, to, neck, scale);
             if (t >= 1 || cancel.IsCancellationRequested) done.TrySetResult();
@@ -158,6 +186,7 @@ public sealed class GenieWindow : Window
         _view.Visibility = Visibility.Collapsed;
         _mesh.Positions = null;
         _brush.ImageSource = null;
+        _primed = false;
         Rest();
     }
 }

@@ -145,7 +145,7 @@ public partial class Dock : Window
         if (item.Windows.Contains(Native.GetForegroundWindow()))
         {
             if (Settings.Current.ClickActive == ClickAction.Minimize)
-                foreach (var h in item.Windows) Native.ShowWindowAsync(h, Native.SW_MINIMIZE);
+                foreach (var h in item.Windows) WindowGenie.MinimizeWindow(h);
             else if (Settings.Current.ClickActive == ClickAction.Cycle)
                 Native.Focus(item.Windows[^1]); // a usada ha mais tempo
         }

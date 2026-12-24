@@ -383,7 +383,7 @@ public partial class TopBar : Window
         var m = new ContextMenu();
         m.Add("newwindow", "Nova Janela", new DockItem(_activeKey).Launch);
         m.AddSeparator();
-        m.Add("hide", "Ocultar " + AppName.Text, () => windows.ForEach(h => Native.ShowWindowAsync(h, Native.SW_MINIMIZE))).IsEnabled = windows.Count > 0;
+        m.Add("hide", "Ocultar " + AppName.Text, () => windows.ForEach(WindowGenie.MinimizeWindow)).IsEnabled = windows.Count > 0;
         m.AddSeparator();
         m.Add("close", "Encerrar " + AppName.Text, () => windows.ForEach(Close)).IsEnabled = windows.Count > 0;
         DropMenu(AppButton, m);
@@ -393,7 +393,7 @@ public partial class TopBar : Window
     {
         var h = _active;
         var m = new ContextMenu();
-        m.Add("minimize", "Minimizar", () => Native.ShowWindowAsync(h, Native.SW_MINIMIZE)).IsEnabled = h != IntPtr.Zero;
+        m.Add("minimize", "Minimizar", () => WindowGenie.MinimizeWindow(h)).IsEnabled = h != IntPtr.Zero;
         m.Add("zoom", "Zoom", () => Native.ShowWindowAsync(h, Native.IsZoomed(h) ? Native.SW_RESTORE : Native.SW_MAXIMIZE)).IsEnabled = h != IntPtr.Zero;
         m.Add("close", "Fechar", () => Close(h)).IsEnabled = h != IntPtr.Zero;
         var windows = ActiveWindows();

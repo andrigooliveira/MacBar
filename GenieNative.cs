@@ -15,7 +15,11 @@ public static unsafe partial class Native
     [DllImport("user32.dll")] static extern IntPtr MonitorFromRect(ref RECT r, uint flags);
     [DllImport("user32.dll", EntryPoint = "IsWindow")] public static extern bool Exists(IntPtr h);
 
-    static IServiceProvider? _shell;
+    [ThreadStatic] static IServiceProvider? _shell; // cada thread com a sua: o objeto pertence a quem o criou
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+
+    /// <summary>Alt ou Windows apertado: pode vir um atalho de minimizar ou fechar.</summary>
+    public static bool ShortcutKeyDown => new[] { 0x12, 0x5B, 0x5C }.Any(k => GetAsyncKeyState(k) < 0);
 
     /// <summary>
     /// Deixa a janela de outro app invisivel sem tirar o foco nem mudar o estado dela; a imagem continua disponivel.

@@ -45,7 +45,7 @@ dotnet build MacBar.csproj -c Release
 
 ## Animações das janelas
 
-Com o **Efeito gênio**, as janelas saem do ícone na dock ao abrir e escorrem de volta para ele ao minimizar e fechar, como no macOS. Liga, desliga e muda a duração em **Ajustes > Uso da dock**. Precisa do Windows 11; enquanto está ligado, maximizar não usa a animação do Windows.
+Com o **Efeito gênio**, as janelas saem do ícone na dock ao abrir e escorrem de volta para ele ao minimizar e fechar, como no macOS. Em **Ajustes > Uso da dock** dá para ligar, desligar e escolher a velocidade: Suave, Normal, Rápida ou Relâmpago, ou uma duração para cada movimento (abrir e restaurar, minimizar, fechar). Precisa do Windows 11; enquanto está ligado, maximizar não usa a animação do Windows.
 
 Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animações apareceriam ao mesmo tempo.
 

@@ -11,6 +11,8 @@ public enum ThemeChoice { Auto, Light, Dark }
 public enum DockHiding { Smart, Always, Never }
 public enum DockAlignment { Left, Center, Right }
 public enum IndicatorStyle { Dot, Line, PerWindow, None }
+/// <summary>O valor e a duracao em milissegundos.</summary>
+public enum GenieSpeed { Custom = 0, Instant = 120, Fast = 200, Normal = 300, Slow = 500 }
 public enum ClickAction { Minimize, Cycle, Nothing }
 
 /// <summary>Ajustes do usuario, em %USERPROFILE%\.macbar\settings.json. Cada mudanca vale na hora.</summary>
@@ -48,6 +50,8 @@ public sealed partial class Settings : INotifyPropertyChanged
     public bool TrayExpanded { get => _trayExpanded; set => Set(ref _trayExpanded, value); }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    void Tell(string name) { if (_loaded) PropertyChanged?.Invoke(this, new(name)); }
 
     void Set<T>(ref T field, T value, [CallerMemberName] string name = "")
     {

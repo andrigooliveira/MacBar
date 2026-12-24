@@ -33,7 +33,11 @@ public static partial class Native
 
     public static void Focus(IntPtr h)
     {
-        if (IsIconic(h)) ShowWindowAsync(h, SW_RESTORE);
+        if (IsIconic(h))
+        {
+            WindowGenie.BeforeRestore(h);
+            ShowWindowAsync(h, SW_RESTORE);
+        }
         SetForegroundWindow(h);
     }
 
