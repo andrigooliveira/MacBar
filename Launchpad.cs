@@ -94,7 +94,10 @@ public sealed partial class Launchpad : SearchWindow
         if (live && s.StartFade != StartFade.None)
         {
             root.Opacity = 0;
-            root.Loaded += (_, _) => root.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds((int)s.StartFade)));
+            var fade = new DoubleAnimation(1, TimeSpan.FromMilliseconds((int)s.StartFade));
+            root.CacheMode = Kit.Still(); // enquanto surge, e uma imagem so
+            fade.Completed += (_, _) => root.CacheMode = null;
+            root.Loaded += (_, _) => root.BeginAnimation(OpacityProperty, fade);
         }
         root.IsHitTestVisible = live;
         Content = root;
@@ -335,7 +338,7 @@ public sealed partial class Launchpad : SearchWindow
         }
         Side(s.StartHome, "\uE8B7", "Pasta pessoal", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
         Side(s.StartDocuments, "\uE8A5", "Documentos", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
-        Side(s.StartDownloads, "\uE896", "Downloads", () => Leave(() => Ui.Run("explorer.exe", "shell:Downloads")));
+        Side(s.StartDownloads, "\uE896", "Downloads", () => Leave(() => Ui.Run(Lean.Tool("explorer.exe"), "shell:Downloads")));
         Side(s.StartGear, "\uE713", "Configurações do Windows", () => Leave(() => Ui.Run("ms-settings:")));
         Button? power = null;
         power = Side(s.StartPower, "\uE7E8", "Energia", () => PowerMenu(power!));

@@ -16,7 +16,7 @@ public partial class Dock : Window
 
     readonly ObservableCollection<DockItem> _pinned = [], _running = [], _lead = [], _tail = [];
     readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(80) };
-    readonly DispatcherTimer _autoHide = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(15) };
+    readonly DispatcherTimer _autoHide = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(60) };
     readonly Native.WinEventProc _onEvent; // referencia viva: o Windows chama este delegate
     readonly List<IntPtr> _hooks = [];
     List<IntPtr> _windows = [];
@@ -44,7 +44,7 @@ public partial class Dock : Window
         StartRow.ItemsSource = _lead;
         TrashRow.ItemsSource = _tail;
         Shelf.MouseDown += OnMiddleDown;
-        _onEvent = (_, _, _, obj, child, _, _) => { if (obj == 0 && child == 0) _refresh.Start(); };
+        _onEvent = (_, ev, h, obj, child, _, _) => { if (obj == 0 && child == 0 && Matters(ev, h)) _refresh.Start(); };
         _refresh.Tick += (_, _) => { _refresh.Stop(); Refresh(); };
         _autoHide.Tick += (_, _) => WatchEdge();
         _previewTimer.Tick += (_, _) => WatchPreview();
@@ -62,12 +62,22 @@ public partial class Dock : Window
         Reserve();
         Hook(0x0003, 0x0003); // foreground
         Hook(0x0016, 0x0017); // minimizar e restaurar
-        Hook(0x8000, 0x8003); // criar, destruir, mostrar, esconder
+        Hook(Destroyed, Hidden); // destruir, mostrar, esconder
         Hook(0x8017, 0x8018); // trocar de area de trabalho virtual
         Refresh();
         _autoHide.Start();
         Animate();
     }
+
+    const uint Destroyed = 0x8001, Hidden = 0x8003;
+
+    /// <summary>O Windows avisa de cada dica e menu que aparece em qualquer app: so interessam as janelas da dock.</summary>
+    bool Matters(uint ev, IntPtr h) => ev switch
+    {
+        Destroyed or Hidden => _windows.Contains(h),
+        Native.EVENT_OBJECT_SHOW => Native.MayBeApp(h),
+        _ => true
+    };
 
     void Hook(uint min, uint max) => _hooks.Add(Native.SetWinEventHook(min, max, IntPtr.Zero, _onEvent, 0, 0, 0));
 
@@ -99,12 +109,15 @@ public partial class Dock : Window
         var groups = new Dictionary<string, List<IntPtr>>(StringComparer.OrdinalIgnoreCase);
         foreach (var h in _windows)
         {
-            var key = DockItem.KeyOf(h);
+            var key = KeyOf(h);
             if (key == "") continue;
             if (!groups.TryGetValue(key, out var list)) groups[key] = list = [];
             list.Add(h);
         }
 
+        foreach (var gone in _keys.Keys.Except(_windows).ToList()) _keys.Remove(gone);
+
+        var before = _running.ToList();
         foreach (var item in _pinned)
             item.Windows = groups.Remove(item.Key, out var w) ? w : [];
         for (var i = _running.Count - 1; i >= 0; i--)
@@ -113,8 +126,21 @@ public partial class Dock : Window
         if (!Settings.Current.ShowRunning) { groups.Clear(); _running.Clear(); }
         foreach (var (key, w) in groups) _running.Add(new DockItem(key) { Windows = w });
         UpdateDivider();
-        Animate();
+        if (!before.SequenceEqual(_running)) Animate(); // sem icone novo, nada se mexe
         SyncPreview();
+    }
+
+    readonly Dictionary<IntPtr, (string Key, long At)> _keys = [];
+
+    /// <summary>Descobrir o programa de uma janela abre o processo dele: vale por alguns segundos, porque um app pode se identificar depois de abrir.</summary>
+    string KeyOf(IntPtr h)
+    {
+        const int fresh = 5000;
+        var now = Environment.TickCount64;
+        if (_keys.TryGetValue(h, out var known) && now - known.At < fresh) return known.Key;
+        var key = DockItem.KeyOf(h);
+        _keys[h] = (key, now);
+        return key;
     }
 
     /// <summary>Os programas que aparecem na dock agora.</summary>
@@ -261,7 +287,7 @@ public partial class Dock : Window
         var menu = new ContextMenu();
         if (ItemAt(e) is not { } item) // pontas e divisorias
         {
-            menu.Add("tasks", "Gerenciador de Tarefas", () => Ui.Run("taskmgr.exe"));
+            menu.Add("tasks", "Gerenciador de Tarefas", () => Ui.Run(Lean.Tool("taskmgr.exe")));
             menu.Add("gear", "Configurações do Windows", () => Ui.Run("ms-settings:"));
             menu.Add("terminal", "Terminal", () => Ui.Run("wt.exe"));
             menu.Add("run", "Executar…", () => Ui.WinKey('R'), "Win+R");
@@ -333,8 +359,18 @@ public partial class Dock : Window
 
     static bool AtEdge()
     {
-        var m = Native.PrimaryMonitor().Bounds;
         Native.GetCursorPos(out var c);
+        if (c.X == _edgeAt.X && c.Y == _edgeAt.Y && !_atEdge) return false; // mouse parado longe da borda
+        _edgeAt = c;
+        return _atEdge = Touches(c);
+    }
+
+    static Native.POINT _edgeAt;
+    static bool _atEdge;
+
+    static bool Touches(Native.POINT c)
+    {
+        var m = Native.PrimaryMonitor().Bounds;
         return c.X >= m.Left && c.X < m.Right && c.Y >= m.Bottom - EdgeDepth && c.Y < m.Bottom;
     }
 
@@ -384,6 +420,7 @@ public partial class Dock : Window
     {
         if (tucked == _tucked) return;
         _tucked = tucked;
+        _autoHide.Interval = TimeSpan.FromMilliseconds(tucked ? 15 : 60); // a vista, nao ha toque na borda para perder
         if (!tucked) Raise();
         SlideToRest();
     }

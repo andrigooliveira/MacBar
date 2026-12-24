@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace MacBar;
@@ -27,7 +26,6 @@ public static class WindowGenie
     static readonly Native.WinEventProc OnEvent = Handle; // referencia viva: o Windows chama este delegate
     static readonly Dictionary<IntPtr, RECT> Frames = [];
     static readonly List<GenieCapture> Held = []; // a janela em uso e a anterior, que pode estar fechando
-    static readonly Stack<GenieWindow> Spare = [];
     static readonly HashSet<IntPtr> Stilled = []; // sem as animacoes do Windows, que apareceriam por tras da nossa
     static readonly List<IntPtr> Hooks = [];
     static Dispatcher? _thread;
@@ -36,15 +34,16 @@ public static class WindowGenie
     static IntPtr _behind; // a dock, na ultima vez que a vimos
 
     /// <summary>Copia pronta, embaixo da janela em uso, esperando que ela minimize ou feche.</summary>
-    sealed record Standin(GenieWindow Window, IntPtr For, RECT Frame, Target Target, BitmapSource Image);
+    sealed record Standin(GenieWindow Window, IntPtr For, RECT Frame, Target Target);
     static Standin? _standin;
     static long _standinAt, _askedUntil;
     static bool _preparing;
     static DispatcherTimer? _cue;
-    static readonly Dictionary<IntPtr, BitmapSource> Kept = []; // a imagem de quem minimizou, para voltar na hora
+    static readonly Dictionary<IntPtr, GenieImage.Packed> Kept = []; // a imagem de quem minimizou, para voltar na hora
     const int MaxKept = 4;
 
-    static long _restUntil;
+    static long _restUntil, _switchedAt;
+    const int ClosingTime = 1500;
 
     /// <summary>Sem memoria, a animacao descansa e fica a do Windows.</summary>
     static bool On => Settings.Current.Genie && Environment.TickCount64 >= Volatile.Read(ref _restUntil);
@@ -92,13 +91,12 @@ public static class WindowGenie
         const uint skipOwn = 2;
         foreach (var (min, max) in new[] { (Foreground, Foreground), (MoveEnd, MoveEnd), (MinimizeStart, MinimizeEnd), (Destroy, HideEvent), (Uncloaked, Uncloaked) })
             Hooks.Add(Native.SetWinEventHook(min, max, IntPtr.Zero, OnEvent, 0, 0, skipOwn));
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
         _timer.Tick += (_, _) => Observe();
         _timer.Start();
         _cue = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(25) };
         _cue.Tick += (_, _) => Watch();
         _cue.Start();
-        for (var i = 0; i < 3; i++) Spare.Push(new GenieWindow());
         Observe();
     }
 
@@ -114,8 +112,6 @@ public static class WindowGenie
         ReleaseStilled();
         foreach (var c in Held) c.Dispose();
         Held.Clear();
-        foreach (var w in Spare) w.Close();
-        Spare.Clear();
         Frames.Clear();
         GenieCapture.Reset();
     }
@@ -200,6 +196,7 @@ public static class WindowGenie
         // Tela cheia: nada nosso pode custar quadros a um jogo.
         if (!on || hold && Native.FillsMonitor(front)) { DropHeld(0); return; }
         if (hold && !Flights.ContainsKey(front)) Try(() => Hold(front));
+        if (Held.Count > 1 && Environment.TickCount64 - _switchedAt > ClosingTime) DropHeld(1); // a anterior nao fechou
     }
 
     static void Still(IntPtr h)
@@ -224,19 +221,13 @@ public static class WindowGenie
         if (Held.FirstOrDefault(c => c.Window == h) is { } known)
         {
             known.Refresh();
-            Ready(known);
             Held.Remove(known);
             Held.Insert(0, known);
             return;
         }
         Held.Insert(0, new GenieCapture(h));
+        _switchedAt = Environment.TickCount64;
         DropHeld(2);
-    }
-
-    static async void Ready(GenieCapture capture)
-    {
-        try { await capture.Prepare(); }
-        catch (Exception e) when (IsExpected(e)) { if (e is OutOfMemoryException) Recover(e); } // ou a janela fechou no meio da copia
     }
 
     static void DropHeld(int keep)
@@ -305,9 +296,6 @@ public static class WindowGenie
     // Falhas da placa de video, falta de memoria ou de uma janela que sumiu no caminho: o movimento so nao acontece.
     static bool IsExpected(Exception e) => e is ExternalException or OutOfMemoryException or IOException or ArgumentException or InvalidOperationException or InvalidCastException or UnauthorizedAccessException or OperationCanceledException;
 
-    static GenieWindow Rent() => Spare.TryPop(out var w) ? w : new GenieWindow();
-    static void Return(GenieWindow w) { w.Clear(); Spare.Push(w); }
-
     /// <summary>O icone na dock; em outro monitor, o meio da borda de baixo dele.</summary>
     static Target Destination(IntPtr h, RECT frame)
     {
@@ -331,39 +319,44 @@ public static class WindowGenie
         if (!Fits(frame) || !Native.HasFrame(h)) return;
         if (Take(h) is { } ready)
         {
-            Keep(h, ready.Image);
-            try { await ready.Window.Pour(ready.Image, ready.Frame, ready.Target.Point, ready.Target.Width, false, ready.Target.Behind, MinimizeTime, () => Unstill(h), cancel); }
-            finally { Return(ready.Window); }
+            using (ready.Window)
+            {
+                await ready.Window.Pour(false, ready.Target.Behind, MinimizeTime, () => Unstill(h), cancel);
+                await Keep(h, ready.Window, cancel);
+            }
             return;
         }
-        GenieWindow still = Rent(), pour = Rent();
-        try
-        {
-            // A imagem parada entra antes de tudo: a janela ja sumiu.
-            if (!still.Mirror(h, frame, _behind)) return;
-            var target = Destination(h, frame);
-            using var capture = new GenieCapture(still.Handle);
-            if (!await capture.WaitImage(250) || await capture.Read() is not { } image || cancel.IsCancellationRequested) return;
-            Keep(h, image);
-            await pour.Pour(image, frame, target.Point, target.Width, false, target.Behind, MinimizeTime, () => { still.Clear(); Unstill(h); }, cancel);
-        }
-        finally { Return(still); Return(pour); }
+        // A imagem parada entra antes de tudo: a janela ja sumiu.
+        using var still = new GenieMirror();
+        if (!still.Show(h, frame, _behind)) return;
+        var target = Destination(h, frame);
+        using var capture = new GenieCapture(still.Handle);
+        if (!await capture.WaitImage(250) || await capture.Read() is not { } image) return;
+        using var pour = new GenieWindow(image, frame, target.Point, target.Width);
+        await pour.Pour(false, target.Behind, MinimizeTime, () => { still.Dispose(); Unstill(h); }, cancel);
+        await Keep(h, pour, cancel);
     }
 
-    static void Keep(IntPtr h, BitmapSource image)
+    /// <summary>Guarda comprimida a imagem de quem minimizou.</summary>
+    static async Task Keep(IntPtr h, GenieWindow done, CancellationToken cancel)
     {
+        if (cancel.IsCancellationRequested) return;
+        done.Hide();
+        var packed = await Task.Run(done.Image.Pack, CancellationToken.None);
+        if (cancel.IsCancellationRequested) return; // ja voltou
         Kept.Remove(h);
         if (Kept.Count >= MaxKept) Kept.Remove(Kept.Keys.First());
-        Kept[h] = image;
+        Kept[h] = packed;
     }
 
     static async Task Restore(IntPtr h, CancellationToken cancel)
     {
-        Kept.Remove(h, out var image);
+        Kept.Remove(h, out var kept);
         if (!Native.HasFrame(h) || !Conceal(h)) return;
         var frame = Native.FrameOf(h);
         // Voltou de outro tamanho: a imagem guardada nao serve.
-        if (image is not null && (Math.Abs(image.PixelWidth - frame.Width) > 2 || Math.Abs(image.PixelHeight - frame.Height) > 2)) image = null;
+        if (kept is not null && (Math.Abs(kept.Width - frame.Width) > 2 || Math.Abs(kept.Height - frame.Height) > 2)) kept = null;
+        var image = kept is null ? null : await Task.Run(kept.Open, CancellationToken.None);
         if (image is null) await Task.Delay(20, cancel); // a janela se redesenha
         await Emerge(h, image, cancel);
     }
@@ -382,27 +375,26 @@ public static class WindowGenie
         await Emerge(h, null, cancel);
     }
 
-    static async Task Emerge(IntPtr h, BitmapSource? image, CancellationToken cancel)
+    static async Task Emerge(IntPtr h, GenieImage? image, CancellationToken cancel)
     {
+        using var owned = image; // soltar duas vezes nao faz mal
         var frame = Native.FrameOf(h);
         if (!Fits(frame) || Native.IsIconic(h) || Native.FillsMonitor(h)) return;
         if (image is null)
         {
             using var capture = new GenieCapture(h);
-            if (!await capture.WaitImage(250) || (image = await capture.Read()) is null || cancel.IsCancellationRequested) return;
+            if (!await capture.WaitImage(250) || (image = await capture.Read()) is null) return;
         }
         var target = Destination(h, frame);
-        var pour = Rent();
-        try
-        {
-            await pour.Pour(image, frame, target.Point, target.Width, true, target.Behind, OpenTime, () => { }, cancel);
-            if (cancel.IsCancellationRequested) return;
-            Frames[h] = frame;
-            Still(h);
-            Reveal(h);
-            await Task.Delay(40, CancellationToken.None); // a de verdade ja esta embaixo quando a imagem sai
-        }
-        finally { Return(pour); }
+        using var pour = new GenieWindow(image, frame, target.Point, target.Width);
+        await pour.Pour(true, target.Behind, OpenTime, () => { }, cancel);
+        if (cancel.IsCancellationRequested) return;
+        Frames[h] = frame;
+        Still(h);
+        Reveal(h);
+        // A imagem so sai com a de verdade ja embaixo: as vezes o Explorer demora a mostra-la.
+        for (var i = 0; i < 20 && Native.IsCloaked(h); i++) await Task.Delay(15, CancellationToken.None);
+        await Task.Delay(40, CancellationToken.None);
     }
 
     static async Task Close(IntPtr h, RECT frame, CancellationToken cancel)
@@ -414,16 +406,14 @@ public static class WindowGenie
         {
             if (Take(h) is { } ready)
             {
-                try { await ready.Window.Pour(ready.Image, ready.Frame, ready.Target.Point, ready.Target.Width, false, ready.Target.Behind, CloseTime, () => { }, cancel); }
-                finally { Return(ready.Window); }
+                using (ready.Window) await ready.Window.Pour(false, ready.Target.Behind, CloseTime, () => { }, cancel);
                 return;
             }
             if (capture is null || !Fits(frame)) return;
             var target = Destination(h, frame); // ja: a dock esta para tirar o icone
-            if (await capture.Latest() is not { } image) return;
-            var pour = Rent();
-            try { await pour.Pour(image, frame, target.Point, target.Width, false, target.Behind, CloseTime, () => { }, cancel); }
-            finally { Return(pour); }
+            if (await capture.Read() is not { } image) return;
+            using var pour = new GenieWindow(image, frame, target.Point, target.Width);
+            await pour.Pour(false, target.Behind, CloseTime, () => { }, cancel);
         }
     }
 
@@ -462,10 +452,16 @@ public static class WindowGenie
         return c.X <= frame.Right && c.X >= frame.Right - 170 * scale && c.Y >= frame.Top && c.Y <= frame.Top + 50 * scale;
     }
 
+    static Native.POINT _cursor;
+
+    /// <summary>Com o mouse parado e nada em andamento, nao ha o que conferir.</summary>
     static void Watch()
     {
         Native.GetCursorPos(out var c);
-        Watch(Native.GetForegroundWindow(), c, Native.ShortcutKeyDown);
+        var keys = Native.ShortcutKeyDown;
+        var moved = c.X != _cursor.X || c.Y != _cursor.Y;
+        _cursor = c;
+        if (moved || keys || _standin is not null || Environment.TickCount64 < _askedUntil) Watch(Native.GetForegroundWindow(), c, keys);
     }
 
     /// <summary>O mouse chegou nos botoes da janela, ou vem um atalho: deixa a copia pronta embaixo dela.</summary>
@@ -497,16 +493,27 @@ public static class WindowGenie
         try
         {
             if (await held.Read() is not { } image) return;
+            using var owned = new Loan(image);
             // Imagem de outro tamanho e a de antes de redimensionar.
-            if (Math.Abs(image.PixelWidth - frame.Width) > 2 || Math.Abs(image.PixelHeight - frame.Height) > 2) return;
+            if (Math.Abs(image.Width - frame.Width) > 2 || Math.Abs(image.Height - frame.Height) > 2) return;
             if (Flights.ContainsKey(h) || !Native.Exists(h) || Native.IsIconic(h)) return;
             var target = Destination(h, frame);
-            var window = _standin?.Window ?? Rent();
-            window.Prime(image, frame, target.Point, target.Width, h);
-            _standin = new(window, h, frame, target, image);
+            var window = new GenieWindow(image, frame, target.Point, target.Width);
+            owned.Keep();
+            window.Prime(h);
+            DropStandin(); // so agora: a nova ja esta no lugar
+            _standin = new(window, h, frame, target);
         }
         catch (Exception e) when (IsExpected(e)) { DropStandin(); if (e is OutOfMemoryException) Recover(e); }
         finally { _preparing = false; }
+    }
+
+    /// <summary>Solta a imagem se ninguem ficar com ela.</summary>
+    sealed class Loan(IDisposable thing) : IDisposable
+    {
+        bool _kept;
+        public void Keep() => _kept = true;
+        public void Dispose() { if (!_kept) thing.Dispose(); }
     }
 
     static Standin? Take(IntPtr h)
@@ -520,6 +527,6 @@ public static class WindowGenie
     {
         if (_standin is not { } s) return;
         _standin = null;
-        Return(s.Window);
+        s.Window.Dispose();
     }
 }

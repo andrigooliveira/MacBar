@@ -15,6 +15,7 @@ public static class Program
             case "--watchdog": Watchdog(int.Parse(args[1])); return;
             case "--restore": TaskbarController.RestoreFromFile(); return;
             case "--dock-only" or "--bar-only": // desenvolvimento: uma peca so, sem mexer na barra do Windows
+                Lean.Start();
                 var dev = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 Ui.LoadTheme(dev);
                 using (var bar = new TaskbarController())
@@ -37,6 +38,7 @@ public static class Program
         using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName);
         using (Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"--watchdog {Environment.ProcessId}") { UseShellExecute = false })) { }
 
+        Lean.Start();
         WindowGenie.RestoreFromFile();
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         Ui.LoadTheme(app);

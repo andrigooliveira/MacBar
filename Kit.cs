@@ -13,6 +13,14 @@ public static class Kit
 {
     public const double PanelWidth = 288;
 
+    /// <summary>Desenha uma vez e reaproveita: refazer a sombra a cada quadro e o que mais pesa em um painel.</summary>
+    public static BitmapCache Still()
+    {
+        var cache = new BitmapCache(Native.PrimaryMonitor().Scale) { SnapsToDevicePixels = true };
+        cache.Freeze();
+        return cache;
+    }
+
     /// <summary>O fundo de todo painel: cor, borda, cantos e sombra. A borda volta a parte porque e nela que o conteudo mora.</summary>
     public static (Grid Root, Border Frame) Surface(UIElement content, Thickness halo, double padding = 0, GlassRole role = GlassRole.Panel, double corner = 18, Brush? fill = null)
     {
@@ -22,7 +30,7 @@ public static class Kit
         if (fill is null) back.SetResourceReference(Border.BackgroundProperty, "FlyoutBrush"); else back.Background = fill;
         var frame = new Border { CornerRadius = corners, BorderThickness = new(1), Padding = new(padding), Child = content };
         frame.SetResourceReference(Border.BorderBrushProperty, role switch { GlassRole.Search => "SearchRim", GlassRole.Start => "StartRim", _ => "PanelRim" });
-        return (new Grid { Margin = halo, Children = { back, new GlassPane { Role = role, Corner = corners.TopLeft }, frame } }, frame);
+        return (new Grid { Margin = halo, Children = { new Border { Child = back, CacheMode = Still() }, new GlassPane { Role = role, Corner = corners.TopLeft }, frame } }, frame);
     }
 
     public static TextBlock Text(string text, double size = 13, bool dim = false, bool bold = false)

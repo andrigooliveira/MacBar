@@ -32,7 +32,7 @@ public sealed class Flyout : Window
         SizeChanged += (_, _) => Position();
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) CloseOnce(); };
         Deactivated += (_, _) => CloseOnce();
-        Closed += (_, _) => _anchor.Tag = null;
+        Closed += (_, _) => { _anchor.Tag = null; Lean.Rest(); };
         _anchor.Tag = "open";
     }
 

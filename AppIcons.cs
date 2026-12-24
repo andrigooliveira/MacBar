@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace MacBar;
 
@@ -21,15 +20,5 @@ public static class AppIcons
         image.Source = await Get(key, name);
 
     public static Task<ImageSource?> Get(string key, string name) =>
-        Cache.GetOrAdd((key, Settings.Current.IconPack), _ => Task.Run(() => Small(DockItem.IconFor(key, name, Size))));
-
-    /// <summary>Os icones do pack tem quase 300 px; duzentos deles ocupariam memoria demais.</summary>
-    static ImageSource? Small(ImageSource? source)
-    {
-        if (source is not BitmapSource image || image.PixelWidth <= Size) return source;
-        var scale = (double)Size / image.PixelWidth;
-        var small = new CachedBitmap(new TransformedBitmap(image, new ScaleTransform(scale, scale)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        small.Freeze();
-        return small;
-    }
+        Cache.GetOrAdd((key, Settings.Current.IconPack), _ => Task.Run(() => IconPack.Fit(DockItem.IconFor(key, name, Size), Size)));
 }

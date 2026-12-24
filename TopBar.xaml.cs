@@ -357,7 +357,7 @@ public partial class TopBar : Window
         m.Add("brush", "Ajustes do MacBar…", SettingsWindow.Open);
         m.Add("store", "Loja de Aplicativos…", () => Ui.Run("ms-windows-store:"));
         m.AddSeparator();
-        m.Add("tasks", "Forçar Encerrar…", () => Ui.Run("taskmgr.exe"));
+        m.Add("tasks", "Forçar Encerrar…", () => Ui.Run(Lean.Tool("taskmgr.exe")));
         m.AddSeparator();
         m.Add("moon", "Repouso", SystemStatus.Sleep);
         m.Add("restart", "Reiniciar…", () => Confirm("Reiniciar o computador agora?", "/r /t 0"));
@@ -375,7 +375,7 @@ public partial class TopBar : Window
     {
         var text = question + "\nO que não estiver salvo pode ser perdido.";
         if (MessageBox.Show(text, "MacBar", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
-            Ui.Run("shutdown.exe", shutdownArgs);
+            Ui.Run(Lean.Tool("shutdown.exe"), shutdownArgs);
     }
 
     void OnApp(object s, RoutedEventArgs e)

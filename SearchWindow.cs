@@ -161,6 +161,7 @@ public abstract partial class SearchWindow : Window
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
+        Closed += (_, _) => Lean.Rest();
         Background = Brushes.Transparent;
         ShowInTaskbar = false;
         Topmost = true;

@@ -28,6 +28,8 @@ public static class Dotnet
         try
         {
             await Download(Source, file, p => progress(p * 0.8, "Baixando o .NET da Microsoft…"));
+            // Aberto ate o fim: entre conferir e abrir, nenhum outro programa pode trocar o arquivo.
+            using var locked = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (!Signature.IsMicrosoft(file)) throw new SetupException("O .NET baixado não tem a assinatura da Microsoft, então não foi aberto. Tente de novo.");
             progress(0.85, "Instalando o .NET. O Windows vai pedir sua permissão…");
             var code = await Task.Run(() =>

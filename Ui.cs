@@ -29,6 +29,7 @@ public static class Ui
     {
         Theme.Start(app);
         app.Resources["MenuHalo"] = MenuHalo;
+        app.Resources["Still"] = Kit.Still();
         Icons.Register(app.Resources);
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Theme.xaml") });
     }

@@ -24,6 +24,7 @@ public static partial class Native
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern int GetWindowTextLengthW(IntPtr h);
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int v, int size);
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT v, int size);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
@@ -87,12 +88,20 @@ public static partial class Native
     /// <summary>Mesma regra da barra do Windows para decidir o que e uma janela de app.</summary>
     public static bool IsAppWindow(IntPtr h)
     {
-        if (!IsWindowVisible(h) || ClassOf(h) == "Windows.UI.Core.CoreWindow") return false; // busca, Iniciar etc.
+        if (!MayBeApp(h) || ClassOf(h) == "Windows.UI.Core.CoreWindow") return false; // busca, Iniciar etc.
+        if (IsCloaked(h) && !WindowGenie.Hides(h)) return false;
+        return GetWindowTextLengthW(h) > 0;
+    }
+
+    public static bool IsCloaked(IntPtr h) => DwmGetWindowAttribute(h, DWMWA_CLOAKED, out int cloaked, 4) == 0 && cloaked != 0;
+
+    /// <summary>Conta rapida, que ja descarta dicas, menus e janelas de apoio.</summary>
+    public static bool MayBeApp(IntPtr h)
+    {
+        const long child = 0x40000000;
+        if (!IsWindowVisible(h) || (GetWindowLongPtrW(h, -16).ToInt64() & child) != 0) return false;
         var ex = GetWindowLongPtrW(h, GWL_EX).ToInt64();
-        var secondary = (ex & (EX_TOOLWINDOW | EX_NOACTIVATE)) != 0 || GetWindow(h, 4) != IntPtr.Zero;
-        if (secondary && (ex & EX_APPWINDOW) == 0) return false;
-        if (DwmGetWindowAttribute(h, DWMWA_CLOAKED, out int cloaked, 4) == 0 && cloaked != 0 && !WindowGenie.Hides(h)) return false;
-        return TitleOf(h).Length > 0;
+        return (ex & EX_APPWINDOW) != 0 || (ex & (EX_TOOLWINDOW | EX_NOACTIVATE)) == 0 && GetWindow(h, 4) == IntPtr.Zero;
     }
 
     /// <summary>Caminho do executavel de um processo, ou vazio.</summary>

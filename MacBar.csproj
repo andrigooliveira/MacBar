@@ -15,6 +15,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\logo.ico</ApplicationIcon>
+    <!-- Um app parado quase o tempo todo: menos memoria vale mais que coleta em segundo plano. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
     <StartupObject>MacBar.Program</StartupObject>
     <!-- O instalador e outro projeto. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);instalador\**</DefaultItemExcludes>

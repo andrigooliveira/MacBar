@@ -5,6 +5,19 @@ public static partial class Native
     /// <summary>Ha um jogo, video ou apresentacao ocupando o monitor principal inteiro?</summary>
     public static bool FullscreenOnPrimary()
     {
+        const int fresh = 200; // a dock e a barra perguntam a mesma coisa varias vezes por segundo
+        var now = Environment.TickCount64;
+        if (now - _fullscreenAt < fresh) return _fullscreen;
+        _fullscreen = FindFullscreen();
+        _fullscreenAt = now;
+        return _fullscreen;
+    }
+
+    static bool _fullscreen;
+    static long _fullscreenAt;
+
+    static bool FindFullscreen()
+    {
         var (m, _) = PrimaryMonitor();
         var fg = GetForegroundWindow();
         if (fg != IntPtr.Zero && !IsOwn(fg) && !IsShellSurface(fg) && Fills(fg, m)) return true;

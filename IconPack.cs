@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -84,11 +85,34 @@ public static class IconPack
                 bottom = y;
             }
         var side = (int)Math.Round(Math.Max(right - left, bottom - top) / 0.89);
-        if (right < 0 || side >= Math.Min(w, h)) { image.Freeze(); return image; }
+        if (right < 0 || side >= Math.Min(w, h)) return Flat(image);
         var cropped = new CroppedBitmap(image, new Int32Rect(
             Math.Clamp((left + right - side) / 2, 0, w - side), Math.Clamp((top + bottom - side) / 2, 0, h - side), side, side));
-        cropped.Freeze();
-        return cropped;
+        return Flat(cropped);
+    }
+
+    /// <summary>So os pixels: um recorte ou uma reducao do WPF continua segurando a imagem inteira de onde saiu.</summary>
+    internal static BitmapSource Flat(BitmapSource image)
+    {
+        var source = image.Format == PixelFormats.Pbgra32 ? image : new FormatConvertedBitmap(image, PixelFormats.Pbgra32, null, 0);
+        int width = source.PixelWidth, height = source.PixelHeight, size = width * height * 4;
+        var pixels = Marshal.AllocHGlobal(size);
+        try
+        {
+            source.CopyPixels(new Int32Rect(0, 0, width, height), pixels, size, width * 4);
+            var flat = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels, size, width * 4);
+            flat.Freeze();
+            return flat;
+        }
+        finally { Marshal.FreeHGlobal(pixels); }
+    }
+
+    /// <summary>Reduz para caber no tamanho, sem guardar a imagem maior.</summary>
+    internal static ImageSource? Fit(ImageSource? source, int size)
+    {
+        if (source is not BitmapSource image || image.PixelWidth <= size) return source;
+        var scale = (double)size / image.PixelWidth;
+        return Flat(new TransformedBitmap(image, new ScaleTransform(scale, scale)));
     }
 
     /// <summary>Avisa quando a pasta muda, para um icone exportado de novo aparecer na hora.</summary>

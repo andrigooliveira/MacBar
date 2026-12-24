@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SkiaSharp;
+using Svg;
 using Svg.Skia;
 
 namespace MacBar;
@@ -46,6 +47,8 @@ public static class OwnIcons
     /// <summary>Desenha o vetor direto no tamanho maior, para nao perder nitidez.</summary>
     static void SetVector(string key, string source)
     {
+        // Um SVG pode citar arquivos do computador e enderecos da internet: aqui vale so o que esta nele.
+        SvgDocument.ResolveExternalXmlEntites = SvgDocument.ResolveExternalImages = SvgDocument.ResolveExternalElements = ExternalType.None;
         using var svg = new SKSvg();
         if (svg.Load(source) is not { } picture || picture.CullRect is not { Width: > 0, Height: > 0 } area)
             throw new NotSupportedException("O SVG está vazio ou não tem tamanho.");

@@ -59,7 +59,7 @@ public abstract partial class SearchWindow
         StartPins.Save(pins);
     }
 
-    static void ShowInFolder(string file) => Ui.Run("explorer.exe", $"/select,\"{file}\"");
+    static void ShowInFolder(string file) => Ui.Run(Lean.Tool("explorer.exe"), $"/select,\"{file}\"");
 
     protected void Leave(Action then)
     {

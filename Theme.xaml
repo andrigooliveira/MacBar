@@ -11,8 +11,10 @@
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
           <Grid Margin="{DynamicResource MenuHalo}">
-            <Border Background="{DynamicResource FlyoutBrush}" CornerRadius="12">
-              <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.4"/></Border.Effect>
+            <Border CacheMode="{DynamicResource Still}">
+              <Border Background="{DynamicResource FlyoutBrush}" CornerRadius="12">
+                <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.4"/></Border.Effect>
+              </Border>
             </Border>
             <local:GlassPane Role="Menu" Corner="12"/>
             <Border BorderBrush="{DynamicResource MenuRim}" BorderThickness="1" CornerRadius="12" Padding="5" MinWidth="200">

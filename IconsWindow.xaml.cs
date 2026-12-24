@@ -31,6 +31,7 @@ public partial class IconsWindow : Window
         Settings.Current.PropertyChanged += OnSetting;
         Closed += (_, _) =>
         {
+            Lean.Rest();
             Theme.Changed -= Repaint;
             IconPack.Changed -= OnPack;
             IconChoices.Changed -= OnChoice;
@@ -278,7 +279,7 @@ public partial class IconsWindow : Window
         ShowApp();
     }
 
-    void OnFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", $"\"{IconPack.Folder}\"");
+    void OnFolder(object s, RoutedEventArgs e) => Ui.Run(Lean.Tool("explorer.exe"), $"\"{IconPack.Folder}\"");
 
     async void OnDownload(object s, RoutedEventArgs e)
     {

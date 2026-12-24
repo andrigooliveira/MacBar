@@ -15,7 +15,8 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     static readonly string Explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
     List<IntPtr> _windows = [];
     double _zoom = 1;
-    ImageSource? _icon = IconFor(key, name ?? NameOf(key));
+    ImageSource? _icon = IconPack.Fit(IconFor(key, name ?? NameOf(key)), Largest);
+    int _fits = Largest;
     bool _packed = Settings.Current.IconPack;
     bool _launching;
 
@@ -94,13 +95,14 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     {
         Notify(nameof(CellWidth));
         UpdateLook();
-        if (_packed != Settings.Current.IconPack) ReloadIcon();
+        if (_packed != Settings.Current.IconPack || _fits != Largest) ReloadIcon();
     }
 
     public void ReloadIcon()
     {
         _packed = Settings.Current.IconPack;
-        Icon = IconFor(Key, Name);
+        _fits = Largest;
+        Icon = IconPack.Fit(IconFor(Key, Name), _fits);
     }
 
     /// <summary>O icone pula ate a primeira janela aparecer.</summary>
@@ -108,6 +110,17 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     {
         get => _launching;
         set { if (_launching != value) { _launching = value; Notify(nameof(IsLaunching)); } }
+    }
+
+    /// <summary>Pixels do icone no maior zoom, em degraus para o ajuste de tamanho nao recarregar a cada passo. Maior que isso so pesa.</summary>
+    static int Largest
+    {
+        get
+        {
+            const int step = 32;
+            var s = Settings.Current;
+            return Math.Clamp((int)Math.Ceiling(s.IconSize * (1 + s.Magnification) * Native.PrimaryMonitor().Scale * 1.15 / step) * step, 96, 288);
+        }
     }
 
     void Notify(string property) => PropertyChanged?.Invoke(this, new(property));
@@ -175,7 +188,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public void Launch()
     {
         if (Key == StartKey) { Launchpad.Click(); return; }
-        if (Key == TrashKey) { Ui.Run("explorer.exe", "shell:RecycleBinFolder"); return; }
+        if (Key == TrashKey) { Ui.Run(Lean.Tool("explorer.exe"), "shell:RecycleBinFolder"); return; }
         var update = IsPath(Key) ? Path.Combine(Path.GetDirectoryName(Key)!, "Update.exe") : "";
         ProcessStartInfo start;
         if (Key.Equals(Explorer, StringComparison.OrdinalIgnoreCase)) start = new(Explorer);

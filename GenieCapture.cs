@@ -1,7 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Windows.Graphics.Capture;
 using Windows.Graphics.DirectX;
 using Windows.Graphics.DirectX.Direct3D11;
@@ -47,11 +44,12 @@ public sealed class GenieCapture : IDisposable
         catch (Exception e) when (e is ExternalException or InvalidOperationException) { } // a placa reiniciou: ja soltou tudo
     }
 
-    internal static IDirect3DDevice CreateDevice()
+    /// <summary>"light" usa o motor do proprio Windows: 1 MB, contra uns 50 do motor da placa de video.</summary>
+    internal static IDirect3DDevice CreateDevice(bool light = false)
     {
-        const int hardware = 1;
+        const int hardware = 1, warp = 5;
         const uint bgra = 0x20, sdk = 7;
-        Marshal.ThrowExceptionForHR(D3D11CreateDevice(0, hardware, 0, bgra, 0, 0, sdk, out var d3d, 0, 0));
+        Marshal.ThrowExceptionForHR(D3D11CreateDevice(0, light ? warp : hardware, 0, bgra, 0, 0, sdk, out var d3d, 0, 0));
         IntPtr dxgi = 0, device = 0;
         try
         {
@@ -75,7 +73,7 @@ public sealed class GenieCapture : IDisposable
     public GenieCapture(IntPtr window)
     {
         Window = window;
-        _device ??= CreateDevice();
+        _device ??= CreateDevice(light: true);
         var item = ItemFor(window);
         _size = item.Size;
         _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_device, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _size);
@@ -124,36 +122,12 @@ public sealed class GenieCapture : IDisposable
         return HasImage;
     }
 
-    BitmapSource? _ready;
-    Direct3D11CaptureFrame? _readyFrame;
-    long _readyAt;
-
-    /// <summary>Deixa a imagem pronta de antemao, para quando a janela fechar de repente.</summary>
-    public async Task Prepare()
-    {
-        const int pace = 1500;
-        var now = Environment.TickCount64;
-        if (_frame is not { } frame || frame == _readyFrame || now - _readyAt < pace) return;
-        _readyAt = now;
-        if (await Read() is not { } image) return;
-        (_ready, _readyFrame) = (image, frame);
-    }
-
-    /// <summary>A imagem mais nova que da para usar agora.</summary>
-    public async Task<BitmapSource?> Latest() => _ready ?? await Read();
-
-    /// <summary>Copia o quadro guardado, ja pronto para o WPF.</summary>
-    public async Task<BitmapSource?> Read()
+    /// <summary>Copia o quadro guardado, ja pronto para desenhar.</summary>
+    public async Task<GenieImage?> Read()
     {
         if (_frame is not { } frame) return null;
         using var surface = frame.Surface;
-        using var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(surface, BitmapAlphaMode.Premultiplied);
-        int w = bitmap.PixelWidth, h = bitmap.PixelHeight;
-        var pixels = new byte[w * h * 4];
-        bitmap.CopyToBuffer(pixels.AsBuffer());
-        var image = BitmapSource.Create(w, h, 96, 96, PixelFormats.Pbgra32, null, pixels, w * 4);
-        image.Freeze();
-        return image;
+        return new(await SoftwareBitmap.CreateCopyFromSurfaceAsync(surface, BitmapAlphaMode.Premultiplied));
     }
 
     public void Dispose()

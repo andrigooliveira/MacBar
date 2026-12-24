@@ -22,7 +22,7 @@ public partial class SettingsWindow : Window
         WatchSample();
         Settings.Changed += PaintGlassRows;
         Theme.Changed += PaintTitleBar;
-        Closed += (_, _) => { Theme.Changed -= PaintTitleBar; Settings.Changed -= PaintGlassRows; _open = null; };
+        Closed += (_, _) => { Theme.Changed -= PaintTitleBar; Settings.Changed -= PaintGlassRows; _open = null; Lean.Rest(); };
     }
 
     readonly DispatcherTimer _sample = new() { Interval = TimeSpan.FromMilliseconds(90) };
@@ -82,7 +82,7 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>O proprio usuario poe ali um atalho; o app nao se registra sozinho.</summary>
-    void OnStartupFolder(object s, RoutedEventArgs e) => Ui.Run("explorer.exe", "shell:startup");
+    void OnStartupFolder(object s, RoutedEventArgs e) => Ui.Run(Lean.Tool("explorer.exe"), "shell:startup");
 
     void OnIcons(object s, RoutedEventArgs e) => IconsWindow.Open();
 
