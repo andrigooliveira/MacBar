@@ -182,7 +182,7 @@ public sealed class WindowPreview : Window
             VerticalAlignment = VerticalAlignment.Top,
             Children = { icon, close, new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center } }
         };
-        var content = new Grid { Children = { new GlassPane { Corner = 12, Margin = new(-1) }, header } };
+        var content = new Grid { Children = { new GlassPane { Role = GlassRole.Preview, Corner = 12, Margin = new(-1) }, header } };
         if (empty)
         {
             var big = Picture(52);
@@ -199,7 +199,7 @@ public sealed class WindowPreview : Window
             Child = content
         };
         card.SetResourceReference(Border.BackgroundProperty, "FlyoutBrush");
-        card.SetResourceReference(Border.BorderBrushProperty, "PanelBorder");
+        card.SetResourceReference(Border.BorderBrushProperty, "PreviewRim");
         AutomationProperties.SetName(card, name);
         card.MouseEnter += (_, _) =>
         {
@@ -208,7 +208,7 @@ public sealed class WindowPreview : Window
         };
         card.MouseLeave += (_, _) =>
         {
-            card.SetResourceReference(Border.BorderBrushProperty, "PanelBorder");
+            card.SetResourceReference(Border.BorderBrushProperty, "PreviewRim");
             _peekTimer.Stop();
         };
         card.MouseLeftButtonUp += (_, _) =>

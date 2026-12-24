@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace MacBar;
 
-public enum GlassRole { Panel, Dock, Bar }
+public enum GlassRole { Panel, Search, Menu, Preview, Dock, Bar }
 
 /// <summary>Placa de vidro. Fica atras do conteudo e so aparece com o estilo Liquid Glass ligado e o fundo ja visto.</summary>
 public sealed class GlassPane : FrameworkElement
@@ -29,6 +29,19 @@ public sealed class GlassPane : FrameworkElement
 
     /// <summary>O estilo esta ligado e este computador da conta dele.</summary>
     public static bool Active => Settings.Current.Glass && Supported && !_broken;
+    /// <summary>O vidro vale para esta parte da interface.</summary>
+    public static bool On(GlassRole role) => Active && role switch
+    {
+        GlassRole.Dock => Settings.Current.GlassDock,
+        GlassRole.Bar => Settings.Current.GlassBar,
+        GlassRole.Search => Settings.Current.GlassSearch,
+        GlassRole.Menu => Settings.Current.GlassMenus,
+        GlassRole.Preview => Settings.Current.GlassPreviews,
+        _ => Settings.Current.GlassPanels
+    };
+
+    bool Floats => Role is not (GlassRole.Dock or GlassRole.Bar);
+
     public static bool Supported { get; } = GenieCapture.Supported && RenderCapability.IsPixelShaderVersionSupported(3, 0);
 
     public GlassPane()
@@ -49,7 +62,7 @@ public sealed class GlassPane : FrameworkElement
 
     void Sync()
     {
-        if (!Active || !IsVisible || !IsLoaded) { _failures = 0; Stop(); return; }
+        if (!On(Role) || !IsVisible || !IsLoaded) { _failures = 0; Stop(); return; }
         if (_eye is not null) { _eye.Blur = Settings.Current.GlassBlur; _placed = default; }
         _tick.Interval = Fast;
         _still = 0;
@@ -84,7 +97,7 @@ public sealed class GlassPane : FrameworkElement
         var m = Native.PrimaryMonitor().Bounds;
         if (!Native.OnScreen(source.Handle) || pane.Bottom <= m.Top || pane.Top >= m.Bottom) { Rest(); return; } // recolhida ou em tela cheia
 
-        var wide = Role != GlassRole.Panel; // a dock cresce com o mouse: ja olha a largura toda
+        var wide = !Floats; // a dock cresce com o mouse: ja olha a largura toda
         var need = new RECT
         {
             Left = wide ? m.Left : Math.Max(m.Left, pane.Left - Reach), Right = wide ? m.Right : Math.Min(m.Right, pane.Right + Reach),
@@ -150,7 +163,7 @@ public sealed class GlassPane : FrameworkElement
         _glass.Lens = new(s.GlassDepth * strength, s.GlassDispersion, bar ? 100 : 0, bar ? 100 : 0);
         var tint = Ui.ColorOf(Role switch { GlassRole.Dock => s.ShelfColor, GlassRole.Bar => s.BarColor, _ => "Auto" }) ?? (Theme.IsLight ? Colors.White : Color.FromRgb(0x18, 0x18, 0x1C));
         // Paineis tem texto pequeno: precisam de mais cor para dar leitura.
-        var amount = Role == GlassRole.Panel ? 0.55 + 0.45 * s.GlassTint : s.GlassTint;
+        var amount = Floats ? 0.55 + 0.45 * s.GlassTint : s.GlassTint;
         _glass.Tint = new(tint.R / 255.0, tint.G / 255.0, tint.B / 255.0, amount);
         _glass.Light = new(0.45, 18, 1, 1.2);
     }

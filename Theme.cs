@@ -14,6 +14,7 @@ public static class Theme
         ("Knob", "#FF1E1E20", "#FFF6F6F6"),
         ("ShelfBorder", "#50FFFFFF", "#90FFFFFF"),
         ("PanelBorder", "#48FFFFFF", "#30000000"),
+        ("PanelRim", "#48FFFFFF", "#30000000"), ("SearchRim", "#48FFFFFF", "#30000000"), ("MenuRim", "#48FFFFFF", "#30000000"), ("PreviewRim", "#48FFFFFF", "#30000000"),
         ("FlyoutBrush", "#F7252527", "#F9EBEBEE"),
         ("CardBrush", "#16FFFFFF", "#B8FFFFFF"),
         ("CardBorder", "#12FFFFFF", "#12000000"),
@@ -39,10 +40,16 @@ public static class Theme
         };
     }
 
-    static readonly string[] Rims = ["PanelBorder", "ShelfBorder"];
-    static bool _glass;
+    /// <summary>Contornos que quase somem onde ha vidro: ele ja tem a propria borda.</summary>
+    static readonly Dictionary<string, GlassRole> Rims = new()
+    {
+        ["PanelRim"] = GlassRole.Panel, ["SearchRim"] = GlassRole.Search, ["MenuRim"] = GlassRole.Menu, ["PreviewRim"] = GlassRole.Preview, ["ShelfBorder"] = GlassRole.Dock
+    };
+    static string[] _faded = [];
 
-    static bool Stale() => Read() != IsLight || GlassPane.Active != _glass;
+    static string[] Faded() => Rims.Where(r => GlassPane.On(r.Value)).Select(r => r.Key).ToArray();
+
+    static bool Stale() => Read() != IsLight || !Faded().SequenceEqual(_faded);
 
     static bool Read() => Settings.Current.Theme switch
     {
@@ -56,11 +63,11 @@ public static class Theme
     static void Apply(Application app)
     {
         IsLight = Read();
-        _glass = GlassPane.Active;
+        _faded = Faded();
         foreach (var (key, dark, light) in Colors)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(IsLight ? light : dark));
-            if (_glass && Rims.Contains(key)) brush.Opacity = 0.35; // o vidro ja tem a propria borda
+            if (_faded.Contains(key)) brush.Opacity = 0.35;
             brush.Freeze();
             app.Resources[key] = brush;
         }

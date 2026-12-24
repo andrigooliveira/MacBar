@@ -110,7 +110,7 @@ public sealed class Spotlight : Window
         _line.Margin = new(0, 0, 0, 8);
         _scroll = Kit.Scroll(_list, 470);
 
-        Content = Kit.Surface(new StackPanel { Children = { field, _line, _scroll } }, new(Halo)).Root;
+        Content = Kit.Surface(new StackPanel { Children = { field, _line, _scroll } }, new(Halo), role: GlassRole.Search).Root;
 
         var (m, scale) = Native.PrimaryMonitor();
         Left = m.Left / scale + (m.Width / scale - Width) / 2;

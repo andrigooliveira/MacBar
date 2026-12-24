@@ -13,7 +13,7 @@ public partial class Dock
     /// <summary>Quanto o maior icone passa do topo da prateleira.</summary>
     double Overflow => Math.Max(0, 50 * (1 + Settings.Current.Magnification) - (Shelf.Height - 2 - IconBottom)) * _size;
 
-    static bool UsesBackdrop => Settings.Current.Blur && !GlassPane.Active;
+    static bool UsesBackdrop => Settings.Current.Blur && !GlassPane.On(GlassRole.Dock);
 
     readonly Backdrop _backdrop = new();
     readonly Stopwatch _frame = new();

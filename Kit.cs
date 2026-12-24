@@ -14,15 +14,15 @@ public static class Kit
     public const double PanelWidth = 288;
 
     /// <summary>O fundo de todo painel: cor, borda, cantos e sombra. A borda volta a parte porque e nela que o conteudo mora.</summary>
-    public static (Grid Root, Border Frame) Surface(UIElement content, Thickness halo, double padding = 0)
+    public static (Grid Root, Border Frame) Surface(UIElement content, Thickness halo, double padding = 0, GlassRole role = GlassRole.Panel)
     {
         CornerRadius corners = new(18);
         // A sombra fica em uma camada separada: um efeito sobre o texto o deixaria borrado.
         var back = new Border { CornerRadius = corners, Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Direction = 270, Opacity = 0.5 } };
         back.SetResourceReference(Border.BackgroundProperty, "FlyoutBrush");
         var frame = new Border { CornerRadius = corners, BorderThickness = new(1), Padding = new(padding), Child = content };
-        frame.SetResourceReference(Border.BorderBrushProperty, "PanelBorder");
-        return (new Grid { Margin = halo, Children = { back, new GlassPane { Corner = corners.TopLeft }, frame } }, frame);
+        frame.SetResourceReference(Border.BorderBrushProperty, role == GlassRole.Search ? "SearchRim" : "PanelRim");
+        return (new Grid { Margin = halo, Children = { back, new GlassPane { Role = role, Corner = corners.TopLeft }, frame } }, frame);
     }
 
     public static TextBlock Text(string text, double size = 13, bool dim = false, bool bold = false)

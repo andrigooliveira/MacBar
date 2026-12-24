@@ -46,7 +46,7 @@ public partial class TopBar
         var bare = merged && !Theme.IsLight;
         var fill = Ui.ColorOf(s.BarColor) ?? (Theme.IsLight ? Color.FromRgb(0xF6, 0xF6, 0xF6) : Color.FromRgb(0x1E, 0x1E, 0x20));
         fill.A = (byte)Math.Max(1, s.BarOpacity * 255); // com 0 o clique atravessaria a barra
-        var glass = GlassPane.Active;
+        var glass = GlassPane.On(GlassRole.Bar);
         Glass.Visibility = If(!bare);
         if (glass) fill.A = 1;
         Background = bare ? Brushes.Transparent : new SolidColorBrush(fill);

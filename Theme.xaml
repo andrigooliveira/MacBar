@@ -14,8 +14,8 @@
             <Border Background="{DynamicResource FlyoutBrush}" CornerRadius="12">
               <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.4"/></Border.Effect>
             </Border>
-            <local:GlassPane Corner="12"/>
-            <Border BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" CornerRadius="12" Padding="5" MinWidth="200">
+            <local:GlassPane Role="Menu" Corner="12"/>
+            <Border BorderBrush="{DynamicResource MenuRim}" BorderThickness="1" CornerRadius="12" Padding="5" MinWidth="200">
               <StackPanel IsItemsHost="True"/>
             </Border>
           </Grid>

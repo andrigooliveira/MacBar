@@ -42,7 +42,7 @@ dotnet build MacBar.csproj -c Release
 
 - **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita SVG, PNG, ICO, JPG, WebP e BMP.
 - **Barra do topo:** em **Ajustes > Visual da barra** ficam os modelos prontos (Mac, Compacta, Transparente e Preta para OLED), altura, tamanho, espaços, cores, opacidade e desfoque. Em **Ajustes > Barra** você escolhe o que aparece nela e o formato do relógio. O botão direito na barra também leva para lá.
-- **Liquid Glass:** em **Ajustes > Geral**, ligue **Usar vidro líquido na interface**. Dock, barra, painéis e menus passam a entortar o que está atrás deles. Dá para ajustar cor, desfoque, refração, borda e separação de cores. Enquanto está ligado, a opacidade e o desfoque comuns da dock e da barra não valem. Precisa do Windows 11.
+- **Liquid Glass:** em **Ajustes > Geral**, ligue **Usar vidro líquido na interface**. Você escolhe onde ele aparece (dock, barra, painéis, busca, menus e prévias) e ajusta cor, desfoque, refração, borda e separação de cores. Onde há vidro, a opacidade e o desfoque comuns da dock e da barra não valem. Precisa do Windows 11.
 - **Telas OLED:** em **Ajustes > Barra**, ligue **Recolher a barra**. Ela some por inteiro e desce quando o mouse encosta no topo.
 
 ## Animações das janelas

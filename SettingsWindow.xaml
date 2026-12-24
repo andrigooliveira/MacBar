@@ -128,6 +128,22 @@
             <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.restart}"/><TextBlock Style="{StaticResource Label}" Text="Vidro de fábrica"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Restaurar" Click="OnResetGlass"/></DockPanel>
           </StackPanel>
         </StackPanel></Border>
+        <StackPanel x:Name="GlassPlaces">
+          <TextBlock Style="{StaticResource Heading}" Text="Onde o vidro aparece"/>
+          <Border Style="{StaticResource Group}"><StackPanel>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.dock}"/><TextBlock Style="{StaticResource Label}" Text="Dock"/><CheckBox AutomationProperties.Name="Vidro: Dock" IsChecked="{Binding GlassDock}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.menu}"/><TextBlock Style="{StaticResource Label}" Text="Barra do topo"/><CheckBox AutomationProperties.Name="Vidro: Barra do topo" IsChecked="{Binding GlassBar}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.sliders}"/><TextBlock Style="{StaticResource Label}" Text="Painéis (som, rede, central de ações…)"/><CheckBox AutomationProperties.Name="Vidro: Painéis (som, rede, central de ações…)" IsChecked="{Binding GlassPanels}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.search}"/><TextBlock Style="{StaticResource Label}" Text="Busca"/><CheckBox AutomationProperties.Name="Vidro: Busca" IsChecked="{Binding GlassSearch}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Menus"/><CheckBox AutomationProperties.Name="Vidro: Menus" IsChecked="{Binding GlassMenus}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.window}"/><TextBlock Style="{StaticResource Label}" Text="Prévias das janelas"/><CheckBox AutomationProperties.Name="Vidro: Prévias das janelas" IsChecked="{Binding GlassPreviews}"/></DockPanel>
+          </StackPanel></Border>
+        </StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Atualizações"/>
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.info}"/><TextBlock x:Name="VersionText" Style="{StaticResource Label}" Text="Versão"/><Button x:Name="UpdateNow" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Procurar agora" Click="OnCheckUpdate"/></DockPanel>

@@ -24,7 +24,7 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => { Theme.Changed -= PaintTitleBar; Settings.Changed -= PaintGlassRows; _open = null; };
     }
 
-    void PaintGlassRows() => GlassRows.Visibility = GlassPane.Active ? Visibility.Visible : Visibility.Collapsed;
+    void PaintGlassRows() => GlassRows.Visibility = GlassPlaces.Visibility = GlassPane.Active ? Visibility.Visible : Visibility.Collapsed;
 
     public static void Open()
     {
