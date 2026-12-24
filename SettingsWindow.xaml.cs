@@ -17,9 +17,14 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         DataContext = Settings.Current;
         VersionText.Text = $"Versão {Updater.Current}";
+        GlassBox.IsEnabled = GlassPane.Supported;
+        PaintGlassRows();
+        Settings.Changed += PaintGlassRows;
         Theme.Changed += PaintTitleBar;
-        Closed += (_, _) => { Theme.Changed -= PaintTitleBar; _open = null; };
+        Closed += (_, _) => { Theme.Changed -= PaintTitleBar; Settings.Changed -= PaintGlassRows; _open = null; };
     }
+
+    void PaintGlassRows() => GlassRows.Visibility = GlassPane.Active ? Visibility.Visible : Visibility.Collapsed;
 
     public static void Open()
     {
@@ -42,6 +47,7 @@ public partial class SettingsWindow : Window
 
     void OnBarPreset(object s, RoutedEventArgs e) => Settings.Current.UseBarPreset((string)((FrameworkElement)s).Tag);
     void OnResetBar(object s, RoutedEventArgs e) => Settings.Current.ResetBar();
+    void OnResetGlass(object s, RoutedEventArgs e) => Settings.Current.ResetGlass();
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
     void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
 

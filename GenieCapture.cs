@@ -40,7 +40,7 @@ public sealed class GenieCapture : IDisposable
     /// <summary>Depois de uma falha da placa de video, a proxima captura comeca do zero.</summary>
     public static void Reset() { _device?.Dispose(); _device = null; }
 
-    static IDirect3DDevice CreateDevice()
+    internal static IDirect3DDevice CreateDevice()
     {
         const int hardware = 1;
         const uint bgra = 0x20, sdk = 7;
@@ -55,16 +55,21 @@ public sealed class GenieCapture : IDisposable
         finally { foreach (var p in new[] { device, dxgi, d3d }) if (p != 0) Marshal.Release(p); }
     }
 
-    public GenieCapture(IntPtr window)
+    internal static GraphicsCaptureItem ItemFor(IntPtr window)
     {
-        Window = window;
-        _device ??= CreateDevice();
         using var factory = ActivationFactory.Get("Windows.Graphics.Capture.GraphicsCaptureItem");
         var interop = (ICaptureInterop)Marshal.GetObjectForIUnknown(factory.ThisPtr);
         var id = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760");
         var raw = interop.CreateForWindow(window, ref id);
-        var item = GraphicsCaptureItem.FromAbi(raw);
-        Marshal.Release(raw);
+        try { return GraphicsCaptureItem.FromAbi(raw); }
+        finally { Marshal.Release(raw); }
+    }
+
+    public GenieCapture(IntPtr window)
+    {
+        Window = window;
+        _device ??= CreateDevice();
+        var item = ItemFor(window);
         _size = item.Size;
         _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_device, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _size);
         _pool.FrameArrived += (_, _) => { try { _arrived.Release(); } catch (ObjectDisposedException) { } };

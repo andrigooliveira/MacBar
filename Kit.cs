@@ -22,7 +22,7 @@ public static class Kit
         back.SetResourceReference(Border.BackgroundProperty, "FlyoutBrush");
         var frame = new Border { CornerRadius = corners, BorderThickness = new(1), Padding = new(padding), Child = content };
         frame.SetResourceReference(Border.BorderBrushProperty, "PanelBorder");
-        return (new Grid { Margin = halo, Children = { back, frame } }, frame);
+        return (new Grid { Margin = halo, Children = { back, new GlassPane { Corner = corners.TopLeft }, frame } }, frame);
     }
 
     public static TextBlock Text(string text, double size = 13, bool dim = false, bool bold = false)

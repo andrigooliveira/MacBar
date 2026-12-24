@@ -182,7 +182,7 @@ public sealed class WindowPreview : Window
             VerticalAlignment = VerticalAlignment.Top,
             Children = { icon, close, new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center } }
         };
-        var content = new Grid { Children = { header } };
+        var content = new Grid { Children = { new GlassPane { Corner = 12, Margin = new(-1) }, header } };
         if (empty)
         {
             var big = Picture(52);

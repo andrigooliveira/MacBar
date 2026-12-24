@@ -33,7 +33,7 @@ public partial class Dock
     {
         if (_hwnd == IntPtr.Zero || Shelf.ActualWidth <= 0) return;
         var scale = Native.PrimaryMonitor().Scale;
-        var back = Settings.Current.Blur ? _backdrop.Handle : _hwnd; // a janela passa por tras do vidro
+        var back = UsesBackdrop ? _backdrop.Handle : _hwnd; // a janela passa por tras do vidro
         IntPtr[] values = [ToScreen(ShelfLeft + Shelf.ActualWidth * _size / 2, IconBottom + 26), (IntPtr)(int)(50 * _size * scale), 1, back, EdgeBottom];
         for (var i = 0; i < values.Length; i++) SetPropW(_hwnd, GenieProps[i], values[i]);
     }
@@ -89,7 +89,7 @@ public partial class Dock
                 if (point == 0) point = (long)ToScreen(ShelfLeft + Shelf.ActualWidth * _size / 2, IconBottom + 26);
                 // Com a dock escondida, a janela entra pela borda da tela.
                 var to = new Native.POINT { X = (short)point, Y = _tucked ? m.Bottom : (short)(point >> 16) };
-                return new(to, 44 * _size * scale, Settings.Current.Blur ? _backdrop.Handle : _hwnd);
+                return new(to, 44 * _size * scale, UsesBackdrop ? _backdrop.Handle : _hwnd);
             }, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMilliseconds(200));
         }
         catch (Exception e) when (e is TimeoutException or OperationCanceledException) { return null; } // a dock esta ocupada ou fechando

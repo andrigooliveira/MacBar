@@ -18,6 +18,8 @@
     <StartupObject>MacBar.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Glass.ps" />
+    <None Include="AVISOS.md" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Svg.Skia" Version="6.0.0" />
   </ItemGroup>
 </Project>

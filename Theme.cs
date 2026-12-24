@@ -31,13 +31,18 @@ public static class Theme
 
     public static void Start(Application app)
     {
-        Settings.Changed += () => { if (Read() != IsLight) Apply(app); };
+        Settings.Changed += () => { if (Stale()) Apply(app); };
         Apply(app);
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             if (e.Category == UserPreferenceCategory.General) app.Dispatcher.BeginInvoke(() => { if (Read() != IsLight) Apply(app); });
         };
     }
+
+    static readonly string[] Rims = ["PanelBorder", "ShelfBorder"];
+    static bool _glass;
+
+    static bool Stale() => Read() != IsLight || GlassPane.Active != _glass;
 
     static bool Read() => Settings.Current.Theme switch
     {
@@ -46,12 +51,16 @@ public static class Theme
         _ => Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) is 1
     };
 
+    public static void Refresh() => Apply(Application.Current);
+
     static void Apply(Application app)
     {
         IsLight = Read();
+        _glass = GlassPane.Active;
         foreach (var (key, dark, light) in Colors)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(IsLight ? light : dark));
+            if (_glass && Rims.Contains(key)) brush.Opacity = 0.35; // o vidro ja tem a propria borda
             brush.Freeze();
             app.Resources[key] = brush;
         }

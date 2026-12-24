@@ -53,7 +53,9 @@ public partial class Dock
     {
         var s = Settings.Current;
         var fill = Ui.ColorOf(s.ShelfColor) ?? (Theme.IsLight ? Color.FromRgb(0xF0, 0xF0, 0xF2) : Color.FromRgb(0x30, 0x30, 0x34));
-        fill.A = (byte)Math.Max(1, s.ShelfOpacity * 255); // com 0 o clique atravessaria a janela
+        Glass.Margin = new Thickness(-ShelfInset, -1, -ShelfInset, -1); // por cima do contorno tambem
+        Glass.Corner = Shelf.CornerRadius.TopLeft;
+        fill.A = (byte)Math.Max(1, GlassPane.Active ? 0 : s.ShelfOpacity * 255); // com 0 o clique atravessaria a janela
         Shelf.Background = new SolidColorBrush(fill);
         if (s.ShowShelfBorder) Shelf.SetResourceReference(Border.BorderBrushProperty, "ShelfBorder");
         else Shelf.BorderBrush = Brushes.Transparent;
