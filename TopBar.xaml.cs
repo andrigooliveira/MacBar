@@ -371,7 +371,7 @@ public partial class TopBar : Window
         DropMenu(SystemButton, m);
     }
 
-    static void Confirm(string question, string shutdownArgs)
+    internal static void Confirm(string question, string shutdownArgs)
     {
         var text = question + "\nO que não estiver salvo pode ser perdido.";
         if (MessageBox.Show(text, "MacBar", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)

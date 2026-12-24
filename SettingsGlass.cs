@@ -3,7 +3,7 @@ namespace MacBar;
 /// <summary>Liquid Glass: como ele e e em que partes aparece.</summary>
 public sealed partial class Settings
 {
-    bool _glass, _glassDock = true, _glassBar = true, _glassPanels = true, _glassSearch = true, _glassMenus = true, _glassPreviews = true;
+    bool _glass, _glassDock = true, _glassBar = true, _glassPanels = true, _glassSearch = true, _glassStart = true, _glassMenus = true, _glassPreviews = true;
     double _glassTint = 0.2, _glassBlur = 6, _glassDepth = 90, _glassBezel = 16, _glassDispersion = 0.02;
 
     public bool Glass { get => _glass; set => Set(ref _glass, value); }
@@ -11,6 +11,7 @@ public sealed partial class Settings
     public bool GlassBar { get => _glassBar; set => Set(ref _glassBar, value); }
     public bool GlassPanels { get => _glassPanels; set => Set(ref _glassPanels, value); }
     public bool GlassSearch { get => _glassSearch; set => Set(ref _glassSearch, value); }
+    public bool GlassStart { get => _glassStart; set => Set(ref _glassStart, value); }
     public bool GlassMenus { get => _glassMenus; set => Set(ref _glassMenus, value); }
     public bool GlassPreviews { get => _glassPreviews; set => Set(ref _glassPreviews, value); }
     public double GlassTint { get => _glassTint; set => Set(ref _glassTint, Math.Clamp(value, 0, 0.9)); }

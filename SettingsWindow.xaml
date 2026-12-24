@@ -139,6 +139,8 @@
             <Rectangle Style="{StaticResource RowLine}"/>
             <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.search}"/><TextBlock Style="{StaticResource Label}" Text="Busca"/><CheckBox AutomationProperties.Name="Vidro: Busca" IsChecked="{Binding GlassSearch}"/></DockPanel>
             <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.start}"/><TextBlock Style="{StaticResource Label}" Text="Menu iniciar"/><CheckBox AutomationProperties.Name="Vidro: Menu iniciar" IsChecked="{Binding GlassStart}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
             <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Menus"/><CheckBox AutomationProperties.Name="Vidro: Menus" IsChecked="{Binding GlassMenus}"/></DockPanel>
             <Rectangle Style="{StaticResource RowLine}"/>
             <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.window}"/><TextBlock Style="{StaticResource Label}" Text="Prévias das janelas"/><CheckBox AutomationProperties.Name="Vidro: Prévias das janelas" IsChecked="{Binding GlassPreviews}"/></DockPanel>
@@ -151,7 +153,24 @@
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.restart}"/><TextBlock Style="{StaticResource Label}" Text="Avisar quando sair versão nova"/><CheckBox AutomationProperties.Name="Avisar quando sair versão nova" IsChecked="{Binding CheckUpdates}"/></DockPanel>
         </StackPanel></Border>
     </StackPanel></TabItem>
-    <TabItem Header="Dock" Tag="{DynamicResource Icon.dock}"><StackPanel>
+    <TabItem Header="Iniciar" Tag="{DynamicResource Icon.start}"><StackPanel>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.start}"/><TextBlock Style="{StaticResource Label}" Text="Usar no lugar do menu Iniciar do Windows"/><CheckBox AutomationProperties.Name="Usar no lugar do menu Iniciar do Windows" IsChecked="{Binding OwnStart}"/></DockPanel>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Group}" IsEnabled="{Binding OwnStart}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.align}"/><TextBlock Style="{StaticResource Label}" Text="Posição"/><Border Style="{StaticResource SegmentTrack}"><StackPanel Orientation="Horizontal">
+            <RadioButton Content="Esquerda" IsChecked="{Binding StartPlace, Converter={StaticResource Option}, ConverterParameter=Left}"/>
+            <RadioButton Content="Centro" IsChecked="{Binding StartPlace, Converter={StaticResource Option}, ConverterParameter=Center}"/>
+          </StackPanel></Border></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.apps}"/><TextBlock Style="{StaticResource Label}" Text="Apps por linha"/><TextBlock Style="{StaticResource Value}" Text="{Binding StartColumns, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="5" Maximum="9" Value="{Binding StartColumns}" AutomationProperties.Name="Apps por linha"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.size}"/><TextBlock Style="{StaticResource Label}" Text="Tamanho dos ícones"/><TextBlock Style="{StaticResource Value}" Text="{Binding StartIcon, StringFormat={}{0:0} px}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="32" Maximum="72" Value="{Binding StartIcon}" AutomationProperties.Name="Tamanho dos ícones"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.clock}"/><TextBlock Style="{StaticResource Label}" Text="Mostrar arquivos recentes"/><CheckBox AutomationProperties.Name="Mostrar arquivos recentes" IsChecked="{Binding StartRecents}"/></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+    <TabItem x:Name="DockTab" Header="Dock" Tag="{DynamicResource Icon.dock}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Modelos prontos"/>
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.brush}"/><TextBlock Style="{StaticResource Label}" Text="Aplicar"/><StackPanel Style="{StaticResource Segments}">

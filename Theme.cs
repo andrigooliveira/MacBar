@@ -14,7 +14,7 @@ public static class Theme
         ("Knob", "#FF1E1E20", "#FFF6F6F6"),
         ("ShelfBorder", "#50FFFFFF", "#90FFFFFF"),
         ("PanelBorder", "#48FFFFFF", "#30000000"),
-        ("PanelRim", "#48FFFFFF", "#30000000"), ("SearchRim", "#48FFFFFF", "#30000000"), ("MenuRim", "#48FFFFFF", "#30000000"), ("PreviewRim", "#48FFFFFF", "#30000000"),
+        ("PanelRim", "#48FFFFFF", "#30000000"), ("SearchRim", "#48FFFFFF", "#30000000"), ("StartRim", "#48FFFFFF", "#30000000"), ("MenuRim", "#48FFFFFF", "#30000000"), ("PreviewRim", "#48FFFFFF", "#30000000"),
         ("FlyoutBrush", "#F7252527", "#F9EBEBEE"),
         ("CardBrush", "#16FFFFFF", "#B8FFFFFF"),
         ("CardBorder", "#12FFFFFF", "#12000000"),
@@ -43,7 +43,7 @@ public static class Theme
     /// <summary>Contornos que quase somem onde ha vidro: ele ja tem a propria borda.</summary>
     static readonly Dictionary<string, GlassRole> Rims = new()
     {
-        ["PanelRim"] = GlassRole.Panel, ["SearchRim"] = GlassRole.Search, ["MenuRim"] = GlassRole.Menu, ["PreviewRim"] = GlassRole.Preview, ["ShelfBorder"] = GlassRole.Dock
+        ["PanelRim"] = GlassRole.Panel, ["SearchRim"] = GlassRole.Search, ["StartRim"] = GlassRole.Start, ["MenuRim"] = GlassRole.Menu, ["PreviewRim"] = GlassRole.Preview, ["ShelfBorder"] = GlassRole.Dock
     };
     static string[] _faded = [];
 

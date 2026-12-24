@@ -21,7 +21,7 @@ public static class Kit
         var back = new Border { CornerRadius = corners, Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Direction = 270, Opacity = 0.5 } };
         back.SetResourceReference(Border.BackgroundProperty, "FlyoutBrush");
         var frame = new Border { CornerRadius = corners, BorderThickness = new(1), Padding = new(padding), Child = content };
-        frame.SetResourceReference(Border.BorderBrushProperty, role == GlassRole.Search ? "SearchRim" : "PanelRim");
+        frame.SetResourceReference(Border.BorderBrushProperty, role switch { GlassRole.Search => "SearchRim", GlassRole.Start => "StartRim", _ => "PanelRim" });
         return (new Grid { Margin = halo, Children = { back, new GlassPane { Role = role, Corner = corners.TopLeft }, frame } }, frame);
     }
 

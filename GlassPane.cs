@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace MacBar;
 
-public enum GlassRole { Panel, Search, Menu, Preview, Dock, Bar }
+public enum GlassRole { Panel, Search, Start, Menu, Preview, Dock, Bar }
 
 /// <summary>Placa de vidro. Fica atras do conteudo e so aparece com o estilo Liquid Glass ligado e o fundo ja visto.</summary>
 public sealed class GlassPane : FrameworkElement
@@ -35,6 +35,7 @@ public sealed class GlassPane : FrameworkElement
         GlassRole.Dock => Settings.Current.GlassDock,
         GlassRole.Bar => Settings.Current.GlassBar,
         GlassRole.Search => Settings.Current.GlassSearch,
+        GlassRole.Start => Settings.Current.GlassStart,
         GlassRole.Menu => Settings.Current.GlassMenus,
         GlassRole.Preview => Settings.Current.GlassPreviews,
         _ => Settings.Current.GlassPanels

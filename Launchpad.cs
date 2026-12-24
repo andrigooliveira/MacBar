@@ -1,0 +1,339 @@
+using System.Security.Principal;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using Microsoft.Win32;
+
+namespace MacBar;
+
+/// <summary>Um programa no iniciar: icone grande e nome embaixo.</summary>
+public sealed class LaunchTile : Border
+{
+    public Hit App { get; }
+
+    public LaunchTile(Hit app)
+    {
+        App = app;
+        var size = Settings.Current.StartIcon;
+        CornerRadius = new(12);
+        Padding = new(4, 9, 4, 4);
+        Background = Brushes.Transparent;
+        var icon = Kit.Picture(null, size);
+        AppIcons.Show(icon, app.Key, app.Name);
+        var name = Kit.Text(app.Name, 12);
+        name.TextWrapping = TextWrapping.Wrap;
+        name.TextAlignment = TextAlignment.Center;
+        name.VerticalAlignment = VerticalAlignment.Top;
+        name.Height = 33; // duas linhas
+        name.Margin = new(0, 6, 0, 0);
+        Child = new StackPanel { Children = { icon, name } };
+        ToolTip = app.Name;
+        ToolTipService.SetInitialShowDelay(this, 900);
+        AutomationProperties.SetName(this, app.Name);
+    }
+
+    public void Select(bool on)
+    {
+        if (on) SetResourceReference(BackgroundProperty, "HoverBrush"); else Background = Brushes.Transparent;
+    }
+}
+
+/// <summary>
+/// Menu iniciar no estilo do MacBar: programas fixados, todos os programas, arquivos recentes, busca, conta e energia.
+/// Setas escolhem, Enter abre, digitar busca e Esc volta ou fecha.
+/// </summary>
+public sealed partial class Launchpad : SearchWindow
+{
+    const double Side = 18, BodyHeight = 432;
+
+    readonly UniformGrid _pinGrid = new(), _allGrid = new(), _recentGrid = new() { Columns = 2 };
+    readonly StackPanel _recent = new() { Visibility = Visibility.Collapsed, Margin = new(0, 10, 0, 0) };
+    readonly ScrollViewer _home, _all;
+    readonly List<Pin> _pins;
+    readonly bool _fresh; // primeira vez: ainda nao ha lista gravada
+    FrameworkElement? _chosen;
+    bool _showAll;
+
+    Launchpad() : base("Iniciar", "Buscar apps, arquivos e ajustes", 17, 52, BodyHeight)
+    {
+        var s = Settings.Current;
+        var (m, scale) = Native.PrimaryMonitor();
+        var columns = (int)s.StartColumns;
+        _pinGrid.Columns = _allGrid.Columns = columns;
+        var inner = Math.Min(columns * (s.StartIcon + 56), m.Width / scale - 2 * Side - 40);
+        Width = inner + 2 * Side + 2 * Halo;
+
+        (_pins, _fresh) = StartPins.Load();
+        var pinned = Kit.Line(null, Kit.Section("Fixados"), Quiet(Kit.Plain("Todos os aplicativos", () => ShowAll(true))));
+        var every = Kit.Line(null, Kit.Section("Todos os aplicativos"), Quiet(Kit.Plain("Voltar aos fixados", () => ShowAll(false))));
+        pinned.Margin = every.Margin = new(0, 0, 0, 6);
+        _recent.Children.Add(Kit.Section("Arquivos recentes"));
+        _recent.Children.Add(_recentGrid);
+        _home = Page(new StackPanel { Children = { pinned, _pinGrid, _recent } });
+        _all = Page(new StackPanel { Children = { every, _allGrid } });
+
+        var body = new Grid { Children = { _home, _all, Hits.View } };
+        var line = Kit.Divider();
+        line.Margin = new(0, 0, 0, 10);
+        var root = Kit.Surface(new StackPanel { Children = { Field, line, body, Footer() } }, new(Halo), role: GlassRole.Start).Root;
+        root.Opacity = 0;
+        root.Loaded += (_, _) => root.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(110)));
+        Content = root;
+
+        // Encosta logo acima da dock.
+        var floor = m.Bottom / scale - (Application.Current.Windows.OfType<Dock>().FirstOrDefault()?.Reserved ?? 0) - 12;
+        const double chrome = 52 + 11 + 58 + 2; // campo, linha, rodape e contorno
+        body.Height = Math.Clamp(floor - m.Top / scale - 40 - chrome, 200, BodyHeight);
+        Top = floor - body.Height - chrome - Halo;
+        Left = s.StartPlace == StartPlace.Left ? m.Left / scale + 12 - Halo : m.Left / scale + (m.Width / scale - Width) / 2;
+
+        DrawPins();
+        ShowAll(false);
+        if (s.StartRecents) DrawRecent();
+    }
+
+    static ScrollViewer Page(StackPanel content)
+    {
+        content.Margin = new(Side, 0, Side, 6);
+        return Kit.Scroll(content, double.PositiveInfinity);
+    }
+
+    /// <summary>Nao tira o texto do campo de busca.</summary>
+    static T Quiet<T>(T control) where T : UIElement
+    {
+        control.Focusable = false;
+        return control;
+    }
+
+    // ---- Paginas ----
+
+    void ShowAll(bool all)
+    {
+        _showAll = all;
+        if (all && _allGrid.Children.Count == 0) DrawAll();
+        Searched();
+    }
+
+    protected override void Searched()
+    {
+        var searching = Query != "";
+        Hits.View.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
+        _home.Visibility = !searching && !_showAll ? Visibility.Visible : Visibility.Collapsed;
+        _all.Visibility = !searching && _showAll ? Visibility.Visible : Visibility.Collapsed;
+        Choose(null);
+    }
+
+    protected override void AppsLoaded()
+    {
+        base.AppsLoaded();
+        if (_fresh && StartPins.Fill(_pins)) { SavePins(); DrawPins(); }
+        if (_showAll) DrawAll();
+    }
+
+    void DrawPins()
+    {
+        Choose(null);
+        _pinGrid.Children.Clear();
+        foreach (var pin in _pins)
+        {
+            var tile = Tile(new(HitKind.App, pin.Key, pin.Name ?? DockItem.NameOf(pin.Key), "Aplicativo"));
+            AllowDrag(tile);
+            _pinGrid.Children.Add(tile);
+        }
+    }
+
+    void DrawAll()
+    {
+        Choose(null);
+        _allGrid.Children.Clear();
+        foreach (var app in Finder.Apps) _allGrid.Children.Add(Tile(app));
+    }
+
+    async void DrawRecent()
+    {
+        var files = await Finder.RecentFiles(6);
+        if (Leaving || files.Count == 0) return;
+        foreach (var file in files)
+        {
+            var row = new HitRow(file, "");
+            Pickable(row, () => Launch(file));
+            _recentGrid.Children.Add(row);
+        }
+        _recent.Visibility = Visibility.Visible;
+    }
+
+    LaunchTile Tile(Hit app)
+    {
+        var tile = new LaunchTile(app);
+        Pickable(tile, () => Launch(app));
+        tile.MouseRightButtonUp += (_, _) => TileMenu(app);
+        return tile;
+    }
+
+    void Launch(Hit hit)
+    {
+        CloseOnce();
+        if (hit.Kind == HitKind.App) new DockItem(hit.Key, hit.Name).Launch();
+        else Ui.Run(hit.Key);
+    }
+
+    // ---- Escolha pelo mouse e pelas setas ----
+
+    void Pickable(FrameworkElement item, Action open)
+    {
+        item.Tag = open;
+        item.MouseMove += (_, _) => { if (_chosen != item && !_dragging) Choose(item); };
+        item.MouseLeave += (_, _) => { if (_chosen == item) Choose(null); };
+        item.MouseLeftButtonUp += (_, _) => { if (!_dragging) open(); };
+    }
+
+    void Choose(FrameworkElement? item)
+    {
+        Mark(_chosen, false);
+        Mark(_chosen = item, true);
+
+        static void Mark(FrameworkElement? item, bool on)
+        {
+            if (item is LaunchTile tile) tile.Select(on);
+            else (item as HitRow)?.Select(on);
+        }
+    }
+
+    protected override bool Press(Key key)
+    {
+        if (Query != "") return base.Press(key);
+        switch (key)
+        {
+            case Key.Escape when _showAll && Box.Text == "": ShowAll(false); return true;
+            case Key.Enter: (_chosen?.Tag as Action)?.Invoke(); return true;
+            case Key.Left or Key.Right or Key.Up or Key.Down: Step(key); return true;
+            case Key.Tab: ShowAll(!_showAll); return true;
+            default: return key == Key.Escape && base.Press(key);
+        }
+    }
+
+    /// <summary>Vai para o item mais perto na direcao da seta.</summary>
+    void Step(Key key)
+    {
+        var page = _showAll ? _all : _home;
+        var items = (_showAll ? _allGrid.Children.Cast<FrameworkElement>() : _pinGrid.Children.Cast<FrameworkElement>().Concat(_recentGrid.Children.Cast<FrameworkElement>())).ToList();
+        if (items.Count == 0) return;
+        Rect Area(FrameworkElement e) => e.TransformToAncestor((Visual)page.Content).TransformBounds(new(e.RenderSize));
+        var next = items[0];
+        if (_chosen is { } from && items.IndexOf(from) is var at and >= 0)
+        {
+            // Para os lados segue a ordem, passando de uma linha para a outra; para cima e para baixo, a posicao.
+            if (key == Key.Left) next = items[Math.Max(at - 1, 0)];
+            else if (key == Key.Right) next = items[Math.Min(at + 1, items.Count - 1)];
+            else
+            {
+                var a = Area(from);
+                var way = key == Key.Down ? 1 : -1;
+                next = items.Select(i => (Item: i, Area: Area(i))).Where(i => (i.Area.Top - a.Top) * way > 1)
+                    .OrderBy(i => Math.Round((i.Area.Top - a.Top) * way)).ThenBy(i => Math.Abs(i.Area.Left + i.Area.Width / 2 - a.Left - a.Width / 2))
+                    .Select(i => i.Item).FirstOrDefault(from);
+            }
+        }
+        Choose(next);
+        if (items.IndexOf(next) < _pinGrid.Columns) page.ScrollToTop(); else next.BringIntoView();
+    }
+
+    // ---- Rodape ----
+
+    DockPanel Footer()
+    {
+        var photo = new Ellipse { Width = 30, Height = 30, Fill = Photo() ?? (Brush)Application.Current.Resources["CircleBrush"] };
+        var name = Kit.Text(Account.DisplayName, 13);
+        name.Margin = new(10, 0, 4, 0);
+        var account = Quiet(Kit.Row(Kit.Line(photo, name), "Sua conta", () => Leave(() => Ui.Run("ms-settings:yourinfo"))));
+        account.HorizontalAlignment = HorizontalAlignment.Left;
+        Button Side(string glyph, string label, Action click)
+        {
+            var b = Quiet(Kit.Round(glyph, label, click, 34));
+            b.Margin = new(4, 0, 0, 0);
+            return b;
+        }
+        Button? power = null;
+        power = Side("\uE7E8", "Energia", () => PowerMenu(power!));
+        var line = Kit.Line(null, account,
+            Side("\uE8B7", "Pasta pessoal", () => Leave(() => Ui.Run(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)))),
+            Side("\uE713", "Configurações do Windows", () => Leave(() => Ui.Run("ms-settings:"))), power);
+        line.Height = 58;
+        line.Margin = new(12, 0, 14, 0);
+        return line;
+    }
+
+    void Leave(Action then)
+    {
+        CloseOnce();
+        then();
+    }
+
+    void PowerMenu(Button from)
+    {
+        var m = new ContextMenu();
+        m.Add("lock", "Bloquear Tela", () => Leave(() => SystemStatus.LockWorkStation()), "Win+L");
+        m.Add("moon", "Repouso", () => Leave(SystemStatus.Sleep));
+        m.AddSeparator();
+        m.Add("restart", "Reiniciar…", () => Leave(() => TopBar.Confirm("Reiniciar o computador agora?", "/r /t 0")));
+        m.Add("power", "Desligar…", () => Leave(() => TopBar.Confirm("Desligar o computador agora?", "/s /t 0")));
+        m.AddSeparator();
+        m.Add("signout", "Finalizar Sessão…", () => Leave(() => TopBar.Confirm("Finalizar a sessão agora?", "/l")));
+        m.PlacementTarget = from;
+        m.Placement = PlacementMode.Top;
+        m.HorizontalOffset = -Ui.MenuHalo.Left;
+        m.VerticalOffset = Ui.MenuHalo.Bottom - 6;
+        m.IsOpen = true;
+    }
+
+    /// <summary>A foto da conta que o proprio Windows guarda.</summary>
+    static ImageBrush? Photo()
+    {
+        var sid = WindowsIdentity.GetCurrent().User?.Value;
+        var file = Registry.GetValue($@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\{sid}", "Image96", null) as string;
+        if (!System.IO.File.Exists(file)) return null;
+        try { return new(new BitmapImage(new Uri(file))) { Stretch = Stretch.UniformToFill }; }
+        catch (Exception e) when (e is NotSupportedException or System.IO.IOException or UnauthorizedAccessException or System.IO.FileFormatException) { return null; }
+    }
+
+    // ---- Abrir e fechar ----
+
+    static Launchpad? _open;
+    static long _closedAt;
+
+    public static bool IsOpen => _open is not null;
+
+    /// <summary>Assume ou devolve a tecla Windows, conforme os ajustes.</summary>
+    public static void Watch()
+    {
+        var dispatcher = Application.Current.Dispatcher;
+        void Apply()
+        {
+            if (Settings.Current.OwnStart) StartKey.Start(() => dispatcher.BeginInvoke(Toggle));
+            else { StartKey.Stop(); _open?.CloseOnce(); }
+        }
+        Settings.Changed += Apply;
+        Apply();
+    }
+
+    /// <summary>Pelo botao: apertar o mouse ja fechou a janela, e soltar nao deve abrir outra.</summary>
+    public static void Click()
+    {
+        if (!Settings.Current.OwnStart) Ui.StartMenu();
+        else if (Environment.TickCount64 - _closedAt > 400) Toggle();
+    }
+
+    public static void Toggle()
+    {
+        if (_open is { } open) { open.CloseOnce(); return; }
+        _open = new();
+        _open.Closed += (_, _) => { _open = null; _closedAt = Environment.TickCount64; };
+        _open.Show();
+    }
+}

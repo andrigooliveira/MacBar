@@ -98,6 +98,7 @@ public partial class Dock
             MessageBox.Show("Não deu para usar esta imagem.\n" + e.Message, "MacBar", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        AppIcons.Clear();
         item.ReloadIcon();
     }
 }

@@ -11,6 +11,7 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 
 - **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack de ícones próprio.
 - **Barra superior:** menus, bandeja do sistema, música tocando, bateria, relógio e notificações.
+- **Menu iniciar:** abre no lugar do menu do Windows, com programas fixados, todos os programas, arquivos recentes, busca e energia. Para voltar ao original, desligue em **Ajustes > Iniciar**. Para isso o MacBar observa a tecla Windows; nada do que é digitado é guardado.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
 - **Painéis:** central de ações, som com mixer por programa, Wi-Fi e Bluetooth.
 - **Ajustes:** tamanho, cores, comportamento e atalhos, com tema claro e escuro.
@@ -42,7 +43,7 @@ dotnet build MacBar.csproj -c Release
 
 - **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita SVG, PNG, ICO, JPG, WebP e BMP.
 - **Barra do topo:** em **Ajustes > Visual da barra** ficam os modelos prontos (Mac, Compacta, Transparente e Preta para OLED), altura, tamanho, espaços, cores, opacidade e desfoque. Em **Ajustes > Barra** você escolhe o que aparece nela e o formato do relógio. O botão direito na barra também leva para lá.
-- **Liquid Glass:** em **Ajustes > Geral**, ligue **Usar vidro líquido na interface**. Você escolhe onde ele aparece (dock, barra, painéis, busca, menus e prévias) e ajusta cor, desfoque, refração, borda e separação de cores. Onde há vidro, a opacidade e o desfoque comuns da dock e da barra não valem. Precisa do Windows 11.
+- **Liquid Glass:** em **Ajustes > Geral**, ligue **Usar vidro líquido na interface**. Você escolhe onde ele aparece (dock, barra, painéis, busca, menu iniciar, menus e prévias) e ajusta cor, desfoque, refração, borda e separação de cores. Onde há vidro, a opacidade e o desfoque comuns da dock e da barra não valem. Precisa do Windows 11.
 - **Telas OLED:** em **Ajustes > Barra**, ligue **Recolher a barra**. Ela some por inteiro e desce quando o mouse encosta no topo.
 
 ## Animações das janelas
@@ -55,12 +56,13 @@ Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animaçõ
 
 | Atalho | O que faz |
 |---|---|
+| `Windows` ou `Ctrl+Esc` | Abre o menu iniciar do MacBar |
 | `Ctrl+Alt+Espaço` | Abre a busca (dá para trocar nos ajustes) |
 | `Ctrl+Alt+B` | Mostra ou esconde a barra do Windows |
 
 ## Onde ficam os dados
 
-As configurações ficam em `%USERPROFILE%\.macbar`: ajustes, apps fixados, buscas recentes e os ícones do pack, na pasta `icones`.
+As configurações ficam em `%USERPROFILE%\.macbar`: ajustes, apps fixados na dock e no iniciar, buscas recentes e os ícones do pack, na pasta `icones`.
 O pack é opcional e se baixa à parte: veja [como usar](icones/README.md).
 
 ## Créditos

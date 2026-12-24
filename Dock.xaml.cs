@@ -232,6 +232,22 @@ public partial class Dock : Window
         if (moved) { SavePins(); _refresh.Start(); }
     }
 
+    public bool IsPinned(string key) => _pinned.Any(i => i.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Fixa um programa escolhido fora da dock.</summary>
+    public void Pin(string key, string name)
+    {
+        if (IsPinned(key)) return;
+        var item = _running.FirstOrDefault(i => i.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+        if (item is not null) _running.Remove(item);
+        _pinned.Add(item ?? new(key, name));
+        SavePins();
+        Refresh();
+    }
+
+    /// <summary>Altura que ela ocupa na base da tela.</summary>
+    public double Reserved => Shelf.Height * _size + Gap;
+
     void SavePins() => PinStore.Save(_pinned.Select(i => new Pin(i.Key, i.Name)));
 
     // ---- Menu do botao direito ----
@@ -258,6 +274,7 @@ public partial class Dock : Window
         {
             Add("open", "Abrir", item.Launch);
             if (_trash is { } trash && item == trash.Item) menu.Add("trash", "Esvaziar Lixeira…", trash.Empty).IsEnabled = trash.HasItems;
+            if (item.Key == DockItem.StartKey && Settings.Current.OwnStart) Add("start", "Abrir o Iniciar do Windows", Ui.StartMenu);
             AddIconMenu(menu, item);
             menu.AddSeparator();
             Add("unpin", "Remover do Dock", () => { if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
@@ -347,7 +364,7 @@ public partial class Dock : Window
         else if (c.Y < hot.Top || c.Y >= m.Bottom || c.X < m.Left || c.X >= m.Right) _summoned = false;
         var wanted = _tucked ? _summoned : inZone || _summoned;
         _touched = false;
-        var withStart = Settings.Current.ShowWithStart && StartMenu.IsOpen;
+        var withStart = Settings.Current.ShowWithStart && (Launchpad.IsOpen || StartMenu.IsOpen);
         var tuck = covered && !wanted && !withStart && !_menuOpen && !PreviewOpen && _pressed is null;
         var now = Environment.TickCount64;
         tuck &= now >= _revealUntil; // uma janela esta voando para ca

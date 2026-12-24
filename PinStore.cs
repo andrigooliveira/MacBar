@@ -18,22 +18,28 @@ public static class PinStore
 
     public static List<Pin> Load()
     {
-        if (File.Exists(FilePath))
-        {
-            try { return JsonSerializer.Deserialize<List<Pin>>(File.ReadAllText(FilePath)) ?? []; }
-            catch (JsonException) { File.Copy(FilePath, FilePath + ".invalido", true); }
-        }
+        if (Read(FilePath) is { } saved) return saved;
         var pins = ImportFromTaskbar();
         Save(pins);
         return pins;
     }
 
-    public static void Save(IEnumerable<Pin> pins)
+    public static void Save(IEnumerable<Pin> pins) => Write(FilePath, pins);
+
+    /// <summary>null se o arquivo nao existir ou estiver estragado.</summary>
+    public static List<Pin>? Read(string file)
+    {
+        if (!File.Exists(file)) return null;
+        try { return JsonSerializer.Deserialize<List<Pin>>(File.ReadAllText(file)) ?? []; }
+        catch (JsonException) { File.Copy(file, file + ".invalido", true); return null; }
+    }
+
+    public static void Write(string file, IEnumerable<Pin> pins)
     {
         Directory.CreateDirectory(Folder);
-        var tmp = FilePath + ".tmp";
+        var tmp = file + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(pins.ToList(), Options));
-        File.Move(tmp, FilePath, true);
+        File.Move(tmp, file, true);
     }
 
     static List<Pin> ImportFromTaskbar()
@@ -67,8 +73,14 @@ public static class PinStore
         if (target == "" && name is "File Explorer" or "Explorador de Arquivos")
             return new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "Explorador de Arquivos");
         if (target == "") return null;
+        return new(Unwrap(target, args), name);
+    }
+
+    /// <summary>Troca o Update.exe do Squirrel pelo programa que ele abre.</summary>
+    public static string Unwrap(string target, string args)
+    {
         var squirrel = Regex.Match(args, @"--processStart[= ]+""?([^""\s]+\.exe)");
         if (squirrel.Success) target = Path.Combine(Path.GetDirectoryName(target)!, squirrel.Groups[1].Value);
-        return new(DockItem.NormalizePath(target), name);
+        return DockItem.NormalizePath(target);
     }
 }

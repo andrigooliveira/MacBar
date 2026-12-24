@@ -85,16 +85,17 @@ public static class Ui
         keybd_event(win, 0, up, 0);
     }
 
+    /// <summary>O menu Iniciar do Windows.</summary>
     public static void StartMenu()
     {
         const byte win = 0x5B;
-        keybd_event(win, 0, 0, 0);
-        keybd_event(win, 0, 2, 0);
+        keybd_event(win, 0, 0, StartKey.Own);
+        keybd_event(win, 0, 2, StartKey.Own);
     }
 
-    public static void Run(string target, string args = "")
+    public static void Run(string target, string args = "", string verb = "")
     {
-        try { using (Process.Start(new ProcessStartInfo(target, args) { UseShellExecute = true })) { } }
+        try { using (Process.Start(new ProcessStartInfo(target, args) { UseShellExecute = true, Verb = verb })) { } }
         catch (Win32Exception) { }
     }
 }

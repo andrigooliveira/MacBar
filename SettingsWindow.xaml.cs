@@ -36,7 +36,7 @@ public partial class SettingsWindow : Window
     public static void OpenDock()
     {
         Open();
-        _open!.Tabs.SelectedIndex = 1;
+        _open!.Tabs.SelectedItem = _open.DockTab;
     }
 
     public static void OpenBar()

@@ -94,19 +94,60 @@ public static class Finder
     // ---- Programas ----
 
     /// <summary>Le os programas do menu Iniciar. Leva uns 0,3 s, entao roda a parte.</summary>
-    public static Task LoadApps()
+    public static async Task LoadApps() => _apps = await OnShellThread(ReadApps, _apps);
+
+    static Task<T> OnShellThread<T>(Func<T> read, T fallback)
     {
-        var done = new TaskCompletionSource();
+        var done = new TaskCompletionSource<T>();
         var thread = new Thread(() =>
         {
-            try { _apps = ReadApps(); }
-            catch (Exception e) when (e is COMException or RuntimeBinderException or InvalidCastException) { }
-            done.SetResult();
+            var result = fallback;
+            try { result = read(); }
+            catch (Exception e) when (e is COMException or RuntimeBinderException or InvalidCastException or IOException or UnauthorizedAccessException) { }
+            done.SetResult(result);
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA); // o Explorer exige
         thread.Start();
         return done.Task;
     }
+
+    /// <summary>Em ordem alfabetica, sem os desinstaladores.</summary>
+    public static List<Hit> Apps => _apps.Where(a => !IsUninstaller(a.Plain)).Select(a => a.Hit).OrderBy(a => a.Name, StringComparer.Create(PtBr, true)).ToList();
+
+    static bool IsUninstaller(string plain) => plain.Contains("uninstall") || plain.Contains("desinstal");
+
+    /// <summary>O executavel por tras de um item da lista do Windows. File e false para apps da Store, que nao tem um.</summary>
+    public static (string Key, bool File) TargetOf(string key)
+    {
+        if (File.Exists(key)) return (key, true);
+        if (key.Contains('!') || Type.GetTypeFromProgID("Shell.Application") is not { } type) return (key, false);
+        try
+        {
+            dynamic shell = Activator.CreateInstance(type)!;
+            dynamic? item = shell.NameSpace("shell:AppsFolder").ParseName(key);
+            string? target = item?.ExtendedProperty("System.Link.TargetParsingPath") as string, args = item?.ExtendedProperty("System.Link.Arguments") as string;
+            if (key.Contains("_crx_") || !File.Exists(target)) return (key, false); // site instalado pelo navegador
+            return (PinStore.Unwrap(target, args ?? ""), true);
+        }
+        catch (Exception e) when (e is COMException or RuntimeBinderException) { return (key, false); }
+    }
+
+    /// <summary>Os ultimos arquivos abertos, pelos atalhos que o Windows guarda. Pastas ficam de fora.</summary>
+    public static Task<List<Hit>> RecentFiles(int count) => OnShellThread(() =>
+    {
+        var hits = new List<Hit>();
+        var folder = new DirectoryInfo(Environment.GetFolderPath(Environment.SpecialFolder.Recent));
+        if (!folder.Exists || Type.GetTypeFromProgID("WScript.Shell") is not { } type) return hits;
+        dynamic shell = Activator.CreateInstance(type)!;
+        foreach (var link in folder.GetFiles("*.lnk").OrderByDescending(f => f.LastWriteTimeUtc).Take(40))
+        {
+            string path = shell.CreateShortcut(link.FullName).TargetPath;
+            if (path.StartsWith(@"\\") || !File.Exists(path) || hits.Any(h => h.Key.Equals(path, StringComparison.OrdinalIgnoreCase))) continue; // a rede pode demorar
+            hits.Add(new(HitKind.File, path, Path.GetFileName(path), Folder(path)));
+            if (hits.Count == count) break;
+        }
+        return hits;
+    }, []);
 
     static List<(Hit, string)> ReadApps()
     {
@@ -135,7 +176,7 @@ public static class Finder
         if (Calculator.Solve(text) is { } value)
             hits.Add(new(HitKind.Answer, value.ToString("0.##########", PtBr), value.ToString("#,0.##########", PtBr), "Enter copia o resultado"));
         var used = Recents.Select(r => r.Key).ToHashSet();
-        hits.AddRange(_apps.Select(a => (a.Hit, Score: Score(a.Plain, query) - (used.Contains(a.Hit.Key) ? 0.5 : 0) + (a.Plain.Contains("uninstall") || a.Plain.Contains("desinstal") ? 5 : 0)))
+        hits.AddRange(_apps.Select(a => (a.Hit, Score: Score(a.Plain, query) - (used.Contains(a.Hit.Key) ? 0.5 : 0) + (IsUninstaller(a.Plain) ? 5 : 0)))
             .Where(a => a.Score < 50).OrderBy(a => a.Score).ThenBy(a => a.Hit.Name.Length).Take(6).Select(a => a.Hit));
         if (query.Length > 1)
             hits.AddRange(Pages.Select(p => (Page: p, Score: Math.Min(Score(Plain(p.Name), query), Score(p.Words, query) + 4)))

@@ -114,11 +114,11 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    static ImageSource? IconFor(string key, string? name) => OwnIcons.For(key) ?? key switch
+    public static ImageSource? IconFor(string key, string? name, int size = 256) => OwnIcons.For(key) ?? key switch
     {
         StartKey => StartIcon(),
         TrashKey => ShellApi.Icon("shell:RecycleBinFolder", 256),
-        _ => IconPack.For(key, name) ?? ShellApi.Icon(IconSource(key), 256)
+        _ => IconPack.For(key, name) ?? ShellApi.Icon(IconSource(key), size)
     };
 
     static DrawingImage StartIcon()
@@ -173,7 +173,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
 
     public void Launch()
     {
-        if (Key == StartKey) { Ui.StartMenu(); return; }
+        if (Key == StartKey) { Launchpad.Click(); return; }
         if (Key == TrashKey) { Ui.Run("explorer.exe", "shell:RecycleBinFolder"); return; }
         var update = IsPath(Key) ? Path.Combine(Path.GetDirectoryName(Key)!, "Update.exe") : "";
         ProcessStartInfo start;
