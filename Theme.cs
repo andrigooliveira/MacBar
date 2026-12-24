@@ -12,7 +12,6 @@ public static class Theme
         ("Fg", "#FFFFFFFF", "#FF1D1D1F"),
         ("Dim", "#A0FFFFFF", "#901D1D1F"),
         ("Knob", "#FF1E1E20", "#FFF6F6F6"),
-        ("BarBrush", "#8C1E1E20", "#A0F6F6F6"),
         ("ShelfBorder", "#50FFFFFF", "#90FFFFFF"),
         ("PanelBorder", "#48FFFFFF", "#30000000"),
         ("FlyoutBrush", "#F7252527", "#F9EBEBEE"),

@@ -39,6 +39,14 @@ public static class Ui
     }
 
     /// <summary>Encosta o menu embaixo do botao, alinhado pela esquerda.</summary>
+    /// <summary>#RRGGBB dos ajustes; null se for "Auto" ou nao der para ler.</summary>
+    public static System.Windows.Media.Color? ColorOf(string text)
+    {
+        if (text == "Auto") return null;
+        try { return (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(text); }
+        catch (FormatException) { return null; }
+    }
+
     public static void PlaceBelow(this ContextMenu menu, UIElement button)
     {
         menu.PlacementTarget = button;

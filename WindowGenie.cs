@@ -415,7 +415,7 @@ public static class WindowGenie
     /// <summary>Minimiza com a copia ja pronta. Pode vir de qualquer thread.</summary>
     public static void MinimizeWindow(IntPtr h)
     {
-        void Now() => Native.ShowWindowAsync(h, Native.SW_MINIMIZE);
+        void Now() { Native.ForgetFocus(h); Native.ShowWindowAsync(h, Native.SW_MINIMIZE); }
         if (_thread is not { } thread || !Settings.Current.Genie) { Now(); return; }
         thread.BeginInvoke(async () =>
         {

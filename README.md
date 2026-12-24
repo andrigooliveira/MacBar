@@ -41,6 +41,7 @@ dotnet build MacBar.csproj -c Release
 ## Personalizar
 
 - **Ícone de um app:** botão direito nele na dock, **Trocar Ícone…**. Vale mais que o pack e aceita SVG, PNG, ICO, JPG, WebP e BMP.
+- **Barra do topo:** em **Ajustes > Visual da barra** ficam os modelos prontos (Mac, Compacta, Transparente e Preta para OLED), altura, tamanho, espaços, cores, opacidade e desfoque. Em **Ajustes > Barra** você escolhe o que aparece nela e o formato do relógio. O botão direito na barra também leva para lá.
 - **Telas OLED:** em **Ajustes > Barra**, ligue **Recolher a barra**. Ela some por inteiro e desce quando o mouse encosta no topo.
 
 ## Animações das janelas

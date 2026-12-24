@@ -37,8 +37,27 @@ public static partial class Native
         {
             WindowGenie.BeforeRestore(h);
             ShowWindowAsync(h, SW_RESTORE);
+            KeepInFront(h);
         }
+        else _focusing = h;
         SetForegroundWindow(h);
+    }
+
+    static IntPtr _focusing; // o ultimo pedido vale mais que os anteriores
+
+    public static void ForgetFocus(IntPtr h) { if (_focusing == h) _focusing = IntPtr.Zero; }
+
+    /// <summary>A janela volta no ritmo dela, e outra pode tomar a frente nesse meio tempo: confere e pede de novo.</summary>
+    static async void KeepInFront(IntPtr h)
+    {
+        const int step = 40, tries = 15, mouseButton = 1;
+        _focusing = h;
+        for (var i = 0; i < tries; i++)
+        {
+            await Task.Delay(step);
+            if (_focusing != h || GetAsyncKeyState(mouseButton) < 0) return; // a pessoa ja foi para outro lugar
+            if (!IsIconic(h) && GetForegroundWindow() != h) SetForegroundWindow(h);
+        }
     }
 
     /// <summary>A janela de app mais a frente que nao esta minimizada.</summary>

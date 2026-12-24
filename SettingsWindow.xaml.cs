@@ -34,6 +34,14 @@ public partial class SettingsWindow : Window
         _open!.Tabs.SelectedIndex = 1;
     }
 
+    public static void OpenBar()
+    {
+        Open();
+        _open!.Tabs.SelectedItem = _open.BarTab;
+    }
+
+    void OnBarPreset(object s, RoutedEventArgs e) => Settings.Current.UseBarPreset((string)((FrameworkElement)s).Tag);
+    void OnResetBar(object s, RoutedEventArgs e) => Settings.Current.ResetBar();
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
     void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
 

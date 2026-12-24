@@ -52,21 +52,14 @@ public partial class Dock
     void PaintShelf()
     {
         var s = Settings.Current;
-        var fill = ColorOf(s.ShelfColor) ?? (Theme.IsLight ? Color.FromRgb(0xF0, 0xF0, 0xF2) : Color.FromRgb(0x30, 0x30, 0x34));
+        var fill = Ui.ColorOf(s.ShelfColor) ?? (Theme.IsLight ? Color.FromRgb(0xF0, 0xF0, 0xF2) : Color.FromRgb(0x30, 0x30, 0x34));
         fill.A = (byte)Math.Max(1, s.ShelfOpacity * 255); // com 0 o clique atravessaria a janela
         Shelf.Background = new SolidColorBrush(fill);
         if (s.ShowShelfBorder) Shelf.SetResourceReference(Border.BorderBrushProperty, "ShelfBorder");
         else Shelf.BorderBrush = Brushes.Transparent;
-        var dot = ColorOf(s.IndicatorColor) ?? (Theme.IsLight ? Color.FromRgb(0x1D, 0x1D, 0x1F) : Colors.White);
+        var dot = Ui.ColorOf(s.IndicatorColor) ?? (Theme.IsLight ? Color.FromRgb(0x1D, 0x1D, 0x1F) : Colors.White);
         Resources["DotBrush"] = new SolidColorBrush(dot) { Opacity = 0.9 };
         Resources["PlateBrush"] = !s.IconPlate ? Brushes.Transparent : new SolidColorBrush(Theme.IsLight ? Colors.White : Color.FromRgb(0x3A, 0x3A, 0x3E));
-    }
-
-    static Color? ColorOf(string text)
-    {
-        if (text == "Auto") return null;
-        try { return (Color)ColorConverter.ConvertFromString(text); }
-        catch (FormatException) { return null; }
     }
 
     /// <summary>Poe ou tira o Iniciar e a Lixeira.</summary>

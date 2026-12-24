@@ -25,7 +25,7 @@ public partial class TopBar
     bool Shown => !_concealed && _reveal > 0;
 
     /// <summary>Um menu ou painel dela esta aberto.</summary>
-    bool InUse => new[] { SystemButton, AppButton, WindowButton, ClockButton, ControlButton, UpdateButton, SearchButton, NetworkButton, BluetoothButton, VolumeButton, BatteryButton, MediaButton, TrayButton }
+    bool InUse => _menuOpen || new[] { SystemButton, AppButton, WindowButton, ClockButton, ControlButton, UpdateButton, SearchButton, NetworkButton, BluetoothButton, VolumeButton, BatteryButton, MediaButton, TrayButton }
         .Any(b => (string?)b.Tag == "open");
 
     void ApplyHiding()

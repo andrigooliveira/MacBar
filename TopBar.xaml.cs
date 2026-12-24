@@ -10,7 +10,6 @@ namespace MacBar;
 
 public partial class TopBar : Window
 {
-    const double BarHeight = 28;
     const int HotkeyId = 1, SearchHotkeyId = 2;
     static readonly CultureInfo PtBr = new("pt-BR");
     static readonly string ExplorerKey = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
@@ -109,7 +108,7 @@ public partial class TopBar : Window
     void Place()
     {
         var (m, scale) = Native.PrimaryMonitor();
-        var height = (int)Math.Round(BarHeight * scale);
+        var height = (int)Math.Round(Settings.Current.BarHeight * scale);
         var d = APPBARDATA.For(_hwnd);
         d.uEdge = Native.ABE_TOP;
         d.rc = new RECT { Left = m.Left, Top = m.Top, Right = m.Right, Bottom = m.Top + height };
@@ -197,17 +196,6 @@ public partial class TopBar : Window
         Native.SHAppBarMessage(Native.ABM_REMOVE, ref d);
     }
 
-    void PaintBar()
-    {
-        var merged = _strip is not null;
-        LeftPanel.Visibility = merged ? Visibility.Collapsed : Visibility.Visible;
-        // Junta, a barra fica sem fundo: aparecem so os icones sobre a faixa do app, e o vazio deixa o clique passar.
-        var bare = merged && !Theme.IsLight;
-        if (bare) Background = Brushes.Transparent;
-        else SetResourceReference(BackgroundProperty, "BarBrush");
-        Blur.Set(_hwnd, !bare);
-    }
-
     void MoveBar()
     {
         const uint showWindow = 0x40;
@@ -219,7 +207,7 @@ public partial class TopBar : Window
             r.Right -= (int)(140 * scale); // minimizar, restaurar e fechar do app
             r.Bottom = s.Bottom;
         }
-        Row.Height = r.Height / Native.PrimaryMonitor().Scale;
+        Row.Height = (r.Height / Native.PrimaryMonitor().Scale - BorderThickness.Bottom) / _size;
         if (!Shown) { Native.ShowWindow(_hwnd, Native.SW_HIDE); return; }
         var ease = 1 - Math.Pow(1 - _reveal, 3);
         var height = Math.Max(1, (int)Math.Round(r.Height * ease));
@@ -228,8 +216,8 @@ public partial class TopBar : Window
 
     void ApplySettings()
     {
-        static Visibility If(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
         var s = Settings.Current;
+        ApplyLook();
         TrayButton.Visibility = If(s.ShowTray);
         ApplyTray();
         SearchButton.Visibility = If(s.ShowSearch);
@@ -244,11 +232,24 @@ public partial class TopBar : Window
         ControlButton.Visibility = If(s.ShowControlCenter);
         MediaTitle.Visibility = If(s.ShowMediaTitle);
         MediaNote.Visibility = If(!s.ShowMediaTitle); // sem o titulo, sobra uma nota para abrir o painel
+        MediaRow.Visibility = If(_track is not null && s.BarMedia);
+        BatteryButton.Visibility = If(s.BarBattery && SystemStatus.Battery() is not null);
+        UpdateVolume();
         UpdateClock();
     }
 
+    static string ClockFormat
+    {
+        get
+        {
+            var s = Settings.Current;
+            var date = s.BarDate switch { BarDate.Full => "ddd d 'de' MMM  ", BarDate.Short => "dd/MM  ", _ => "" };
+            return date + (s.Clock12 ? "h:mm" : "HH:mm") + (s.ShowSeconds ? ":ss" : "") + (s.Clock12 ? DateTime.Now.Hour < 12 ? "' AM'" : "' PM'" : ""); // o portugues nao tem AM e PM
+        }
+    }
+
     void UpdateClock() =>
-        Clock.Text = DateTime.Now.ToString("ddd d 'de' MMM  HH:mm" + (Settings.Current.ShowSeconds ? ":ss" : ""), PtBr);
+        Clock.Text = DateTime.Now.ToString(ClockFormat, PtBr);
 
     // ---- App ativo ----
 
@@ -291,12 +292,12 @@ public partial class TopBar : Window
         NetworkIcon.Opacity = net.Kind == NetworkKind.None ? 0.35 : 1;
 
         var battery = SystemStatus.Battery();
-        BatteryButton.Visibility = battery is null ? Visibility.Collapsed : Visibility.Visible;
+        BatteryButton.Visibility = If(battery is not null && Settings.Current.BarBattery);
         if (battery is { } b)
         {
             BatteryText.Text = $"{b.Percent}%";
             BatteryFill.Width = 19 * b.Percent / 100.0;
-            BatteryFill.Background = b is { Percent: <= 20, Charging: false } ? Brushes.OrangeRed : (Brush)FindResource("Fg");
+            BatteryFill.Background = b is { Percent: <= 20, Charging: false } ? Brushes.OrangeRed : (Brush)Row.FindResource("Fg");
             BatteryBolt.Visibility = b.Charging ? Visibility.Visible : Visibility.Collapsed;
         }
         UpdateMedia();
@@ -305,7 +306,7 @@ public partial class TopBar : Window
     void UpdateVolume()
     {
         var v = AudioVolume.Get();
-        VolumeButton.Visibility = v is null ? Visibility.Collapsed : Visibility.Visible;
+        VolumeButton.Visibility = If(v is not null && Settings.Current.BarVolume);
         if (v is not { } x) return;
         VolumeIcon.Text = VolumeSlider.Icon(x.Level, x.Muted);
     }
@@ -316,7 +317,7 @@ public partial class TopBar : Window
         _readingMedia = true;
         try { _track = await _media.Get(); }
         finally { _readingMedia = false; }
-        MediaRow.Visibility = _track is null ? Visibility.Collapsed : Visibility.Visible;
+        MediaRow.Visibility = If(_track is not null && Settings.Current.BarMedia);
         MediaTitle.Text = _track?.Title;
         MediaIcon.Text = _track?.Playing == true ? "\uE769" : "\uE768";
     }

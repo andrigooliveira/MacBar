@@ -142,7 +142,9 @@ public partial class Dock : Window
     {
         if (item.IsSpecial) { item.Launch(); return; }
         if (!item.IsRunning) { LaunchWithBounce(item); return; }
-        if (item.Windows.Contains(Native.GetForegroundWindow()))
+        // Sem outra janela para assumir, o Windows continua dando a minimizada como a que esta em uso.
+        var front = Native.GetForegroundWindow();
+        if (item.Windows.Contains(front) && !Native.IsIconic(front))
         {
             if (Settings.Current.ClickActive == ClickAction.Minimize)
                 foreach (var h in item.Windows) WindowGenie.MinimizeWindow(h);
