@@ -20,6 +20,8 @@ public partial class SettingsWindow : Window
         Lang.Apply(this);
         ShowLanguage();
         DataContext = Settings.Current;
+        MaxHeight = SystemParameters.WorkArea.Height; // em telas baixas a janela encolhe, e o resto rola
+        InitSearch();
         VersionText.Text = Tr("Versão {0}", Updater.Current);
         OfferUpdate();
         Updater.Found += OfferUpdate;

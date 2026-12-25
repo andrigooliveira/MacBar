@@ -129,8 +129,8 @@
           <DockPanel Height="48"><CheckBox x:Name="StartupBox" DockPanel.Dock="Right" AutomationProperties.Name="Iniciar com o Windows"/><TextBlock Text="Iniciar com o Windows" VerticalAlignment="Center"/></DockPanel>
         </StackPanel></Border>
         <Border x:Name="RemoveRows" Style="{StaticResource Group}">
-          <DockPanel Height="66"><CheckBox x:Name="DataBox" DockPanel.Dock="Right" AutomationProperties.Name="Remover também meus ajustes e ícones"/>
-            <StackPanel VerticalAlignment="Center"><TextBlock Text="Remover também meus ajustes e ícones"/><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="Vão para a Lixeira" Margin="0,2,0,0"/></StackPanel></DockPanel>
+          <DockPanel Height="66"><CheckBox x:Name="DataBox" DockPanel.Dock="Right" AutomationProperties.Name="Apagar os arquivos de configuração"/>
+            <StackPanel VerticalAlignment="Center"><TextBlock Text="Apagar os arquivos de configuração"/><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="Ajustes, dock, ícones e buscas recentes vão para a Lixeira" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/></StackPanel></DockPanel>
         </Border>
         <TextBlock x:Name="NoteText" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="4,0"/>
       </StackPanel>

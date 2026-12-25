@@ -526,8 +526,8 @@ Escolher… | Choose… | Elegir… | Choisir… | 选择… | 選択… | Вы�
 Escolher | Choose | Elegir | Choisir | 选择 | 選択 | Выбрать
 Local de instalação | Install location | Ubicación de instalación | Emplacement d'installation | 安装位置 | インストール先 | Место установки
 Adicionar atalho na área de trabalho | Add a desktop shortcut | Añadir un acceso directo al escritorio | Ajouter un raccourci sur le bureau | 添加桌面快捷方式 | デスクトップにショートカットを追加 | Добавить ярлык на рабочий стол
-Remover também meus ajustes e ícones | Also remove my settings and icons | Quitar también mis ajustes e iconos | Supprimer aussi mes réglages et icônes | 同时移除我的设置和图标 | 設定とアイコンも削除 | Удалить также мои настройки и значки
-Vão para a Lixeira | They go to the Recycle Bin | Van a la papelera | Ils vont dans la corbeille | 将移至回收站 | ごみ箱に移動します | Они попадут в корзину
+Apagar os arquivos de configuração | Delete the configuration files | Borrar los archivos de configuración | Supprimer les fichiers de configuration | 删除配置文件 | 設定ファイルを削除 | Удалить файлы настроек
+Ajustes, dock, ícones e buscas recentes vão para a Lixeira | Settings, dock, icons and recent searches go to the Recycle Bin | Ajustes, dock, iconos y búsquedas recientes van a la papelera | Réglages, Dock, icônes et recherches récentes vont à la corbeille | 设置、程序坞、图标和最近搜索将移至回收站 | 設定、Dock、アイコン、最近の検索はごみ箱へ移動します | Настройки, Dock, значки и недавние запросы попадут в корзину
 Desinstalar o MacBar | Uninstall MacBar | Desinstalar MacBar | Désinstaller MacBar | 卸载 MacBar | MacBarをアンインストール | Удаление MacBar
 Como você quer instalar? | How do you want to install? | ¿Cómo quieres instalarlo? | Comment voulez-vous l'installer ? | 您想如何安装？ | どのようにインストールしますか？ | Как установить?
 O app e os atalhos dele saem do computador, e a barra do Windows volta. | The app and its shortcuts are removed, and the Windows taskbar comes back. | Se quitan la app y sus accesos directos, y vuelve la barra de Windows. | L'app et ses raccourcis sont supprimés, et la barre de Windows revient. | 应用及其快捷方式将被移除，Windows 任务栏会恢复。 | アプリとショートカットを削除し、Windowsのタスクバーを元に戻します。 | Программа и её ярлыки будут удалены, а панель задач Windows вернётся.
@@ -646,3 +646,7 @@ Menu iniciar do MacBar | MacBar start menu | Menú Inicio de MacBar | Menu Déma
 Tudo pronto | All set | Todo listo | C'est prêt | 一切就绪 | 準備完了 | Всё готово
 Estes atalhos ajudam no começo. Dá para trocar os dois primeiros nos ajustes. | These shortcuts help at the start. You can change the first two in the settings. | Estos atajos ayudan al principio. Los dos primeros se pueden cambiar en los ajustes. | Ces raccourcis aident au début. Les deux premiers se changent dans les réglages. | 这些快捷键可帮助你上手，前两个可在设置中更改。 | はじめに役立つショートカットです。最初の2つは設定で変更できます。 | Эти сочетания помогут на старте. Первые два можно изменить в настройках.
 Trazer de volta a barra do Windows | Bring back the Windows taskbar | Recuperar la barra de tareas de Windows | Faire revenir la barre des tâches Windows | 恢复 Windows 任务栏 | Windowsのタスクバーを戻す | Вернуть панель задач Windows
+
+# Pesquisa nos ajustes
+Buscar opção | Search settings | Buscar opción | Rechercher un réglage | 搜索选项 | 設定を検索 | Поиск настроек
+Nenhuma opção encontrada | No settings found | No se encontró ninguna opción | Aucun réglage trouvé | 未找到选项 | 設定が見つかりません | Ничего не найдено
