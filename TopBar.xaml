@@ -78,7 +78,7 @@
             </StackPanel>
           </Grid>
         </Border>
-        <Button x:Name="MediaButton" AutomationProperties.Name="Tocando agora" Padding="7,0,0,0" Click="OnMedia">
+        <Button x:Name="MediaButton" AutomationProperties.Name="Tocando agora" Padding="7,0,0,0" Click="OnMediaTitle">
           <DockPanel>
             <Grid x:Name="SourceBox" DockPanel.Dock="Left" Width="18" Height="18">
               <Image x:Name="SourceIcon" RenderOptions.BitmapScalingMode="HighQuality"/>

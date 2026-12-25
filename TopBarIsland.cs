@@ -63,6 +63,7 @@ public partial class TopBar
     {
         Stage.Visibility = Visibility.Hidden;
         Row.LayoutUpdated += (_, _) => PlaceIsland();
+        MediaSlot.Width = ControlsWidth;
         Island.MouseEnter += (_, _) => OpenIsland(true);
         Island.MouseLeave += (_, _) => OpenIsland(false);
         _beatTimer.Tick += (_, _) => MoveBars();
@@ -109,21 +110,33 @@ public partial class TopBar
     void FitTitle()
     {
         var s = Settings.Current;
-        // O lugar dos controles fica guardado: o nome nao muda quando eles aparecem.
+        // A largura conta com os controles. Em repouso o nome usa o lugar deles, e no hover encurta.
         var title = s.ShowMediaTitle ? Math.Max(0, Math.Min(s.MediaChars * LetterWidth, _titleRoom)) : 0;
         Island.Width = IconPart + title + ControlsWidth;
         MediaTitle.Visibility = If(title >= 30); // menos que isso seria so "…"
-        MediaTitle.Text = Cut(_track?.Title ?? "", s.MediaChars);
+        MediaTitle.Text = _track?.Title ?? "";
+        FitSlot();
     }
 
-    static string Cut(string text, int most)
+    double _slotWidth = ControlsWidth;
+
+    /// <summary>O canto direito: so o que aparece em repouso, ou os controles inteiros com o mouse em cima.</summary>
+    void FitSlot()
     {
-        var letters = new System.Globalization.StringInfo(text); // um emoji ou letra com acento conta como um so
-        return letters.LengthInTextElements <= most ? text : letters.SubstringByTextElements(0, most).TrimEnd() + "…";
+        var wide = _opened || MediaTitle.Visibility != Visibility.Visible;
+        if (!wide) AtRest.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var width = wide ? ControlsWidth : Math.Min(ControlsWidth, Math.Ceiling(AtRest.DesiredSize.Width) + 8);
+        if (Math.Abs(width - _slotWidth) < 0.5) return;
+        _slotWidth = width;
+        MediaSlot.BeginAnimation(WidthProperty, new DoubleAnimation(width, TimeSpan.FromMilliseconds(180)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
+
+    bool _opened;
 
     void OpenIsland(bool open)
     {
+        _opened = open;
+        FitSlot();
         AtRest.IsHitTestVisible = !open;
         Controls.IsHitTestVisible = open;
         Fade(AtRest, open ? 0 : 1);

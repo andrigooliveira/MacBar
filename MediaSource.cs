@@ -24,6 +24,33 @@ public static class MediaSource
     /// <summary>A chave na dock, ou null enquanto o programa nao foi achado.</summary>
     public static string? KeyOf(string source) => Known.TryGetValue(source, out var app) ? app.Key : null;
 
+    /// <summary>
+    /// Traz para a frente a janela do programa que toca. Com varias, a que tem a musica no titulo, como a guia certa de um navegador.
+    /// Sem nenhuma (o Spotify guardado na bandeja), abre o programa de novo.
+    /// </summary>
+    public static async void Open(string source, string title)
+    {
+        if (await Task.Run(() => KeyOf(source) ?? Find(source)?.Key) is not { } key) return;
+        var window = await Task.Run(() => Pick(WindowsOf(key), title));
+        if (window != 0) Native.Focus(window); else new DockItem(key).Launch();
+    }
+
+    /// <summary>Da frente para tras.</summary>
+    static List<(IntPtr Window, string Title, bool Minimized)> WindowsOf(string key)
+    {
+        var same = Facts.SameFor(key);
+        var found = new List<(IntPtr, string, bool)>();
+        Native.EnumWindows((h, _) =>
+        {
+            if (Native.IsAppWindow(h) && Facts.SameFor(DockItem.KeyOf(h)) == same) found.Add((h, Native.TitleOf(h), Native.IsIconic(h)));
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    static IntPtr Pick(List<(IntPtr Window, string Title, bool Minimized)> windows, string title) =>
+        windows.OrderBy(w => title != "" && w.Title.Contains(title, StringComparison.CurrentCultureIgnoreCase) ? 0 : 1).ThenBy(w => w.Minimized).Select(w => w.Window).FirstOrDefault();
+
     static (string Key, string Name)? Find(string source)
     {
         if (!source.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))

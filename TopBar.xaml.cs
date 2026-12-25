@@ -508,11 +508,14 @@ public partial class TopBar : Window
         Fill(true);
         void Follow() => Dispatcher.BeginInvoke(() => Fill(false)); // a musica tambem muda pela ilha ou pelo proprio player
 
+        // A capa e o nome abrem o programa.
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = Tr("Abrir o programa"), Children = { new Grid { Children = { cover, source } }, text } };
+        head.MouseLeftButtonUp += (_, _) => Kit.Leave(head, OpenPlayer);
         var panel = new StackPanel
         {
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { new Grid { Children = { cover, source } }, text } },
+                head,
                 progress,
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 8, 0, 0), Children = { prev, play, next } }
             }

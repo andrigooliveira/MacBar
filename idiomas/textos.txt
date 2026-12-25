@@ -650,3 +650,4 @@ Trazer de volta a barra do Windows | Bring back the Windows taskbar | Recuperar 
 # Pesquisa nos ajustes
 Buscar opção | Search settings | Buscar opción | Rechercher un réglage | 搜索选项 | 設定を検索 | Поиск настроек
 Nenhuma opção encontrada | No settings found | No se encontró ninguna opción | Aucun réglage trouvé | 未找到选项 | 設定が見つかりません | Ничего не найдено
+Abrir o programa | Open the app | Abrir el programa | Ouvrir l'application | 打开应用 | アプリを開く | Открыть приложение

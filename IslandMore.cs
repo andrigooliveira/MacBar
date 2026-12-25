@@ -70,6 +70,7 @@ public partial class TopBar
         SlotTime.Visibility = If(Countdown.Active);
         SlotTime.Text = Countdown.Text(Countdown.Remaining);
         SlotTime.Opacity = Countdown.Paused ? 0.5 : 1;
+        FitSlot();
 
         var appears = face != Face.None && !_islandOn;
         _islandOn = face != Face.None;

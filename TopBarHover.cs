@@ -60,6 +60,20 @@ public partial class TopBar
         panel.Show();
     }
 
+    /// <summary>O nome da musica abre o programa dela. Sem o painel ao passar o mouse, o clique e o unico jeito de ver o painel, e la a capa abre o programa.</summary>
+    void OnMediaTitle(object s, RoutedEventArgs e)
+    {
+        if (Settings.Current.MediaHover) OpenPlayer(); else OnMedia(s, e);
+    }
+
+    void OpenPlayer()
+    {
+        if (_track is not { } track) return;
+        _peeked?.CloseOnce();
+        _dismissed = true; // o painel nao volta por cima do programa enquanto o mouse nao sair
+        MediaSource.Open(track.Source, track.Title);
+    }
+
     void OnMedia(object s, RoutedEventArgs e)
     {
         if (!HasPanel) return;
