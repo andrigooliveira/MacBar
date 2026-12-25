@@ -36,6 +36,7 @@ public static class Program
         // Depois de atualizar, a versao anterior ainda pode estar fechando.
         if (!Acquire(mutex, args.Contains("--updated") ? 20000 : 1000)) return; // ja esta aberto
 
+        Welcome.Look();
         using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName);
         using (Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"--watchdog {Environment.ProcessId}") { UseShellExecute = false })) { }
 
@@ -49,7 +50,7 @@ public static class Program
         var dock = new Dock();
         app.SessionEnding += (_, _) => taskbar.Restore();
         ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, -1, true);
-        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Docks.Start(); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); };
+        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Docks.Start(); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); if (args.Contains("--welcome")) Welcome.Open(); else Welcome.OpenIfFirst(); };
         app.Run();
         Settings.Current.Flush();
     }

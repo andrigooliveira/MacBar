@@ -29,7 +29,7 @@ public readonly record struct Hotkey(uint Modifiers, uint Key)
     public bool Register(IntPtr window, int id)
     {
         const uint noRepeat = 0x4000;
-        return !IsNone && Native.RegisterHotKey(window, id, Modifiers | noRepeat, Key);
+        return !IsNone && IsSafe && Native.RegisterHotKey(window, id, Modifiers | noRepeat, Key);
     }
 
     public override string ToString()

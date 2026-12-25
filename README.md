@@ -10,10 +10,13 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 ## O que tem
 
 - **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack com 1.874 ícones.
-- **Barra superior:** menus, bandeja do sistema, bateria, relógio e notificações. No centro, uma ilha com a música que está tocando, o app de onde ela vem e os controles.
+- **Barra superior:** menus, bandeja do sistema, bateria, relógio e notificações. No centro, uma ilha com a música que está tocando, o app de onde ela vem e os controles. Ela também avisa de volume, bateria e fones, mostra o microfone em uso e conta o tempo: busque `timer 10 min` ou `pomodoro`.
 - **Menu iniciar:** abre no lugar do menu do Windows, com programas fixados, todos os programas, arquivos recentes, busca e energia. Posição, tamanho, cores, conteúdo e rodapé se ajustam em **Ajustes > Iniciar** e **Visual do iniciar**, com uma amostra ao lado. Para voltar ao original, desligue em **Ajustes > Iniciar**. Para isso o MacBar observa a tecla Windows; nada do que é digitado é guardado.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
 - **Painéis:** central de ações, som com mixer por programa, Wi-Fi e Bluetooth.
+- **Pastas, contador e segundo monitor:** a dock aceita pastas, que abrem em leque ou grade, mostra quantas mensagens não lidas há nos apps e pode aparecer em todos os monitores.
+- **Mission Control:** `Win+F3` mostra todas as janelas abertas lado a lado, cada uma no seu monitor.
+- **Seus ajustes em um arquivo:** em **Ajustes > Geral**, salve tudo e importe em outro computador.
 - **Ajustes:** tamanho, cores, comportamento e atalhos, com tema claro e escuro.
 - **7 idiomas:** português, inglês, espanhol, francês, chinês simplificado, japonês e russo. Começa na língua do Windows; troque no instalador ou em **Ajustes > Geral > Idioma**.
 
@@ -78,6 +81,7 @@ Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animaçõ
 | Atalho | O que faz |
 |---|---|
 | `Windows` ou `Ctrl+Esc` | Abre o menu iniciar do MacBar |
+| `Win+F3` | Abre o Mission Control (dá para trocar em **Ajustes > Geral**) |
 | `Ctrl+Alt+Espaço` | Abre a busca (dá para trocar nos ajustes) |
 | `Ctrl+Alt+B` | Mostra ou esconde a barra do Windows |
 

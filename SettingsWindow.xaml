@@ -152,6 +152,15 @@
             <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.window}"/><TextBlock Style="{StaticResource Label}" Text="Prévias das janelas"/><CheckBox AutomationProperties.Name="Vidro: Prévias das janelas" IsChecked="{Binding GlassPreviews}"/></DockPanel>
           </StackPanel></Border>
         </StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="Levar para outro computador"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.sliders}"/><TextBlock Style="{StaticResource Label}" Text="Ajustes, dock, iniciar e ícones"/><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Style="{StaticResource PlainButton}" Content="Importar…" Click="OnImport"/>
+            <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Content="Salvar em arquivo…" Click="OnExport"/>
+          </StackPanel></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.store}"/><TextBlock Style="{StaticResource Label}" Text="Tela de boas-vindas"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Ver de novo" Click="OnWelcome"/></DockPanel>
+        </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Atualizações"/>
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.info}"/><TextBlock x:Name="VersionText" MaxWidth="430" TextTrimming="CharacterEllipsis" Style="{StaticResource Label}" Text="Versão"/><Button x:Name="UpdateNow" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Procurar agora" Click="OnCheckUpdate"/></DockPanel>

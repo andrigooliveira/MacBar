@@ -83,6 +83,10 @@ public sealed partial class Settings : INotifyPropertyChanged
         File.Move(tmp, FilePath, true);
     }
 
+    internal string Export() => JsonSerializer.Serialize(this, Options);
+    /// <summary>Lanca JsonException se nao forem ajustes.</summary>
+    internal static void Check(string text) => _ = JsonSerializer.Deserialize<Settings>(text, Options) ?? throw new JsonException("settings.json");
+
     static Settings Load()
     {
         Settings? s = null;

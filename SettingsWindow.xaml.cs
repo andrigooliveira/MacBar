@@ -74,6 +74,9 @@ public partial class SettingsWindow : Window
     void OnResetBar(object s, RoutedEventArgs e) => Settings.Current.ResetBar();
     void OnResetGlass(object s, RoutedEventArgs e) => Settings.Current.ResetGlass();
     void OnPreset(object s, RoutedEventArgs e) => Settings.Current.UsePreset((string)((FrameworkElement)s).Tag);
+    void OnExport(object s, RoutedEventArgs e) => Backup.AskExport(this);
+    void OnImport(object s, RoutedEventArgs e) => Backup.AskImport(this);
+    void OnWelcome(object s, RoutedEventArgs e) => Welcome.Open();
     void OnAddFolder(object s, RoutedEventArgs e) => Folders.Choose();
     void OnResetDock(object s, RoutedEventArgs e) => Settings.Current.ResetDock();
 
