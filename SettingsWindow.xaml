@@ -112,6 +112,10 @@
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.fullscreen}"/><TextBlock Style="{StaticResource Label}" Text="Sumir em jogos e vídeos em tela cheia"/><CheckBox AutomationProperties.Name="Sumir em jogos e vídeos em tela cheia" IsChecked="{Binding HideInFullscreen}"/></DockPanel>
         </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Todas as janelas lado a lado"/>
+        <Border Style="{StaticResource Group}">
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.mission}"/><TextBlock Style="{StaticResource Label}" Text="Atalho do Mission Control"/><local:HotkeyBox Mission="True" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
+        </Border>
         <TextBlock Style="{StaticResource Heading}" Text="Liquid Glass"/>
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.layers}"/><TextBlock Style="{StaticResource Label}" Text="Usar vidro líquido na interface"/><CheckBox x:Name="GlassBox" AutomationProperties.Name="Usar vidro líquido na interface" IsChecked="{Binding Glass}"/></DockPanel>

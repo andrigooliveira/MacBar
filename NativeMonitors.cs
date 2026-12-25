@@ -17,6 +17,17 @@ public static partial class Native
     [DllImport("user32.dll")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorProc proc, IntPtr data);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool GetMonitorInfoW(IntPtr m, ref MONITORINFOEX info);
 
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+
+    /// <summary>O monitor de uma janela; uma minimizada conta no monitor para onde ela volta.</summary>
+    public static string MonitorOf(IntPtr h, List<(string Name, RECT Bounds, double Scale, bool Primary)> monitors)
+    {
+        const uint nearest = 2;
+        var info = new MONITORINFOEX { Size = Marshal.SizeOf<MONITORINFOEX>() };
+        var name = GetMonitorInfoW(MonitorFromWindow(h, nearest), ref info) ? info.Device : "";
+        return monitors.Exists(m => m.Name == name) ? name : monitors.Find(m => m.Primary).Name;
+    }
+
     public static List<(string Name, RECT Bounds, double Scale, bool Primary)> Monitors()
     {
         var all = new List<(string, RECT, double, bool)>();

@@ -29,6 +29,7 @@ public sealed partial class Settings : INotifyPropertyChanged
     double _iconSize = 50, _magnification = 0.6;
     bool _hideInFullscreen = true, _showSeconds, _showMediaTitle = true, _showTray = true, _showSearch = true, _showBluetooth = true, _showControlCenter = true, _mergeAppMenus = true, _trayExpanded = true, _checkUpdates = true, _hideBar;
     string _searchHotkey = "3,32"; // Ctrl+Alt+Espaco
+    string _missionHotkey = "8,114"; // Win+F3: no Mac e F3
     DispatcherTimer? _save;
     bool _loaded;
 
@@ -43,6 +44,7 @@ public sealed partial class Settings : INotifyPropertyChanged
     public bool ShowTray { get => _showTray; set => Set(ref _showTray, value); }
     public bool CheckUpdates { get => _checkUpdates; set => Set(ref _checkUpdates, value); }
     public string SearchHotkey { get => _searchHotkey; set => Set(ref _searchHotkey, value); }
+    public string MissionHotkey { get => _missionHotkey; set => Set(ref _missionHotkey, value); }
     public bool ShowSearch { get => _showSearch; set => Set(ref _showSearch, value); }
     public bool ShowBluetooth { get => _showBluetooth; set => Set(ref _showBluetooth, value); }
     public bool ShowControlCenter { get => _showControlCenter; set => Set(ref _showControlCenter, value); }

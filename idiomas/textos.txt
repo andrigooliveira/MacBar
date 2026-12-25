@@ -609,3 +609,8 @@ Em Ordem Alfabética | Alphabetical Order | En orden alfabético | Ordre alphab�
 Pastas | Folders | Carpetas | Dossiers | 文件夹 | フォルダー | Папки
 Número de avisos no ícone | Notification count on the icon | Número de avisos en el icono | Nombre de notifications sur l'icône | 图标上的通知数量 | アイコンに通知数を表示 | Число уведомлений на значке
 Dock também nos outros monitores | Dock on the other displays too | Dock también en los otros monitores | Dock aussi sur les autres écrans | 在其他显示器上也显示程序坞 | 他のディスプレイにもDockを表示 | Dock и на других мониторах
+
+# Mission Control
+Nenhuma janela aberta | No open windows | No hay ventanas abiertas | Aucune fenêtre ouverte | 没有打开的窗口 | 開いているウィンドウはありません | Нет открытых окон
+Todas as janelas lado a lado | All windows side by side | Todas las ventanas lado a lado | Toutes les fenêtres côte à côte | 并排显示所有窗口 | すべてのウィンドウを並べて表示 | Все окна рядом
+Atalho do Mission Control | Mission Control shortcut | Atajo de Mission Control | Raccourci de Mission Control | 调度中心快捷键 | Mission Controlのショートカット | Сочетание для Mission Control

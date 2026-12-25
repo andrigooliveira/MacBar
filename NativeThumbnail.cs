@@ -68,10 +68,10 @@ public static partial class Native
     }
 
     /// <summary>Mostra a imagem nesta area da janela, em pixels. Com "part", so esse pedaco dela.</summary>
-    public static void PlaceMirror(IntPtr thumb, RECT area, RECT? part = null)
+    public static void PlaceMirror(IntPtr thumb, RECT area, RECT? part = null, byte opacity = 255)
     {
-        const uint destination = 1, source = 2, opacity = 4, visible = 8;
-        var p = new THUMBNAIL { Flags = destination | opacity | visible, Destination = area, Opacity = 255, Visible = 1 };
+        const uint destination = 1, source = 2, opaque = 4, visible = 8;
+        var p = new THUMBNAIL { Flags = destination | opaque | visible, Destination = area, Opacity = opacity, Visible = 1 };
         if (part is { } r) { p.Flags |= source; p.Source = r; }
         DwmUpdateThumbnailProperties(thumb, ref p);
     }

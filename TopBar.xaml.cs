@@ -10,7 +10,7 @@ namespace MacBar;
 
 public partial class TopBar : Window
 {
-    const int HotkeyId = 1, SearchHotkeyId = 2;
+    const int HotkeyId = 1, SearchHotkeyId = 2, MissionHotkeyId = 3;
     static readonly string ExplorerKey = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
 
     readonly TaskbarController _taskbar;
@@ -30,7 +30,7 @@ public partial class TopBar : Window
     Track? _track;
     Flyout? _flyout;
     Spotlight? _spotlight;
-    string? _searchHotkey;
+    string? _searchHotkey, _missionHotkey;
     bool _readingMedia, _concealed, _reserved;
     IntPtr _app; // app com faixa de menus em uso
     bool _refused; // ele nao aceitou subir
@@ -136,6 +136,7 @@ public partial class TopBar : Window
         else if (msg is Native.WM_DISPLAYCHANGE or Native.WM_DPICHANGED) Dispatcher.BeginInvoke(Place);
         else if (msg == Native.WM_HOTKEY && (int)w == HotkeyId) ToggleTaskbar();
         else if (msg == Native.WM_HOTKEY && (int)w == SearchHotkeyId) ToggleSearch();
+        else if (msg == Native.WM_HOTKEY && (int)w == MissionHotkeyId) MissionControl.Toggle();
         else if (msg == Native.WM_MOUSEACTIVATE) { handled = true; return Native.MA_NOACTIVATE; }
         return IntPtr.Zero;
     }
@@ -231,6 +232,12 @@ public partial class TopBar : Window
             _searchHotkey = s.SearchHotkey;
             Native.UnregisterHotKey(_hwnd, SearchHotkeyId);
             Hotkey.Parse(_searchHotkey).Register(_hwnd, SearchHotkeyId);
+        }
+        if (_missionHotkey != s.MissionHotkey)
+        {
+            _missionHotkey = s.MissionHotkey;
+            Native.UnregisterHotKey(_hwnd, MissionHotkeyId);
+            Hotkey.Parse(_missionHotkey).Register(_hwnd, MissionHotkeyId);
         }
         ApplyHiding();
         BluetoothButton.Visibility = If(s.ShowBluetooth);
@@ -564,6 +571,7 @@ public partial class TopBar : Window
         _updateTimer.Stop();
         Native.UnregisterHotKey(_hwnd, HotkeyId);
         Native.UnregisterHotKey(_hwnd, SearchHotkeyId);
+        Native.UnregisterHotKey(_hwnd, MissionHotkeyId);
         if (_reserved) Release();
         base.OnClosed(e);
     }

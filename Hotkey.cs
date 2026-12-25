@@ -53,10 +53,23 @@ public readonly record struct Hotkey(uint Modifiers, uint Key)
     }
 }
 
-/// <summary>Botao que grava o atalho da busca: clica, aperta as teclas e pronto. Esc desiste e Backspace deixa sem atalho.</summary>
+/// <summary>Botao que grava um atalho, o da busca ou o do Mission Control: clica, aperta as teclas e pronto. Esc desiste e Backspace deixa sem atalho.</summary>
 public sealed class HotkeyBox : Button
 {
-    bool _recording;
+    bool _recording, _mission;
+
+    /// <summary>O atalho e o do Mission Control, e nao o da busca.</summary>
+    public bool Mission
+    {
+        get => _mission;
+        set { _mission = value; AutomationProperties.SetName(this, Tr("Atalho do Mission Control")); Show(); }
+    }
+
+    string Saved
+    {
+        get => _mission ? Settings.Current.MissionHotkey : Settings.Current.SearchHotkey;
+        set { if (_mission) Settings.Current.MissionHotkey = value; else Settings.Current.SearchHotkey = value; }
+    }
 
     public HotkeyBox()
     {
@@ -72,7 +85,7 @@ public sealed class HotkeyBox : Button
         LostKeyboardFocus += (_, _) => { if (_recording) Stop(); };
     }
 
-    void Show() => Content = Hotkey.Parse(Settings.Current.SearchHotkey).ToString();
+    void Show() => Content = Hotkey.Parse(Saved).ToString();
 
     void Stop()
     {
@@ -89,16 +102,16 @@ public sealed class HotkeyBox : Button
         if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin or Key.None) return; // ainda montando o atalho
         var modifiers = (uint)Keyboard.Modifiers; // os valores sao os mesmos do Windows
         if (modifiers == 0 && key == Key.Escape) { Stop(); return; }
-        if (modifiers == 0 && key == Key.Back) { Settings.Current.SearchHotkey = default(Hotkey).Save(); Stop(); return; }
+        if (modifiers == 0 && key == Key.Back) { Saved = default(Hotkey).Save(); Stop(); return; }
 
         var hotkey = new Hotkey(modifiers, (uint)KeyInterop.VirtualKeyFromKey(key));
-        if (hotkey.Save() == Settings.Current.SearchHotkey) { Stop(); return; }
+        if (hotkey.Save() == Saved) { Stop(); return; }
         if (!hotkey.IsSafe) { Content = Tr("Junte com Ctrl, Alt ou Win"); return; }
         const int testId = 100;
         var window = new WindowInteropHelper(Window.GetWindow(this)!).Handle;
         if (!hotkey.Register(window, testId)) { Content = Tr("{0} já está em uso. Tente outro", hotkey); return; }
         Native.UnregisterHotKey(window, testId);
-        Settings.Current.SearchHotkey = hotkey.Save();
+        Saved = hotkey.Save();
         Stop();
     }
 }

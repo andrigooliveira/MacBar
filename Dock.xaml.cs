@@ -353,6 +353,7 @@ public partial class Dock : Window
             menu.Add("terminal", Tr("Terminal"), () => Ui.Run("wt.exe"));
             menu.Add("run", Tr("Executar…"), () => Ui.WinKey('R'), "Win+R");
             menu.AddSeparator();
+            menu.Add("mission", "Mission Control", MissionControl.Toggle, Settings.Current.MissionHotkey is var key && !Hotkey.Parse(key).IsNone ? Hotkey.Parse(key).ToString() : "");
             menu.Add("desktop", Tr("Mostrar Área de Trabalho"), () => Ui.WinKey('D'), "Win+D");
             menu.Add(Settings.Current.LockDock ? "unlock" : "lock", Settings.Current.LockDock ? Tr("Destravar Ordem dos Ícones") : Tr("Travar Ordem dos Ícones"), () => Settings.Current.LockDock = !Settings.Current.LockDock);
             menu.Add("folder", Tr("Adicionar Pasta…"), Folders.Choose);

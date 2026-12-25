@@ -26,6 +26,9 @@ public static partial class Native
         return _stack = found;
     }
 
+    /// <summary>So a area de trabalho: o papel de parede e os icones.</summary>
+    public static List<(IntPtr Window, RECT Bounds)> DesktopStack() => [.. WindowStack().Where(w => ClassOf(w.Window) is "Progman" or "WorkerW")];
+
     public static bool OnScreen(IntPtr h) => IsWindowVisible(h);
 
     /// <summary>A janela continua sendo desenhada pelo Windows, mas ninguem a ve nem clica nela.</summary>
