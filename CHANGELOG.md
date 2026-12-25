@@ -2,11 +2,12 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
-## Ainda não publicado
+## 1.18.0 (25/12/2026)
 
 - Ajustes: seção Atalhos, com todas as teclas de cada tela, e entrada para ela no menu da barra.
 - Os atalhos com teclas de acento mostram o símbolo da tecla, e não o nome dela em inglês.
 - Documentação do projeto na pasta `docs`.
+- Com o MacFiles no lugar do Explorer, as janelas dele ficam no ícone do Explorador de Arquivos, as pastas abrem nele e o "Manter no Dock" dele fixa pastas e programas.
 
 ## 1.17.0 (24/12/2026)
 

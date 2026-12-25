@@ -80,6 +80,7 @@ Classes grandes são divididas em vários arquivos (`partial`): `Dock`, `TopBar`
 | `DockMotion`, `DockDrag` | Ampliação e reordenação |
 | `DockPreview`, `WindowPreview`, `WindowPeek` | Prévias das janelas |
 | `DockBadges`, `Unread` | Número de avisos |
+| `FileManager`, `DockDoor` | O MacFiles no lugar do Explorador e o que ele pede para fixar |
 | `DockFolders`, `Folders`, `FolderStack` | Pastas |
 | `DockSettings`, `PinStore`, `Trash` | Ajustes aplicados, fixados e lixeira |
 | `DockGenie` | Conversa com o mod MacOS Minimize Animation do Windhawk |

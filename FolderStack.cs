@@ -107,7 +107,7 @@ public sealed class FolderStack : Window
     void Launch(string path)
     {
         CloseOnce();
-        Ui.Run(Lean.Tool("explorer.exe"), $"\"{path}\""); // pelo Explorer, para o app nao virar filho do MacBar
+        FileManager.Open(path);
     }
 
     // ---- Leque ----

@@ -23,6 +23,7 @@ public static class Program
                 {
                     Window w = args[0] == "--dock-only" ? new Dock() : new TopBar(bar);
                     w.Show();
+                    DockDoor.Open(dev.Dispatcher);
                     dev.Run();
                 }
                 return;
@@ -50,7 +51,7 @@ public static class Program
         var dock = new Dock();
         app.SessionEnding += (_, _) => taskbar.Restore();
         ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, -1, true);
-        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Docks.Start(); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); if (args.Contains("--welcome")) Welcome.Open(); else Welcome.OpenIfFirst(); };
+        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Docks.Start(); DockDoor.Open(app.Dispatcher); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); if (args.Contains("--welcome")) Welcome.Open(); else Welcome.OpenIfFirst(); };
         app.Run();
         Settings.Current.Flush();
     }

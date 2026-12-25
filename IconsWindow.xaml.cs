@@ -280,7 +280,7 @@ public partial class IconsWindow : Window
         ShowApp();
     }
 
-    void OnFolder(object s, RoutedEventArgs e) => Ui.Run(Lean.Tool("explorer.exe"), $"\"{IconPack.Folder}\"");
+    void OnFolder(object s, RoutedEventArgs e) => FileManager.Open(IconPack.Folder);
 
     async void OnDownload(object s, RoutedEventArgs e)
     {

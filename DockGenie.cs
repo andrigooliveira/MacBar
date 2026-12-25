@@ -63,7 +63,7 @@ public partial class Dock
         if (target is null) // acabou de abrir: a dock ainda nao a viu
         {
             var (exe, id) = Native.ProcessOf(window);
-            var path = DockItem.NormalizePath(exe);
+            var path = FileManager.StandsIn(exe) ? FileManager.Explorer : DockItem.NormalizePath(exe);
             target = cells.FirstOrDefault(c => c is not null && (id != "" && c.Key.Equals(id, StringComparison.OrdinalIgnoreCase) || c.Key.Equals(path, StringComparison.OrdinalIgnoreCase)));
         }
         if (target is null) return IntPtr.Zero;

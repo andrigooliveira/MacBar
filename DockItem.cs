@@ -194,18 +194,18 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
         if (exe.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) return windowId;
         // So vale para quem mora em WindowsApps: processos filhos herdam o ID do pacote de quem os abriu.
         if (exe.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) && processId != "") return processId;
-        return NormalizePath(exe);
+        return FileManager.StandsIn(exe) ? Explorer : NormalizePath(exe);
     }
 
     public void Launch()
     {
         if (Key == StartKey) { Launchpad.Click(); return; }
-        if (IsFolder) { Ui.Run(Lean.Tool("explorer.exe"), $"\"{Key}\""); return; }
+        if (IsFolder) { FileManager.Open(Key); return; }
         if (Key == TrashKey) { Ui.Run(Lean.Tool("explorer.exe"), "shell:RecycleBinFolder"); return; }
         var update = IsPath(Key) ? Path.Combine(Path.GetDirectoryName(Key)!, "Update.exe") : "";
         ProcessStartInfo start;
-        if (Key.Equals(Explorer, StringComparison.OrdinalIgnoreCase)) start = new(Explorer);
-        else if (!IsPath(Key)) start = new(Explorer, $"\"{AppsFolder}{Key}\"");
+        if (Key.Equals(Explorer, StringComparison.OrdinalIgnoreCase)) { FileManager.Open(); return; }
+        if (!IsPath(Key)) start = new(Explorer, $"\"{AppsFolder}{Key}\"");
         else if (!File.Exists(Key) && File.Exists(update)) start = new(update, $"--processStart \"{Path.GetFileName(Key)}\"");
         else start = new(Explorer, $"\"{Key}\""); // pelo Explorer, para o app nao virar filho do MacBar
         try { using (Process.Start(start)) { } }
