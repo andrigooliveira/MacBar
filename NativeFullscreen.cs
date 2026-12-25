@@ -16,20 +16,22 @@ public static partial class Native
     static bool _fullscreen;
     static long _fullscreenAt;
 
-    static bool FindFullscreen()
+    static bool FindFullscreen() => FullscreenOn(PrimaryMonitor().Bounds);
+
+    public static bool FullscreenOn(RECT m)
     {
-        var (m, _) = PrimaryMonitor();
         var fg = GetForegroundWindow();
         if (fg != IntPtr.Zero && !IsOwn(fg) && !IsShellSurface(fg) && Fills(fg, m)) return true;
         // O foco pode estar no outro monitor enquanto o video continua no principal.
-        var top = TopOnPrimary();
+        var top = TopOn(m);
         return top != IntPtr.Zero && Fills(top, m);
     }
 
     /// <summary>A janela de app mais a frente no centro do monitor principal, ou a tantos pixels do topo dele.</summary>
-    public static IntPtr TopOnPrimary(int? fromTop = null)
+    public static IntPtr TopOnPrimary(int? fromTop = null) => TopOn(PrimaryMonitor().Bounds, fromTop);
+
+    static IntPtr TopOn(RECT m, int? fromTop = null)
     {
-        var (m, _) = PrimaryMonitor();
         int cx = (m.Left + m.Right) / 2, cy = fromTop is { } y ? m.Top + y : (m.Top + m.Bottom) / 2;
         var top = IntPtr.Zero;
         EnumWindows((h, _) =>

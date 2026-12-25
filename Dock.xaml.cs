@@ -21,13 +21,41 @@ public partial class Dock : Window
     readonly List<IntPtr> _hooks = [];
     List<IntPtr> _windows = [];
     IntPtr _hwnd;
-    DockItem? _pressed;
+    DockItem? _pressed, _shut;
     Point _pressedAt;
     bool _dragging, _menuOpen, _tucked, _summoned; // _summoned: aberta por um toque na borda da tela
     long _tuckSince;
 
-    public Dock()
+    readonly string? _monitor; // null: a principal
+    (RECT Bounds, double Scale) _area;
+    long _fullscreenAt;
+    bool _fullscreen;
+
+    public bool IsMain => _monitor is null;
+    /// <summary>O monitor em que esta dock mora.</summary>
+    (RECT Bounds, double Scale) Area => IsMain ? Native.PrimaryMonitor() : _area;
+
+    void FindArea()
     {
+        if (IsMain) return;
+        var found = Native.Monitors().Find(m => m.Name == _monitor);
+        if (found.Name is not null) _area = (found.Bounds, found.Scale);
+    }
+
+    /// <summary>Procurar tela cheia passa por todas as janelas: nos outros monitores tambem vale por um instante.</summary>
+    bool Fullscreen()
+    {
+        if (IsMain) return Native.FullscreenOnPrimary();
+        var now = Environment.TickCount64;
+        if (now - _fullscreenAt < 200) return _fullscreen;
+        _fullscreenAt = now;
+        return _fullscreen = Native.FullscreenOn(_area.Bounds);
+    }
+
+    public Dock(string? monitor = null)
+    {
+        _monitor = monitor;
+        FindArea();
         InitializeComponent();
         ApplySettings();
         Settings.Changed += ApplySettings;
@@ -38,7 +66,9 @@ public partial class Dock : Window
         _backdrop.Show();
         Owner = _backdrop; // garante a dock sempre na frente do vidro
         Shelf.SizeChanged += (_, _) => SyncBackdrop();
-        foreach (var p in PinStore.Load()) _pinned.Add(new DockItem(p.Key, p.Name));
+        LoadPins(PinStore.Load());
+        SyncFolders();
+        Folders.Changed += SyncFolders;
         PinnedRow.ItemsSource = _pinned;
         RunningRow.ItemsSource = _running;
         StartRow.ItemsSource = _lead;
@@ -48,6 +78,7 @@ public partial class Dock : Window
         _refresh.Tick += (_, _) => { _refresh.Stop(); Refresh(); };
         _autoHide.Tick += (_, _) => WatchEdge();
         _previewTimer.Tick += (_, _) => WatchPreview();
+        _badges.Tick += (_, _) => CountBadges();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -56,8 +87,12 @@ public partial class Dock : Window
         _hwnd = new WindowInteropHelper(this).Handle;
         Native.MakeShellWindow(_hwnd);
         HwndSource.FromHwnd(_hwnd)!.AddHook(WndProc);
-        StartGenie();
-        WindowGenie.Start(FindTarget);
+        if (IsMain)
+        {
+            StartGenie();
+            WindowGenie.Start(FindTarget);
+        }
+        else Glass.Visibility = Visibility.Collapsed; // o vidro so conhece o monitor principal
         Place();
         Reserve();
         Hook(0x0003, 0x0003); // foreground
@@ -66,6 +101,7 @@ public partial class Dock : Window
         Hook(0x8017, 0x8018); // trocar de area de trabalho virtual
         Refresh();
         _autoHide.Start();
+        SyncBadges();
         Animate();
     }
 
@@ -83,14 +119,15 @@ public partial class Dock : Window
 
     void Place()
     {
-        var (m, scale) = Native.PrimaryMonitor();
+        FindArea();
+        var (m, scale) = Area;
         var h = (int)((((Shelf.Height + 50 * Settings.Current.Magnification + 60) * _size) + Gap) * scale);
         Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, m.Left, m.Bottom - h, m.Width, h, Native.SWP_NOACTIVATE);
     }
 
     IntPtr WndProc(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
-        if (msg is Native.WM_DISPLAYCHANGE or Native.WM_DPICHANGED) Dispatcher.BeginInvoke(() => { Place(); Reserve(); Animate(); });
+        if (msg is Native.WM_DISPLAYCHANGE or Native.WM_DPICHANGED) Dispatcher.BeginInvoke(() => { if (IsMain && msg == Native.WM_DISPLAYCHANGE) Docks.Sync(); Place(); Reserve(); Animate(); });
         if (msg == _taskbarCreated && w != TrayHost.OwnAnnouncement) { _reserved = false; Reserve(); }
         if (msg == Native.WM_MOUSEACTIVATE) { handled = true; return Native.MA_NOACTIVATE; }
         var result = IntPtr.Zero;
@@ -170,6 +207,7 @@ public partial class Dock : Window
 
     void Activate(DockItem item)
     {
+        if (item.IsFolder) { OpenStack(item); return; }
         if (item.IsSpecial) { item.Launch(); return; }
         if (!item.IsRunning) { LaunchWithBounce(item); return; }
         // Sem outra janela para assumir, o Windows continua dando a minimizada como a que esta em uso.
@@ -195,6 +233,8 @@ public partial class Dock : Window
         _pressed = item;
         _pressedAt = e.GetPosition(this);
         MutePreview();
+        _shut = _stack?.Item; // clicar de novo na pasta aberta so fecha
+        CloseStack();
         Shelf.CaptureMouse(); // na prateleira: o icone e recriado quando muda de lugar
     }
 
@@ -247,7 +287,8 @@ public partial class Dock : Window
     {
         var clicked = _dragging ? null : _pressed;
         Shelf.ReleaseMouseCapture();
-        if (clicked is not null && ReferenceEquals(ItemAt(e) ?? ItemUnder(e), clicked)) Activate(clicked);
+        if (clicked is not null && ReferenceEquals(ItemAt(e) ?? ItemUnder(e), clicked) && clicked != _shut) Activate(clicked);
+        _shut = null;
     }
 
     DockItem? ItemUnder(MouseEventArgs e) =>
@@ -278,7 +319,27 @@ public partial class Dock : Window
     /// <summary>Altura que ela ocupa na base da tela.</summary>
     public double Reserved => Shelf.Height * _size + Gap;
 
-    void SavePins() => PinStore.Save(_pinned.Select(i => new Pin(i.Key, i.Name)));
+    void SavePins()
+    {
+        var pins = _pinned.Select(i => new Pin(i.Key, i.Name)).ToList();
+        PinStore.Save(pins);
+        Docks.SharePins(this, pins);
+    }
+
+    /// <summary>Troca os fixados, reaproveitando os icones que ja estao aqui.</summary>
+    public void LoadPins(List<Pin> pins)
+    {
+        var here = _pinned.Concat(_running).ToList();
+        _pinned.Clear();
+        foreach (var pin in pins)
+        {
+            var item = here.Find(i => i.Key.Equals(pin.Key, StringComparison.OrdinalIgnoreCase));
+            if (item is not null) _running.Remove(item);
+            _pinned.Add(item ?? new(pin.Key, pin.Name));
+        }
+        if (_hwnd != IntPtr.Zero) Refresh();
+        Animate();
+    }
 
     // ---- Menu do botao direito ----
 
@@ -294,6 +355,7 @@ public partial class Dock : Window
             menu.AddSeparator();
             menu.Add("desktop", Tr("Mostrar Área de Trabalho"), () => Ui.WinKey('D'), "Win+D");
             menu.Add(Settings.Current.LockDock ? "unlock" : "lock", Settings.Current.LockDock ? Tr("Destravar Ordem dos Ícones") : Tr("Travar Ordem dos Ícones"), () => Settings.Current.LockDock = !Settings.Current.LockDock);
+            menu.Add("folder", Tr("Adicionar Pasta…"), Folders.Choose);
             menu.AddSeparator();
             menu.Add("brush", Tr("Ajustes do Dock…"), SettingsWindow.OpenDock);
             ShowMenu(menu, e);
@@ -302,12 +364,13 @@ public partial class Dock : Window
         void Add(string icon, string text, Action action) => menu.Add(icon, text, action);
         if (item.IsSpecial)
         {
-            Add("open", Tr("Abrir"), item.Launch);
+            Add("open", item.IsFolder ? Tr("Abrir no Explorador") : Tr("Abrir"), item.Launch);
+            if (item.IsFolder) AddFolderMenu(menu, item);
             if (_trash is { } trash && item == trash.Item) menu.Add("trash", Tr("Esvaziar Lixeira…"), trash.Empty).IsEnabled = trash.HasItems;
             if (item.Key == DockItem.StartKey && Settings.Current.OwnStart) Add("start", Tr("Abrir o Iniciar do Windows"), Ui.StartMenu);
             AddIconMenu(menu, item);
             menu.AddSeparator();
-            Add("unpin", Tr("Remover do Dock"), () => { if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
+            Add("unpin", Tr("Remover do Dock"), () => { if (item.IsFolder) Folders.Remove(item.Key); else if (item.Key == DockItem.StartKey) Settings.Current.ShowStart = false; else Settings.Current.ShowTrash = false; });
             ShowMenu(menu, e);
             return;
         }
@@ -357,7 +420,7 @@ public partial class Dock : Window
         UpdateAutoHide();
     }
 
-    static bool AtEdge()
+    bool AtEdge()
     {
         Native.GetCursorPos(out var c);
         if (c.X == _edgeAt.X && c.Y == _edgeAt.Y && !_atEdge) return false; // mouse parado longe da borda
@@ -365,18 +428,18 @@ public partial class Dock : Window
         return _atEdge = Touches(c);
     }
 
-    static Native.POINT _edgeAt;
-    static bool _atEdge;
+    Native.POINT _edgeAt;
+    bool _atEdge;
 
-    static bool Touches(Native.POINT c)
+    bool Touches(Native.POINT c)
     {
-        var m = Native.PrimaryMonitor().Bounds;
+        var m = Area.Bounds;
         return c.X >= m.Left && c.X < m.Right && c.Y >= m.Bottom - EdgeDepth && c.Y < m.Bottom;
     }
 
     void UpdateAutoHide()
     {
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = Area;
         var left = m.Left + (int)(ShelfLeft * scale);
         var zone = new RECT { Left = left, Right = left + (int)(Shelf.ActualWidth * _size * scale), Top = m.Bottom - (int)((Shelf.Height * _size + Gap) * scale), Bottom = m.Bottom };
 
@@ -389,7 +452,7 @@ public partial class Dock : Window
             hot.Right += shift;
             hot.Top -= (int)((Overflow + 2) * scale);
         }
-        var fullscreen = Native.FullscreenOnPrimary();
+        var fullscreen = Fullscreen();
         var covered = Settings.Current.DockHiding switch
         {
             DockHiding.Always => true,
@@ -404,8 +467,8 @@ public partial class Dock : Window
         else if (c.Y < hot.Top || c.Y >= m.Bottom || c.X < m.Left || c.X >= m.Right) _summoned = false;
         var wanted = _tucked ? _summoned : inZone || _summoned;
         _touched = false;
-        var withStart = Settings.Current.ShowWithStart && (Launchpad.IsOpen || StartMenu.IsOpen);
-        var tuck = covered && !wanted && !withStart && !_menuOpen && !PreviewOpen && _pressed is null;
+        var withStart = IsMain && Settings.Current.ShowWithStart && (Launchpad.IsOpen || StartMenu.IsOpen);
+        var tuck = covered && !wanted && !withStart && !_menuOpen && !PreviewOpen && _stack is null && _pressed is null;
         var now = Environment.TickCount64;
         tuck &= now >= _revealUntil; // uma janela esta voando para ca
         if (!tuck) _tuckSince = 0;
@@ -445,8 +508,15 @@ public partial class Dock : Window
     {
         _autoHide.Stop();
         _previewTimer.Stop();
-        StopGenie();
-        WindowGenie.Stop();
+        _badges.Stop();
+        CloseStack();
+        Folders.Changed -= SyncFolders;
+        if (IsMain)
+        {
+            StopGenie();
+            WindowGenie.Stop();
+        }
+        else Dispatcher.BeginInvoke(_backdrop.Close); // depois desta, que e filha dela
         Settings.Changed -= ApplySettings;
         Theme.Changed -= PaintShelf;
         IconPack.Changed -= ReloadIcons;

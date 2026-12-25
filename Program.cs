@@ -49,7 +49,7 @@ public static class Program
         var dock = new Dock();
         app.SessionEnding += (_, _) => taskbar.Restore();
         ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, -1, true);
-        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); };
+        app.Startup += (_, _) => { taskbar.Hide(); top.Show(); dock.Show(); Docks.Start(); Launchpad.Watch(); if (args.Contains("--settings")) SettingsWindow.Open(); };
         app.Run();
         Settings.Current.Flush();
     }

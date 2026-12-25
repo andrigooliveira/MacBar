@@ -62,7 +62,7 @@ public partial class Dock
     bool OnPreview()
     {
         Native.GetCursorPos(out var c);
-        var scale = Native.PrimaryMonitor().Scale;
+        var scale = Area.Scale;
         return _preview!.Holds(c, (int)((PreviewLift - Shelf.Height * _size - Gap) * scale));
     }
 
@@ -74,10 +74,10 @@ public partial class Dock
         if (!Centers().TryGetValue(item, out var center)) return;
         if (_preview is null)
         {
-            _preview = new WindowPreview(this);
+            _preview = new WindowPreview(this) { Area = () => Area };
             _preview.Picked += ClosePreview;
         }
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = Area;
         _preview.Open(item, m.Left + (int)(center * _size * scale), m.Bottom - (int)(PreviewLift * scale));
     }
 

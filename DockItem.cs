@@ -23,8 +23,19 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public string Key { get; } = key;
     public string Name { get; } = name ?? NameOf(key);
     public ImageSource? Icon { get => _icon; private set { _icon = value; Notify(nameof(Icon)); } }
-    /// <summary>Iniciar e Lixeira: nao tem janelas nem podem ser arrastados.</summary>
-    public bool IsSpecial => Key is StartKey or TrashKey;
+    /// <summary>Iniciar, Lixeira e pastas: nao tem janelas nem podem ser arrastados.</summary>
+    public bool IsSpecial => IsFolder || Key is StartKey or TrashKey;
+    /// <summary>Uma pasta fixada: abre o conteudo em cima da dock.</summary>
+    public bool IsFolder { get; init; }
+
+    /// <summary>Novidades ainda nao vistas.</summary>
+    public int Badge
+    {
+        get;
+        set { if (field == value) return; field = value; Notify(nameof(Badge)); Notify(nameof(BadgeText)); Notify(nameof(BadgeVisibility)); }
+    }
+    public Visibility BadgeVisibility => Badge > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public string BadgeText => Badge > 99 ? "99+" : Badge.ToString();
     public bool IsRunning => _windows.Count > 0;
 
     /// <summary>Na ordem Z: a primeira e a usada mais recentemente.</summary>
@@ -152,6 +163,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public static string NameOf(string key)
     {
         if (!IsPath(key)) return ShellApi.DisplayName(AppsFolder + key) ?? key;
+        if (Directory.Exists(key)) return ShellApi.DisplayName(key) ?? Path.GetFileName(key);
         var file = FileOf(key);
         var desc = File.Exists(file) ? FileVersionInfo.GetVersionInfo(file).FileDescription : null;
         return string.IsNullOrWhiteSpace(desc) ? Path.GetFileNameWithoutExtension(key) : desc.Trim();
@@ -161,7 +173,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public static string FileOf(string key)
     {
         if (!IsPath(key)) return AppsFolder + key;
-        if (File.Exists(key)) return key;
+        if (File.Exists(key) || Directory.Exists(key)) return key;
         // Squirrel sem atalho na raiz (ex.: Discord): usa a versao mais nova.
         var dir = Path.GetDirectoryName(key);
         if (!Directory.Exists(dir)) return key;
@@ -188,6 +200,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public void Launch()
     {
         if (Key == StartKey) { Launchpad.Click(); return; }
+        if (IsFolder) { Ui.Run(Lean.Tool("explorer.exe"), $"\"{Key}\""); return; }
         if (Key == TrashKey) { Ui.Run(Lean.Tool("explorer.exe"), "shell:RecycleBinFolder"); return; }
         var update = IsPath(Key) ? Path.Combine(Path.GetDirectoryName(Key)!, "Update.exe") : "";
         ProcessStartInfo start;

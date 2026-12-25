@@ -31,8 +31,8 @@ public partial class Dock
     /// <summary>Diz onde a dock esta. A borda vai por ultimo: e por ela que o mod reconhece uma dock pronta.</summary>
     void PublishGenie()
     {
-        if (_hwnd == IntPtr.Zero || Shelf.ActualWidth <= 0) return;
-        var scale = Native.PrimaryMonitor().Scale;
+        if (!IsMain || _hwnd == IntPtr.Zero || Shelf.ActualWidth <= 0) return;
+        var scale = Area.Scale;
         var back = UsesBackdrop ? _backdrop.Handle : _hwnd; // a janela passa por tras do vidro
         IntPtr[] values = [ToScreen(ShelfLeft + Shelf.ActualWidth * _size / 2, IconBottom + 26), (IntPtr)(int)(50 * _size * scale), 1, back, EdgeBottom];
         for (var i = 0; i < values.Length; i++) SetPropW(_hwnd, GenieProps[i], values[i]);
@@ -84,7 +84,7 @@ public partial class Dock
         {
             return Dispatcher.Invoke<WindowGenie.Target?>(() =>
             {
-                var (m, scale) = Native.PrimaryMonitor();
+                var (m, scale) = Area;
                 var point = (long)IconPoint(window);
                 if (point == 0) point = (long)ToScreen(ShelfLeft + Shelf.ActualWidth * _size / 2, IconBottom + 26);
                 // Com a dock escondida, a janela entra pela borda da tela.
@@ -98,7 +98,7 @@ public partial class Dock
     /// <summary>x na janela; up a partir da base da prateleira, antes do tamanho. Empacotado como x e y de 16 bits.</summary>
     IntPtr ToScreen(double x, double up)
     {
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = Area;
         int px = (int)Math.Round(m.Left + x * scale), py = (int)Math.Round(m.Bottom - (up * _size + Gap) * scale);
         return (IntPtr)(uint)((ushort)px | (uint)(ushort)py << 16);
     }

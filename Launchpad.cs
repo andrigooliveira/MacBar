@@ -103,7 +103,7 @@ public sealed partial class Launchpad : SearchWindow
         Content = root;
 
         // Encosta logo acima da dock, ou fica no meio da tela.
-        var floor = m.Bottom / scale - (Application.Current.Windows.OfType<Dock>().FirstOrDefault()?.Reserved ?? 0) - 12;
+        var floor = m.Bottom / scale - (Docks.Main?.Reserved ?? 0) - 12;
         var ceiling = m.Top / scale + 40;
         var chrome = 52 + 11 + footer.Height + 2; // campo, linha, rodape e contorno
         body.Height = Math.Clamp(floor - ceiling - chrome, 200, s.StartHeight);

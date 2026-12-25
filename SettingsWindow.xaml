@@ -349,6 +349,12 @@
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.divider}"/><TextBlock Style="{StaticResource Label}" Text="Divisórias"/><CheckBox AutomationProperties.Name="Divisórias" IsChecked="{Binding ShowDivider}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tag}"/><TextBlock Style="{StaticResource Label}" Text="Nome ao passar o mouse"/><CheckBox AutomationProperties.Name="Nome ao passar o mouse" IsChecked="{Binding ShowNames}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.badge}"/><TextBlock Style="{StaticResource Label}" Text="Número de avisos no ícone"/><CheckBox AutomationProperties.Name="Número de avisos no ícone" IsChecked="{Binding ShowBadges}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.folder}"/><TextBlock Style="{StaticResource Label}" Text="Pastas"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Adicionar Pasta…" Click="OnAddFolder"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.desktop}"/><TextBlock Style="{StaticResource Label}" Text="Dock também nos outros monitores"/><CheckBox AutomationProperties.Name="Dock também nos outros monitores" IsChecked="{Binding DockEverywhere}"/></DockPanel>
         </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Prévia das janelas"/>
         <Border Style="{StaticResource Group}"><StackPanel>

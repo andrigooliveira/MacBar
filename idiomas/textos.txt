@@ -593,3 +593,19 @@ Tempo da música | Song position | Tiempo de la canción | Position dans le morc
 Também na ilha | Also in the island | También en la isla | Aussi dans l'îlot | 灵动岛的其他内容 | アイランドのその他の表示 | Также на островке
 Avisos de volume, bateria e fones | Volume, battery and headphone alerts | Avisos de volumen, batería y auriculares | Alertes de volume, de batterie et de casque | 音量、电池和耳机提醒 | 音量、バッテリー、ヘッドホンの通知 | Уведомления о громкости, заряде и наушниках
 Programa que usa o microfone | App using the microphone | Aplicación que usa el micrófono | Application qui utilise le micro | 正在使用麦克风的应用 | マイクを使用中のアプリ | Приложение, использующее микрофон
+
+# Dock: pastas, avisos e monitores
+Escolha uma pasta para a dock | Choose a folder for the dock | Elige una carpeta para el dock | Choisissez un dossier pour le Dock | 选择要放入程序坞的文件夹 | Dockに追加するフォルダーを選択 | Выберите папку для Dock
+Adicionar Pasta… | Add Folder… | Añadir carpeta… | Ajouter un dossier… | 添加文件夹… | フォルダーを追加… | Добавить папку…
+Abrir no Explorador | Open in File Explorer | Abrir en el Explorador | Ouvrir dans l'Explorateur | 在资源管理器中打开 | エクスプローラーで開く | Открыть в Проводнике
+Mais {0} no Explorador | {0} more in File Explorer | {0} más en el Explorador | {0} de plus dans l'Explorateur | 资源管理器中还有 {0} 项 | 他 {0} 件をエクスプローラーで表示 | Ещё {0} в Проводнике
+Pasta vazia | Empty folder | Carpeta vacía | Dossier vide | 空文件夹 | 空のフォルダー | Пустая папка
+Não deu para ler esta pasta | This folder could not be read | No se pudo leer esta carpeta | Impossible de lire ce dossier | 无法读取此文件夹 | このフォルダーを読み取れません | Не удалось прочитать папку
+Leque ou Grade, o que Couber | Fan or Grid, Whichever Fits | Abanico o cuadrícula, lo que quepa | Éventail ou grille, selon la place | 自动选择扇形或网格 | ファンまたはグリッド（自動） | Веер или сетка, что поместится
+Sempre em Leque | Always as a Fan | Siempre en abanico | Toujours en éventail | 始终显示为扇形 | 常にファン | Всегда веером
+Sempre em Grade | Always as a Grid | Siempre en cuadrícula | Toujours en grille | 始终显示为网格 | 常にグリッド | Всегда сеткой
+Mais Recentes Primeiro | Newest First | Más recientes primero | Plus récents d'abord | 最新的在前 | 新しい順 | Сначала новые
+Em Ordem Alfabética | Alphabetical Order | En orden alfabético | Ordre alphabétique | 按名称排序 | 名前順 | По алфавиту
+Pastas | Folders | Carpetas | Dossiers | 文件夹 | フォルダー | Папки
+Número de avisos no ícone | Notification count on the icon | Número de avisos en el icono | Nombre de notifications sur l'icône | 图标上的通知数量 | アイコンに通知数を表示 | Число уведомлений на значке
+Dock também nos outros monitores | Dock on the other displays too | Dock también en los otros monitores | Dock aussi sur les autres écrans | 在其他显示器上也显示程序坞 | 他のディスプレイにもDockを表示 | Dock и на других мониторах

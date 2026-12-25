@@ -72,11 +72,21 @@ public static class ShellApi
     public static string? DisplayName(string path) =>
         Item(path, typeof(IShellItem).GUID) is IShellItem i && i.GetDisplayName(0, out var n) == 0 ? n : null;
 
-    public static BitmapSource? Icon(string path, int size)
+    public static BitmapSource? Icon(string path, int size) => Image(path, size, 4); // so o icone
+
+    /// <summary>A miniatura do arquivo, ou o icone quando nao ha uma. O que esta so na nuvem nao e baixado por isso.</summary>
+    public static BitmapSource? Thumbnail(string path, int size)
     {
-        const int iconOnly = 4;
+        const int offline = 0x1000, recallOnOpen = 0x40000, recallOnRead = 0x400000;
+        try { if (((int)System.IO.File.GetAttributes(path) & (offline | recallOnOpen | recallOnRead)) != 0) return Icon(path, size); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { return null; }
+        return Image(path, size, 0) ?? Icon(path, size);
+    }
+
+    static BitmapSource? Image(string path, int size, int flags)
+    {
         if (Item(path, typeof(IShellItemImageFactory).GUID) is not IShellItemImageFactory f) return null;
-        if (f.GetImage(new SIZE { W = size, H = size }, iconOnly, out var bmp) != 0) return null;
+        if (f.GetImage(new SIZE { W = size, H = size }, flags, out var bmp) != 0) return null;
         try
         {
             var src = Imaging.CreateBitmapSourceFromHBitmap(bmp, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());

@@ -13,7 +13,8 @@ public partial class Dock
     /// <summary>Quanto o maior icone passa do topo da prateleira.</summary>
     double Overflow => Math.Max(0, 50 * (1 + Settings.Current.Magnification) - (Shelf.Height - 2 - IconBottom)) * _size;
 
-    static bool UsesBackdrop => Settings.Current.Blur && !GlassPane.On(GlassRole.Dock);
+    bool OnGlass => IsMain && GlassPane.On(GlassRole.Dock);
+    bool UsesBackdrop => Settings.Current.Blur && !OnGlass;
 
     readonly Backdrop _backdrop = new();
     readonly Stopwatch _frame = new();
@@ -127,7 +128,7 @@ public partial class Dock
         if (!UsesBackdrop || _tucked && Slide.Y >= TuckedY - 0.5) { _backdrop.Conceal(); return; }
         // Recuo minimo para o canto do Windows (8 px) caber inteiro no canto arredondado da prateleira.
         var inset = Math.Max(1, (Math.Min(Settings.Current.CornerRadius, Shelf.Height / 2) * _size - 8) * 0.293 + 0.5);
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = Area;
         var width = Shelf.ActualWidth * _size - 2 * inset;
         if (width <= 0) return;
         var left = m.Left + (ShelfLeft + Slide.X + inset) * scale;

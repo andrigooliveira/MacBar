@@ -41,7 +41,7 @@ public abstract partial class SearchWindow
         m.AddSeparator();
         var pinned = IsPinned(app);
         m.Add(pinned ? "unpin" : "pin", pinned ? Tr("Desafixar do Iniciar") : Tr("Fixar no Iniciar"), () => TogglePin(app));
-        if (Application.Current.Windows.OfType<Dock>().FirstOrDefault() is { } dock && !dock.IsPinned(key))
+        if (Docks.Main is { } dock && !dock.IsPinned(key))
             m.Add("dock", Tr("Manter no Dock"), () => dock.Pin(key, app.Name));
         m.AddSeparator();
         if (isFile) m.Add("picture", Tr("Abrir Local do Arquivo"), () => Leave(() => ShowInFolder(file)));

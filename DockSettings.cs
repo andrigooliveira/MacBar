@@ -55,7 +55,7 @@ public partial class Dock
         var fill = Ui.ColorOf(s.ShelfColor) ?? (Theme.IsLight ? Color.FromRgb(0xF0, 0xF0, 0xF2) : Color.FromRgb(0x30, 0x30, 0x34));
         Glass.Margin = new Thickness(-ShelfInset, -1, -ShelfInset, -1); // por cima do contorno tambem
         Glass.Corner = Shelf.CornerRadius.TopLeft;
-        fill.A = (byte)Math.Max(1, GlassPane.On(GlassRole.Dock) ? 0 : s.ShelfOpacity * 255); // com 0 o clique atravessaria a janela
+        fill.A = (byte)Math.Max(1, OnGlass ? 0 : s.ShelfOpacity * 255); // com 0 o clique atravessaria a janela
         Shelf.Background = new SolidColorBrush(fill);
         if (s.ShowShelfBorder) Shelf.SetResourceReference(Border.BorderBrushProperty, "ShelfBorder");
         else Shelf.BorderBrush = Brushes.Transparent;
@@ -74,10 +74,11 @@ public partial class Dock
         {
             _trash?.Stop();
             _trash = null;
-            _tail.Clear();
+            foreach (var item in _tail.Where(t => !t.IsFolder).ToList()) _tail.Remove(item);
         }
         else if (_trash is null) _tail.Add((_trash = new Trash()).Item);
         UpdateDivider();
+        if (_hwnd != IntPtr.Zero) SyncBadges();
     }
 
     /// <summary>Se a dock nunca se esconde, as janelas maximizadas terminam acima dela, como no Mac.</summary>
@@ -88,7 +89,7 @@ public partial class Dock
         var d = APPBARDATA.For(_hwnd);
         if (!_reserved) Native.SHAppBarMessage(Native.ABM_NEW, ref d);
         _reserved = true;
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = Area;
         d.uEdge = bottom;
         d.rc = new RECT { Left = m.Left, Right = m.Right, Bottom = m.Bottom, Top = m.Bottom - (int)((Shelf.Height * _size + 2 * Gap) * scale) };
         Native.SHAppBarMessage(Native.ABM_SETPOS, ref d);

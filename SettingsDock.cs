@@ -3,7 +3,7 @@ namespace MacBar;
 /// <summary>Personalizacao da dock.</summary>
 public sealed partial class Settings
 {
-    bool _genie = true;
+    bool _genie = true, _showBadges = true, _dockEverywhere;
     double _genieOpenTime = 300, _genieMinimizeTime = 300, _genieCloseTime = 300;
     double _spacing = 10, _thickness = 72, _edgeGap = 6, _cornerRadius = 20, _reach = 150, _shelfOpacity = 0.47, _slideTime = 220, _hideDelay, _endSpace = 28, _previewDelay = 350, _peekDelay = 200;
     DockAlignment _alignment = DockAlignment.Center;
@@ -43,6 +43,10 @@ public sealed partial class Settings
     public bool ShowDivider { get => _showDivider; set => Set(ref _showDivider, value); }
     public bool ShowNames { get => _showNames; set => Set(ref _showNames, value); }
 
+    /// <summary>Novidades de cada app em um numero no canto do icone.</summary>
+    public bool ShowBadges { get => _showBadges; set => Set(ref _showBadges, value); }
+    public bool DockEverywhere { get => _dockEverywhere; set => Set(ref _dockEverywhere, value); }
+
     // Comportamento
     /// <summary>Miniaturas das janelas ao parar o mouse em um app aberto.</summary>
     public bool WindowPreviews { get => _windowPreviews; set => Set(ref _windowPreviews, value); }
@@ -80,7 +84,7 @@ public sealed partial class Settings
     ];
     static readonly string[] Rest =
     [
-        nameof(DockHiding), nameof(IconPack), nameof(Alignment), nameof(ShowStart), nameof(ShowTrash), nameof(ShowRunning), nameof(ShowNames),
+        nameof(DockHiding), nameof(IconPack), nameof(Alignment), nameof(ShowStart), nameof(ShowTrash), nameof(ShowRunning), nameof(ShowNames), nameof(ShowBadges), nameof(DockEverywhere),
         nameof(ShowWithStart), nameof(SlideTime), nameof(HideDelay), nameof(ClickActive), nameof(MiddleClickOpens), nameof(Bounce), nameof(LockDock),
         nameof(WindowPreviews), nameof(PreviewDelay), nameof(WindowPeek), nameof(PeekDelay),
         nameof(Genie), nameof(GenieOpenTime), nameof(GenieMinimizeTime), nameof(GenieCloseTime)

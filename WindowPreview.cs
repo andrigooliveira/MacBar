@@ -25,6 +25,8 @@ public sealed class WindowPreview : Window
     RECT _bounds;
     int _centerX, _bottom;
 
+    /// <summary>O monitor onde ela aparece.</summary>
+    public Func<(RECT Bounds, double Scale)> Area { get; init; } = Native.PrimaryMonitor;
     /// <summary>O app mostrado agora, ou null se nao ha previa.</summary>
     public DockItem? Item { get; private set; }
     /// <summary>Uma janela foi escolhida.</summary>
@@ -108,7 +110,7 @@ public sealed class WindowPreview : Window
         _row.Children.Clear();
         _shown = windows;
 
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = Area();
         var available = m.Width / scale - 2 * ScreenMargin;
         var fits = Math.Max(1, (int)((available + Gap) / (MinThumb + 2 * Inset + Gap))); // o resto continua no menu do botao direito
         var count = Math.Min(fits, windows.Count);
@@ -232,7 +234,7 @@ public sealed class WindowPreview : Window
 
     void OpenPeek()
     {
-        if (Item is not null) _peek.Open(_peekNext, _bounds.Top);
+        if (Item is not null) _peek.Open(_peekNext, _bounds.Top, Area());
     }
 
     void ClosePeek()

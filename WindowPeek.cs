@@ -38,12 +38,12 @@ public sealed class WindowPeek : Window
     }
 
     /// <summary>Mostra a janela inteira, sem passar do tamanho real. "bottom" e o limite de baixo, em pixels.</summary>
-    public void Open(IntPtr window, int bottom)
+    public void Open(IntPtr window, int bottom, (RECT Bounds, double Scale) area)
     {
         if (window == Shown) return;
         var mirror = Native.StartMirror(_hwnd, window, out var width, out var height);
         if (mirror == IntPtr.Zero) { Dismiss(); return; }
-        var (m, scale) = Native.PrimaryMonitor();
+        var (m, scale) = area;
         var margin = Space * scale;
         double top = m.Top + TopBarSpace * scale + margin, roomX = m.Width - 2 * margin, roomY = bottom - margin - top;
         var fit = Math.Min(1, Math.Min(roomX / width, roomY / height));
