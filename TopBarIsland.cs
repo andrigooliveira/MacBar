@@ -143,7 +143,7 @@ public partial class TopBar
         if (_track is { } t && on)
         {
             FitTitle();
-            MediaButton.ToolTip = t.Artist == "" ? t.Title : t.Title + "\n" + t.Artist;
+            MediaButton.ToolTip = Settings.Current.MediaHover ? null : t.Artist == "" ? t.Title : t.Title + "\n" + t.Artist;
             MediaIcon.Text = t.Playing ? "\uE769" : "\uE768";
             ShowSource(t.Source);
         }

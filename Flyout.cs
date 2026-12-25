@@ -56,6 +56,14 @@ public sealed class Flyout : Window
         if (_trail.TryPop(out var previous)) _frame.Child = previous;
     }
 
+    /// <summary>O ponto esta no painel ou no vao entre ele e a barra?</summary>
+    internal bool Holds(Native.POINT c, double barBottom)
+    {
+        if (_closing || !_frame.IsLoaded) return false;
+        var (a, b) = (_frame.PointToScreen(new Point()), _frame.PointToScreen(new Point(_frame.ActualWidth, _frame.ActualHeight)));
+        return c.X >= a.X && c.X < b.X && c.Y >= barBottom && c.Y < b.Y;
+    }
+
     public void CloseOnce()
     {
         if (_closing) return;

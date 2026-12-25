@@ -490,6 +490,8 @@
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.music}"/><TextBlock Style="{StaticResource Label}" Text="Controles de música"/><CheckBox AutomationProperties.Name="Controles de música" IsChecked="{Binding BarMedia}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o painel ao passar o mouse"/><CheckBox AutomationProperties.Name="Abrir o painel ao passar o mouse" IsChecked="{Binding MediaHover}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tag}"/><TextBlock Style="{StaticResource Label}" Text="Título da música"/><CheckBox AutomationProperties.Name="Título da música" IsChecked="{Binding ShowMediaTitle}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.align}"/><TextBlock Style="{StaticResource Label}" Text="Máximo de letras"/><TextBlock Style="{StaticResource Value}" Text="{Binding MediaChars, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="10" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Máximo de letras" Value="{Binding MediaChars}"/></DockPanel>

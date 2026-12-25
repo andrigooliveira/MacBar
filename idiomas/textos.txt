@@ -507,6 +507,7 @@ Formato de 12 horas | 12-hour format | Formato de 12 horas | Format 12 heures | 
 Segundos | Seconds | Segundos | Secondes | 秒 | 秒 | Секунды
 Lado direito | Right side | Lado derecho | Côté droit | 右侧 | 右側 | Правая сторона
 Controles de música | Music controls | Controles de música | Commandes de musique | 音乐控制 | 音楽の操作 | Управление музыкой
+Abrir o painel ao passar o mouse | Open the panel on hover | Abrir el panel al pasar el ratón | Ouvrir le panneau au survol | 鼠标悬停时打开面板 | マウスを重ねるとパネルを開く | Открывать панель при наведении
 Título da música | Song title | Título de la canción | Titre du morceau | 歌曲标题 | 曲のタイトル | Название песни
 Máximo de letras | Maximum letters | Máximo de letras | Nombre maximal de lettres | 最多字数 | 最大文字数 | Максимум букв
 Restaurar padrão da barra | Restore Bar Defaults | Restaurar valores de la barra | Rétablir la barre par défaut | 恢复顶栏默认设置 | バーの設定を初期化 | Сбросить настройки панели

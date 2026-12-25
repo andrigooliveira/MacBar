@@ -51,6 +51,7 @@ public partial class TopBar : Window
         _fullscreenTimer.Tick += (_, _) => UpdateMode();
         _edgeTimer.Tick += (_, _) => WatchTop();
         InitIsland();
+        InitHover();
         InitTray();
     }
 
@@ -457,7 +458,7 @@ public partial class TopBar : Window
         return b;
     }
 
-    void OnMedia(object s, RoutedEventArgs e) => Toggle(MediaButton, () =>
+    FrameworkElement MediaPanel()
     {
         var cover = new Border { Width = 56, Height = 56, CornerRadius = new(8), Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Margin = new(0, 0, 12, 0) };
         var source = new Image { Width = 22, Height = 22, Source = SourceIcon.Source, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 6, -5) };
@@ -471,7 +472,9 @@ public partial class TopBar : Window
         {
             if (await _media.Get() is { } t)
             {
+                withCover |= title.Text != t.Title;
                 title.Text = t.Title;
+                source.Source = SourceIcon.Source;
                 artist.Text = t.Artist;
                 play.Content = t.Playing ? "\uE769" : "\uE768";
             }
@@ -488,8 +491,9 @@ public partial class TopBar : Window
         play.Click += (_, _) => Send(_media.PlayPause, false);
         next.Click += (_, _) => Send(_media.Next, true);
         Fill(true);
+        void Follow() => Dispatcher.BeginInvoke(() => Fill(false)); // a musica tambem muda pela ilha ou pelo proprio player
 
-        return new StackPanel
+        var panel = new StackPanel
         {
             Children =
             {
@@ -497,7 +501,10 @@ public partial class TopBar : Window
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 8, 0, 0), Children = { prev, play, next } }
             }
         };
-    }, Tr("Tocando agora"), Island);
+        panel.Loaded += (_, _) => _media.Changed += Follow;
+        panel.Unloaded += (_, _) => _media.Changed -= Follow;
+        return panel;
+    }
 
     // ---- Barra do Windows ----
 
@@ -537,6 +544,7 @@ public partial class TopBar : Window
         StopSliding();
         _tick.Stop();
         _beatTimer.Stop();
+        _hoverTimer.Stop();
         DropMeter();
         TrayHost.Stop();
         Settings.Changed -= ApplySettings;
