@@ -5,18 +5,59 @@ using Windows.Media.Control;
 
 namespace MacBar;
 
-public record Track(string Title, string Artist, bool Playing);
+public record Track(string Title, string Artist, bool Playing, string Source = "");
 
 /// <summary>O que esta tocando em qualquer app (Spotify, Chrome...), pela mesma API do painel do Windows.</summary>
 public sealed class NowPlaying
 {
     GlobalSystemMediaTransportControlsSessionManager? _manager;
+    GlobalSystemMediaTransportControlsSession? _heard;
+
+    /// <summary>Trocou a musica, o player ou o pausar. Chega fora da thread da tela.</summary>
+    public event Action? Changed;
 
     async Task<GlobalSystemMediaTransportControlsSession?> Session()
     {
-        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+        if (_manager is null)
+        {
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (_manager is null)
+            {
+                _manager = manager;
+                manager.CurrentSessionChanged += (_, _) => Listen();
+                Listen();
+            }
+        }
         return _manager.GetCurrentSession();
     }
+
+    void Listen()
+    {
+        try
+        {
+            if (_heard is { } old)
+            {
+                old.MediaPropertiesChanged -= OnMedia;
+                old.PlaybackInfoChanged -= OnPlayback;
+            }
+        }
+        catch (COMException) { } // o player antigo ja fechou
+        _heard = null;
+        try
+        {
+            if (_manager!.GetCurrentSession() is { } s)
+            {
+                s.MediaPropertiesChanged += OnMedia;
+                s.PlaybackInfoChanged += OnPlayback;
+                _heard = s;
+            }
+        }
+        catch (COMException) { }
+        Changed?.Invoke();
+    }
+
+    void OnMedia(GlobalSystemMediaTransportControlsSession s, MediaPropertiesChangedEventArgs e) => Changed?.Invoke();
+    void OnPlayback(GlobalSystemMediaTransportControlsSession s, PlaybackInfoChangedEventArgs e) => Changed?.Invoke();
 
     public async Task<Track?> Get()
     {
@@ -26,7 +67,7 @@ public sealed class NowPlaying
             var p = await s.TryGetMediaPropertiesAsync();
             if (p is null || string.IsNullOrWhiteSpace(p.Title)) return null;
             var playing = s.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-            return new(p.Title, p.Artist ?? "", playing);
+            return new(p.Title, p.Artist ?? "", playing, s.SourceAppUserModelId ?? "");
         }
         catch (COMException) { return null; } // o app fechou no meio da consulta
     }

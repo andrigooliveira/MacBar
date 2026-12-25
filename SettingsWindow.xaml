@@ -486,15 +486,17 @@
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.timer}"/><TextBlock Style="{StaticResource Label}" Text="Segundos"/><CheckBox AutomationProperties.Name="Segundos" IsChecked="{Binding ShowSeconds}"/></DockPanel>
         </StackPanel></Border>
-        <TextBlock Style="{StaticResource Heading}" Text="Lado direito"/>
+        <TextBlock Style="{StaticResource Heading}" Text="Tocando agora"/>
         <Border Style="{StaticResource Group}"><StackPanel>
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tray}"/><TextBlock Style="{StaticResource Label}" Text="Ícones da bandeja"/><CheckBox AutomationProperties.Name="Ícones da bandeja" IsChecked="{Binding ShowTray}"/></DockPanel>
-          <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.music}"/><TextBlock Style="{StaticResource Label}" Text="Controles de música"/><CheckBox AutomationProperties.Name="Controles de música" IsChecked="{Binding BarMedia}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tag}"/><TextBlock Style="{StaticResource Label}" Text="Título da música"/><CheckBox AutomationProperties.Name="Título da música" IsChecked="{Binding ShowMediaTitle}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.spacing}"/><TextBlock Style="{StaticResource Label}" Text="Largura do título"/><TextBlock Style="{StaticResource Value}" Text="{Binding MediaWidth, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="60" Maximum="500" TickFrequency="10" IsSnapToTickEnabled="True" AutomationProperties.Name="Largura do título" Value="{Binding MediaWidth}"/></DockPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.align}"/><TextBlock Style="{StaticResource Label}" Text="Máximo de letras"/><TextBlock Style="{StaticResource Value}" Text="{Binding MediaChars, StringFormat={}{0:0}}"/><Slider DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Minimum="10" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Máximo de letras" Value="{Binding MediaChars}"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Lado direito"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tray}"/><TextBlock Style="{StaticResource Label}" Text="Ícones da bandeja"/><CheckBox AutomationProperties.Name="Ícones da bandeja" IsChecked="{Binding ShowTray}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.battery}"/><TextBlock Style="{StaticResource Label}" Text="Bateria"/><CheckBox AutomationProperties.Name="Bateria" IsChecked="{Binding BarBattery}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>

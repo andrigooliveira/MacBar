@@ -5,10 +5,11 @@ public enum BarDate { Full, Short, None }
 /// <summary>Personalizacao da barra do topo.</summary>
 public sealed partial class Settings
 {
-    double _barHeight = 28, _barScale = 1, _barSpacing = 8, _barEnds = 8, _barOpacity = 0.55, _mediaWidth = 200;
+    double _barHeight = 28, _barScale = 1, _barSpacing = 8, _barEnds = 8, _barOpacity = 0.55;
     string _barColor = "Auto", _barInk = "Auto";
     bool _barBlur = true, _barLine, _barSystem = true, _barAppName = true, _barWindowMenu = true;
     bool _barNetwork = true, _barVolume = true, _barBattery = true, _barMedia = true, _clock12;
+    int _mediaChars = 15;
     BarDate _barDate = BarDate.Full;
 
     // Tamanho
@@ -33,7 +34,8 @@ public sealed partial class Settings
     public bool BarVolume { get => _barVolume; set => Set(ref _barVolume, value); }
     public bool BarBattery { get => _barBattery; set => Set(ref _barBattery, value); }
     public bool BarMedia { get => _barMedia; set => Set(ref _barMedia, value); }
-    public double MediaWidth { get => _mediaWidth; set => Set(ref _mediaWidth, Math.Clamp(value, 60, 500)); }
+    /// <summary>Quantas letras do nome da musica aparecem. A largura da ilha sai daqui.</summary>
+    public int MediaChars { get => _mediaChars; set => Set(ref _mediaChars, Math.Clamp(value, 10, 80)); }
     public BarDate BarDate { get => _barDate; set => Set(ref _barDate, value); }
     public bool Clock12 { get => _clock12; set => Set(ref _clock12, value); }
 
@@ -45,7 +47,7 @@ public sealed partial class Settings
     static readonly string[] BarRest =
     [
         nameof(HideBar), nameof(MergeAppMenus), nameof(ShowTray), nameof(ShowBluetooth), nameof(ShowSearch), nameof(ShowControlCenter), nameof(ShowMediaTitle), nameof(ShowSeconds),
-        nameof(BarSystem), nameof(BarAppName), nameof(BarWindowMenu), nameof(BarNetwork), nameof(BarVolume), nameof(BarBattery), nameof(BarMedia), nameof(MediaWidth),
+        nameof(BarSystem), nameof(BarAppName), nameof(BarWindowMenu), nameof(BarNetwork), nameof(BarVolume), nameof(BarBattery), nameof(BarMedia), nameof(MediaChars),
         nameof(BarDate), nameof(Clock12)
     ];
 

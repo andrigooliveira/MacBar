@@ -39,17 +39,6 @@
         <Border Width="1.5" Height="4" Background="{DynamicResource Dim}" Margin="1,0,0,0"/>
       </StackPanel>
     </Button>
-    <StackPanel x:Name="MediaRow" DockPanel.Dock="Right" Orientation="Horizontal">
-      <Button AutomationProperties.Name="Anterior" Padding="{DynamicResource SmallPadding}" Click="OnMediaPrevious"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE892;"/></Button>
-      <Button AutomationProperties.Name="Tocar ou pausar" Padding="{DynamicResource SmallPadding}" Click="OnMediaPlay"><TextBlock x:Name="MediaIcon" Style="{StaticResource Glyph}" FontSize="12"/></Button>
-      <Button AutomationProperties.Name="Próxima" Padding="{DynamicResource SmallPadding}" Click="OnMediaNext"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE893;"/></Button>
-      <Button x:Name="MediaButton" AutomationProperties.Name="Tocando agora" Click="OnMedia">
-        <Grid>
-          <TextBlock x:Name="MediaTitle" TextTrimming="CharacterEllipsis"/>
-          <TextBlock x:Name="MediaNote" Style="{StaticResource Glyph}" FontSize="13" Text="&#xE8D6;"/>
-        </Grid>
-      </Button>
-    </StackPanel>
     <ItemsControl x:Name="TrayRow" DockPanel.Dock="Right" Focusable="False" AutomationProperties.Name="Ícones da bandeja">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding Visibility}"/></Style></ItemsControl.ItemContainerStyle>
@@ -63,5 +52,39 @@
     </ItemsControl>
     <Button x:Name="TrayButton" DockPanel.Dock="Right" AutomationProperties.Name="Recolher ou mostrar a bandeja" Click="OnTray"><TextBlock x:Name="TrayArrow" Style="{StaticResource Glyph}" FontSize="10"/></Button>
   </DockPanel>
+  <local:Middle x:Name="Stage" VerticalAlignment="Bottom">
+    <Border x:Name="Island" Background="Black" VerticalAlignment="Bottom" UseLayoutRounding="True" RenderTransformOrigin="0.5,0.5">
+      <Border.Resources>
+        <SolidColorBrush x:Key="Fg" Color="White"/>
+        <SolidColorBrush x:Key="OpenBrush" Color="#01000000"/>
+      </Border.Resources>
+      <DockPanel>
+        <Border x:Name="MediaSlot" DockPanel.Dock="Right" Width="88">
+          <Grid>
+            <StackPanel x:Name="Bars" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,11,0">
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Fill="White"/>
+            </StackPanel>
+            <StackPanel x:Name="Controls" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,2,0" Opacity="0" IsHitTestVisible="False">
+              <Button AutomationProperties.Name="Anterior" Padding="8,0" Click="OnMediaPrevious"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE892;"/></Button>
+              <Button AutomationProperties.Name="Tocar ou pausar" Padding="8,0" Click="OnMediaPlay"><TextBlock x:Name="MediaIcon" Style="{StaticResource Glyph}" FontSize="12"/></Button>
+              <Button AutomationProperties.Name="Próxima" Padding="8,0" Click="OnMediaNext"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE893;"/></Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Button x:Name="MediaButton" AutomationProperties.Name="Tocando agora" Padding="7,0,0,0" Click="OnMedia">
+          <DockPanel>
+            <Grid x:Name="SourceBox" DockPanel.Dock="Left" Width="18" Height="18">
+              <Image x:Name="SourceIcon" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <TextBlock x:Name="MediaNote" Style="{StaticResource Glyph}" FontSize="13" HorizontalAlignment="Center" Text="&#xE8D6;" Visibility="Collapsed"/>
+            </Grid>
+            <TextBlock x:Name="MediaTitle" Margin="7,0,0,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Button>
+      </DockPanel>
+    </Border>
+  </local:Middle>
   </Grid>
 </Window>

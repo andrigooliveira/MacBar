@@ -37,6 +37,7 @@ public partial class TopBar : Window
     int _relayouts;
     long _reservedAt, _waitingSince, _coveredSince;
     int _seconds;
+    int BarLeft => _strip is { } s ? s.Right + (int)(12 * Native.PrimaryMonitor().Scale) : _slot.Left;
 
     public TopBar(TaskbarController taskbar)
     {
@@ -49,7 +50,7 @@ public partial class TopBar : Window
         _updateTimer.Tick += (_, _) => CheckUpdate();
         _fullscreenTimer.Tick += (_, _) => UpdateMode();
         _edgeTimer.Tick += (_, _) => WatchTop();
-        MediaRow.Visibility = Visibility.Collapsed;
+        InitIsland();
         InitTray();
     }
 
@@ -203,11 +204,13 @@ public partial class TopBar : Window
         if (_strip is { } s)
         {
             var scale = Native.PrimaryMonitor().Scale;
-            r.Left = s.Right + (int)(12 * scale);
+            r.Left = BarLeft;
             r.Right -= (int)(140 * scale); // minimizar, restaurar e fechar do app
             r.Bottom = s.Bottom;
         }
         Row.Height = (r.Height / Native.PrimaryMonitor().Scale - BorderThickness.Bottom) / _size;
+        ShapeIsland();
+        RunBars();
         if (!Shown) { Native.ShowWindow(_hwnd, Native.SW_HIDE); return; }
         var ease = 1 - Math.Pow(1 - _reveal, 3);
         var height = Math.Max(1, (int)Math.Round(r.Height * ease));
@@ -230,9 +233,8 @@ public partial class TopBar : Window
         ApplyHiding();
         BluetoothButton.Visibility = If(s.ShowBluetooth);
         ControlButton.Visibility = If(s.ShowControlCenter);
-        MediaTitle.Visibility = If(s.ShowMediaTitle);
-        MediaNote.Visibility = If(!s.ShowMediaTitle); // sem o titulo, sobra uma nota para abrir o painel
-        MediaRow.Visibility = If(_track is not null && s.BarMedia);
+        FitTitle();
+        ShowTrack();
         BatteryButton.Visibility = If(s.BarBattery && SystemStatus.Battery() is not null);
         UpdateVolume();
         UpdateClock();
@@ -317,9 +319,7 @@ public partial class TopBar : Window
         _readingMedia = true;
         try { _track = await _media.Get(); }
         finally { _readingMedia = false; }
-        MediaRow.Visibility = If(_track is not null && Settings.Current.BarMedia);
-        MediaTitle.Text = _track?.Title;
-        MediaIcon.Text = _track?.Playing == true ? "\uE769" : "\uE768";
+        ShowTrack();
     }
 
     void OnMediaPrevious(object s, RoutedEventArgs e) => SendMedia(_media.Previous);
@@ -439,13 +439,13 @@ public partial class TopBar : Window
     }
 
     /// <summary>Abre o painel, ou fecha se ele ja estiver aberto.</summary>
-    void Toggle(Button from, Func<FrameworkElement> content, string title)
+    void Toggle(Button from, Func<FrameworkElement> content, string title, FrameworkElement? under = null)
     {
         var wasOpen = (string?)from.Tag == "open";
         _flyout?.CloseOnce();
         _flyout = null;
         if (wasOpen) return;
-        var f = _flyout = new Flyout(from, content(), title);
+        var f = _flyout = new Flyout(from, content(), title, under);
         f.Show();
         f.Activate();
     }
@@ -460,6 +460,8 @@ public partial class TopBar : Window
     void OnMedia(object s, RoutedEventArgs e) => Toggle(MediaButton, () =>
     {
         var cover = new Border { Width = 56, Height = 56, CornerRadius = new(8), Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Margin = new(0, 0, 12, 0) };
+        var source = new Image { Width = 22, Height = 22, Source = SourceIcon.Source, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 6, -5) };
+        RenderOptions.SetBitmapScalingMode(source, BitmapScalingMode.HighQuality);
         var title = new TextBlock { FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
         var artist = Kit.Text("", 11.5, dim: true);
         var text = new StackPanel { Width = 210, VerticalAlignment = VerticalAlignment.Center, Children = { title, artist } };
@@ -491,11 +493,11 @@ public partial class TopBar : Window
         {
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { cover, text } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { new Grid { Children = { cover, source } }, text } },
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 8, 0, 0), Children = { prev, play, next } }
             }
         };
-    }, Tr("Tocando agora"));
+    }, Tr("Tocando agora"), Island);
 
     // ---- Barra do Windows ----
 
@@ -534,6 +536,8 @@ public partial class TopBar : Window
         _edgeTimer.Stop();
         StopSliding();
         _tick.Stop();
+        _beatTimer.Stop();
+        DropMeter();
         TrayHost.Stop();
         Settings.Changed -= ApplySettings;
         AudioVolume.Changed -= UpdateVolume;

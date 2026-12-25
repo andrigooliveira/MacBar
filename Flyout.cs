@@ -9,14 +9,16 @@ namespace MacBar;
 public sealed class Flyout : Window
 {
     readonly Button _anchor;
+    readonly FrameworkElement? _under; // o painel fica centrado sob ele
     readonly Border _frame;
     readonly Stack<UIElement> _trail = new(); // paineis para onde o "voltar" leva
     static readonly Thickness Halo = new(28, 6, 28, 34); // espaco da sombra; em cima so 6, para nao cobrir a barra
     bool _closing;
 
-    public Flyout(Button anchor, FrameworkElement content, string title)
+    public Flyout(Button anchor, FrameworkElement content, string title, FrameworkElement? under = null)
     {
         _anchor = anchor;
+        _under = under;
         Title = title;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -72,7 +74,9 @@ public sealed class Flyout : Window
     {
         var (m, scale) = Native.PrimaryMonitor();
         var p = _anchor.PointToScreen(new Point(_anchor.ActualWidth, _anchor.ActualHeight));
-        var left = Math.Min(p.X / scale, m.Right / scale - 8) - ActualWidth + Halo.Right;
+        var left = _under is { } u
+            ? u.PointToScreen(new Point(u.ActualWidth / 2, 0)).X / scale - ActualWidth / 2
+            : Math.Min(p.X / scale, m.Right / scale - 8) - ActualWidth + Halo.Right;
         Left = Math.Max(left, m.Left / scale + 8 - Halo.Left);
         Top = p.Y / scale + 6 - Halo.Top;
     }

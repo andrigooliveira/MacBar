@@ -27,7 +27,6 @@ public partial class TopBar
         AppButton.Visibility = If(s.BarAppName);
         WindowButton.Visibility = If(s.BarWindowMenu);
         NetworkButton.Visibility = If(s.BarNetwork);
-        MediaTitle.MaxWidth = s.MediaWidth;
         PaintBar();
         if (_height != s.BarHeight)
         {

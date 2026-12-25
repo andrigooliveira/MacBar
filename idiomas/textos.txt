@@ -508,7 +508,7 @@ Segundos | Seconds | Segundos | Secondes | 秒 | 秒 | Секунды
 Lado direito | Right side | Lado derecho | Côté droit | 右侧 | 右側 | Правая сторона
 Controles de música | Music controls | Controles de música | Commandes de musique | 音乐控制 | 音楽の操作 | Управление музыкой
 Título da música | Song title | Título de la canción | Titre du morceau | 歌曲标题 | 曲のタイトル | Название песни
-Largura do título | Title width | Ancho del título | Largeur du titre | 标题宽度 | タイトルの幅 | Ширина названия
+Máximo de letras | Maximum letters | Máximo de letras | Nombre maximal de lettres | 最多字数 | 最大文字数 | Максимум букв
 Restaurar padrão da barra | Restore Bar Defaults | Restaurar valores de la barra | Rétablir la barre par défaut | 恢复顶栏默认设置 | バーの設定を初期化 | Сбросить настройки панели
 
 # Instalador

@@ -10,7 +10,7 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 ## O que tem
 
 - **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack com 1.874 ícones.
-- **Barra superior:** menus, bandeja do sistema, música tocando, bateria, relógio e notificações.
+- **Barra superior:** menus, bandeja do sistema, bateria, relógio e notificações. No centro, uma ilha com a música que está tocando, o app de onde ela vem e os controles.
 - **Menu iniciar:** abre no lugar do menu do Windows, com programas fixados, todos os programas, arquivos recentes, busca e energia. Posição, tamanho, cores, conteúdo e rodapé se ajustam em **Ajustes > Iniciar** e **Visual do iniciar**, com uma amostra ao lado. Para voltar ao original, desligue em **Ajustes > Iniciar**. Para isso o MacBar observa a tecla Windows; nada do que é digitado é guardado.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
 - **Painéis:** central de ações, som com mixer por programa, Wi-Fi e Bluetooth.
