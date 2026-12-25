@@ -25,6 +25,9 @@ public static class Theme
         ("TrackBrush", "#40FFFFFF", "#28000000"),
         ("SliderFill", "#FFFFFFFF", "#FF0A84FF"),
         ("Accent", "#FF0A84FF", "#FF0A84FF"),
+        // A ilha: no claro, as cores de aviso escurecem para continuarem legiveis.
+        ("IslandBrush", "#FF000000", "#FFE1E1E6"), ("IslandSoft", "#99FFFFFF", "#A61D1D1F"), ("IslandRail", "#4DFFFFFF", "#331D1D1F"),
+        ("IslandOrange", "#FFFF9F0A", "#FFA84800"), ("IslandRed", "#FFFF453A", "#FFC9000F"), ("IslandGreen", "#FF30D158", "#FF1D7A36"),
     ];
 
     public static bool IsLight { get; private set; }

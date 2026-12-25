@@ -53,9 +53,8 @@
     <Button x:Name="TrayButton" DockPanel.Dock="Right" AutomationProperties.Name="Recolher ou mostrar a bandeja" Click="OnTray"><TextBlock x:Name="TrayArrow" Style="{StaticResource Glyph}" FontSize="10"/></Button>
   </DockPanel>
   <local:Middle x:Name="Stage" VerticalAlignment="Bottom">
-    <Border x:Name="Island" Background="Black" VerticalAlignment="Bottom" UseLayoutRounding="True" RenderTransformOrigin="0.5,0.5">
+    <Border x:Name="Island" Background="{DynamicResource IslandBrush}" VerticalAlignment="Bottom" UseLayoutRounding="True" RenderTransformOrigin="0.5,0.5">
       <Border.Resources>
-        <SolidColorBrush x:Key="Fg" Color="White"/>
         <SolidColorBrush x:Key="OpenBrush" Color="#01000000"/>
       </Border.Resources>
       <Grid x:Name="Faces">
@@ -63,13 +62,13 @@
         <Border x:Name="MediaSlot" DockPanel.Dock="Right" Width="88">
           <Grid>
             <StackPanel x:Name="AtRest" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,11,0">
-            <Ellipse x:Name="MicDot" Width="6" Height="6" Fill="#FF9F0A" Margin="0,0,7,0" Visibility="Collapsed"/>
-            <TextBlock x:Name="SlotTime" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF9F0A" VerticalAlignment="Center" Margin="0,0,7,0" Visibility="Collapsed"/>
+            <Ellipse x:Name="MicDot" Width="6" Height="6" Fill="{DynamicResource IslandOrange}" Margin="0,0,7,0" Visibility="Collapsed"/>
+            <TextBlock x:Name="SlotTime" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource IslandOrange}" VerticalAlignment="Center" Margin="0,0,7,0" Visibility="Collapsed"/>
             <StackPanel x:Name="Bars" Orientation="Horizontal">
-              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
-              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
-              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
-              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Fill="White"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="{DynamicResource Fg}"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="{DynamicResource Fg}"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="{DynamicResource Fg}"/>
+              <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Fill="{DynamicResource Fg}"/>
             </StackPanel>
             </StackPanel>
             <StackPanel x:Name="Controls" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,2,0" Opacity="0" IsHitTestVisible="False">

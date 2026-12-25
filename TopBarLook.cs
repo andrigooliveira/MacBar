@@ -52,6 +52,7 @@ public partial class TopBar
         BorderThickness = new Thickness(0, 0, 0, s.BarLine && !merged ? 1 : 0);
         SetResourceReference(BorderBrushProperty, "LineBrush");
         Blur.Set(_hwnd, !bare && s.BarBlur && !glass);
+        Island.Resources["Fg"] = Application.Current.Resources["Fg"]; // a ilha tem fundo proprio: nao usa a cor de texto escolhida para a barra
         PaintInk(merged ? null : Ui.ColorOf(s.BarInk));
     }
 

@@ -14,7 +14,7 @@ public partial class TopBar
     enum Face { None, Music, Idle, Notice }
 
     const int Brief = 1700, Normal = 3500, Long = 8000;
-    static readonly Brush Orange = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x0A)), Red = new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A));
+    const string Orange = "IslandOrange", Red = "IslandRed", Green = "IslandGreen"; // cores do tema
 
     readonly IslandFace _idle = new(), _notice = new();
     readonly StackPanel _idleControls = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 0, 6, 0), Opacity = 0, IsHitTestVisible = false };
@@ -113,7 +113,7 @@ public partial class TopBar
 
     // ---- Avisos ----
 
-    void Notify(int time, string glyph, string text, string side = "", double? level = null, Brush? tint = null)
+    void Notify(int time, string glyph, string text, string side = "", double? level = null, string tint = "Fg")
     {
         if (!Settings.Current.IslandNotices || !Shown || InUse && _peeked is null) return; // um painel aberto ja mostra
         _notice.Show(glyph, null, text, side, level, tint);
@@ -143,7 +143,7 @@ public partial class TopBar
     {
         if (_battery is { } old && now is { } b)
         {
-            if (old.Charging != b.Charging) Notify(Normal, b.Charging ? "\uE945" : "\uE83F", b.Charging ? Tr("Carregando") : Tr("Na bateria"), $"{b.Percent}%", tint: b.Charging ? new SolidColorBrush(Color.FromRgb(0x30, 0xD1, 0x58)) : null);
+            if (old.Charging != b.Charging) Notify(Normal, b.Charging ? "\uE945" : "\uE83F", b.Charging ? Tr("Carregando") : Tr("Na bateria"), $"{b.Percent}%", tint: b.Charging ? Green : "Fg");
             else if (!b.Charging && new[] { 20, 10, 5 }.Any(limit => old.Percent > limit && b.Percent <= limit)) Notify(Normal, "\uE851", Tr("Bateria fraca"), $"{b.Percent}%", tint: Red);
         }
         _battery = now;
@@ -236,7 +236,7 @@ public partial class TopBar
         }
         if (_musicOn) Add(MediaPanel());
         if (Countdown.Active) Add(TimerPart());
-        if (_mic is { } mic) Add(Kit.Line(Gapped(Kit.Picture(_micIcon, 28)), new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Kit.Text(mic.Name, bold: true), Kit.Text(Tr("Usando o microfone"), 11.5, dim: true) } }, new TextBlock { Text = "\uE720", FontFamily = new("Segoe Fluent Icons"), FontSize = 15, Foreground = Orange, VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 6, 0) }));
+        if (_mic is { } mic) Add(Kit.Line(Gapped(Kit.Picture(_micIcon, 28)), new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Kit.Text(mic.Name, bold: true), Kit.Text(Tr("Usando o microfone"), 11.5, dim: true) } }, new TextBlock { Text = "\uE720", FontFamily = new("Segoe Fluent Icons"), FontSize = 15, Foreground = (Brush)FindResource(Orange), VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 6, 0) }));
         return panel;
     }
 
@@ -251,7 +251,7 @@ public partial class TopBar
         var label = Kit.Text("", 11.5, dim: true);
         var time = Kit.Text("", 22, bold: true);
         var glyph = Kit.Glyph("\uE916", 20);
-        glyph.Foreground = Orange;
+        glyph.SetResourceReference(TextBlock.ForegroundProperty, Orange);
         (glyph.Width, glyph.TextAlignment, glyph.VerticalAlignment) = (28, TextAlignment.Center, VerticalAlignment.Center);
         var pause = Kit.Round("", Tr("Pausar ou continuar o timer"), Countdown.Toggle);
         var part = Kit.Line(Gapped(glyph), new StackPanel { Children = { label, time } }, pause, Kit.Round("\uE711", Tr("Cancelar o timer"), Countdown.Cancel));
