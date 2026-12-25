@@ -94,7 +94,7 @@ public partial class TopBar
     {
         if (Countdown.Active)
         {
-            _idle.Show("\uE916", null, Countdown.Text(Countdown.Remaining), Countdown.Paused ? Tr("Pausado") : Countdown.Label, tint: Orange);
+            _idle.Show("\uE916", null, Countdown.Text(Countdown.Remaining), Island.Width < 160 ? "" : Countdown.Paused ? Tr("Pausado") : Countdown.Label, tint: Orange); // na ilha estreita so cabe o tempo
             _pauseGlyph.Text = Countdown.Paused ? "\uE768" : "\uE769";
         }
         else if (_mic is { } mic) _idle.Show("\uE720", _micIcon, mic.Name, "\uE720");
