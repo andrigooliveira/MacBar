@@ -369,6 +369,7 @@ public partial class TopBar : Window
         m.AddSeparator();
         m.Add("gear", Tr("Configurações do Sistema…"), () => Ui.Run("ms-settings:"));
         m.Add("brush", Tr("Ajustes do MacBar…"), SettingsWindow.Open);
+        m.Add("keyboard", Tr("Atalhos…"), SettingsWindow.OpenKeys);
         m.Add("store", Tr("Loja de Aplicativos…"), () => Ui.Run("ms-windows-store:"));
         m.AddSeparator();
         m.Add("tasks", Tr("Forçar Encerrar…"), () => Ui.Run(Lean.Tool("taskmgr.exe")));

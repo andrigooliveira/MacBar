@@ -64,6 +64,12 @@ public partial class SettingsWindow : Window
         _open!.Tabs.SelectedItem = _open.DockTab;
     }
 
+    public static void OpenKeys()
+    {
+        Open();
+        _open!.Tabs.SelectedItem = _open.KeysTab;
+    }
+
     public static void OpenBar()
     {
         Open();

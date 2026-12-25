@@ -81,9 +81,11 @@ Não use junto com o mod MacOS Minimize Animation do Windhawk: as duas animaçõ
 | Atalho | O que faz |
 |---|---|
 | `Windows` ou `Ctrl+Esc` | Abre o menu iniciar do MacBar |
-| `Win+F3` | Abre o Mission Control (dá para trocar em **Ajustes > Geral**) |
-| `Ctrl+Alt+Espaço` | Abre a busca (dá para trocar nos ajustes) |
+| `Win+F3` | Abre o Mission Control (dá para trocar em **Ajustes > Atalhos**) |
+| `Ctrl+Alt+Espaço` | Abre a busca (dá para trocar em **Ajustes > Atalhos**) |
 | `Ctrl+Alt+B` | Mostra ou esconde a barra do Windows |
+
+A lista completa, com as teclas de cada tela, está em **Ajustes > Atalhos**.
 
 ## Onde ficam os dados
 

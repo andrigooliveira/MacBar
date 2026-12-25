@@ -651,3 +651,37 @@ Trazer de volta a barra do Windows | Bring back the Windows taskbar | Recuperar 
 Buscar opção | Search settings | Buscar opción | Rechercher un réglage | 搜索选项 | 設定を検索 | Поиск настроек
 Nenhuma opção encontrada | No settings found | No se encontró ninguna opción | Aucun réglage trouvé | 未找到选项 | 設定が見つかりません | Ничего не найдено
 Abrir o programa | Open the app | Abrir el programa | Ouvrir l'application | 打开应用 | アプリを開く | Открыть приложение
+
+# Atalhos
+Atalhos | Shortcuts | Atajos | Raccourcis | 快捷键 | ショートカット | Сочетания клавиш
+Atalhos… | Shortcuts… | Atajos… | Raccourcis… | 快捷键… | ショートカット… | Сочетания клавиш…
+ou | or | o | ou | 或 | または | или
+Em qualquer lugar | Anywhere | En cualquier lugar | Partout | 任意位置 | どこでも | Везде
+Abrir o menu iniciar | Open the start menu | Abrir el menú Inicio | Ouvrir le menu Démarrer | 打开开始菜单 | スタートメニューを開く | Открыть меню «Пуск»
+Mostrar ou esconder a barra do Windows | Show or hide the Windows taskbar | Mostrar u ocultar la barra de Windows | Afficher ou masquer la barre des tâches Windows | 显示或隐藏 Windows 任务栏 | Windowsのタスクバーを表示／非表示 | Показать или скрыть панель задач Windows
+Para trocar os da busca e do Mission Control, clique neles e aperte as teclas. Backspace deixa sem atalho. | To change the search and Mission Control shortcuts, click them and press the keys. Backspace removes the shortcut. | Para cambiar los de búsqueda y Mission Control, haz clic en ellos y pulsa las teclas. Retroceso quita el atajo. | Pour changer ceux de la recherche et de Mission Control, cliquez dessus puis appuyez sur les touches. Retour arrière supprime le raccourci. | 要更改搜索和调度中心的快捷键，请点击后按下按键。按 Backspace 可清除快捷键。 | 検索とMission Controlのショートカットは、クリックしてキーを押すと変更できます。Backspaceで解除します。 | Чтобы изменить сочетания поиска и Mission Control, щёлкните по ним и нажмите клавиши. Backspace убирает сочетание.
+Clique e aperte o novo atalho | Click and press the new shortcut | Haz clic y pulsa el nuevo atajo | Cliquez puis appuyez sur le nouveau raccourci | 点击后按下新的快捷键 | クリックして新しいキーを押す | Щёлкните и нажмите новое сочетание
+Na busca | In search | En la búsqueda | Dans la recherche | 搜索中 | 検索で | В поиске
+Escolher um resultado | Choose a result | Elegir un resultado | Choisir un résultat | 选择结果 | 結果を選ぶ | Выбрать результат
+Abrir o escolhido | Open the selected item | Abrir el elegido | Ouvrir l'élément choisi | 打开所选项 | 選んだ項目を開く | Открыть выбранное
+Mostrar o arquivo na pasta | Show the file in its folder | Mostrar el archivo en su carpeta | Afficher le fichier dans son dossier | 在文件夹中显示文件 | ファイルをフォルダーで表示 | Показать файл в папке
+Ver mais opções | See more options | Ver más opciones | Voir plus d'options | 查看更多选项 | その他のオプションを表示 | Другие действия
+Limpar o texto ou fechar | Clear the text or close | Borrar el texto o cerrar | Effacer le texte ou fermer | 清除文字或关闭 | 文字を消す／閉じる | Очистить текст или закрыть
+No menu iniciar do MacBar | In the MacBar start menu | En el menú Inicio de MacBar | Dans le menu Démarrer de MacBar | MacBar 开始菜单中 | MacBarのスタートメニューで | В меню «Пуск» MacBar
+Escolher um programa | Choose an app | Elegir un programa | Choisir une application | 选择应用 | アプリを選ぶ | Выбрать программу
+Trocar entre fixados e todos | Switch between pinned and all | Cambiar entre fijados y todos | Basculer entre épinglées et toutes | 在已固定和全部之间切换 | ピン留めとすべてを切り替え | Переключить закреплённые и все
+Voltar ou fechar | Go back or close | Volver o cerrar | Revenir ou fermer | 返回或关闭 | 戻る／閉じる | Назад или закрыть
+No Mission Control | In Mission Control | En Mission Control | Dans Mission Control | 调度中心中 | Mission Controlで | В Mission Control
+Escolher uma janela | Choose a window | Elegir una ventana | Choisir une fenêtre | 选择窗口 | ウィンドウを選ぶ | Выбрать окно
+Ir para a janela escolhida | Go to the selected window | Ir a la ventana elegida | Aller à la fenêtre choisie | 转到所选窗口 | 選んだウィンドウへ移動 | Перейти к выбранному окну
+Fechar uma janela | Close a window | Cerrar una ventana | Fermer une fenêtre | 关闭某个窗口 | ウィンドウを1つ閉じる | Закрыть одно окно
+Voltar sem escolher | Go back without choosing | Volver sin elegir | Revenir sans choisir | 不选择直接返回 | 選ばずに戻る | Вернуться без выбора
+Com o mouse | With the mouse | Con el ratón | Avec la souris | 使用鼠标 | マウスで | Мышью
+Botão do meio | Middle button | Botón central | Bouton central | 鼠标中键 | 中ボタン | Средняя кнопка
+Botão direito | Right button | Botón derecho | Bouton droit | 鼠标右键 | 右ボタン | Правая кнопка
+Roda do mouse | Mouse wheel | Rueda del ratón | Molette | 鼠标滚轮 | ホイール | Колесо мыши
+Mudar o volume, sobre o ícone dele | Change the volume, over its icon | Cambiar el volumen, sobre su icono | Changer le volume, sur son icône | 在音量图标上调节音量 | 音量アイコンの上で音量を変更 | Громкость, над её значком
+Mudar o mês do calendário | Change the calendar month | Cambiar el mes del calendario | Changer le mois du calendrier | 切换日历月份 | カレンダーの月を変更 | Сменить месяц в календаре
+Ver o menu da barra ou da dock | See the bar or dock menu | Ver el menú de la barra o del dock | Voir le menu de la barre ou du Dock | 查看顶栏或程序坞菜单 | バーやDockのメニューを表示 | Меню панели или Dock
+Abrir outra janela do programa, na dock | Open another window of the app, in the dock | Abrir otra ventana del programa, en el dock | Ouvrir une autre fenêtre de l'application, dans le Dock | 在程序坞中为应用打开新窗口 | Dockでアプリの別ウィンドウを開く | Ещё одно окно программы, в Dock
+Nos ajustes | In settings | En los ajustes | Dans les réglages | 设置中 | 設定で | В настройках

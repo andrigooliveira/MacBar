@@ -4,6 +4,7 @@
         Background="{DynamicResource Knob}" Foreground="{DynamicResource Fg}" FontFamily="Segoe UI Variable Text" FontSize="13">
   <Window.Resources>
     <local:OptionConverter x:Key="Option"/>
+    <BooleanToVisibilityConverter x:Key="Shown"/>
     <Style x:Key="Group" TargetType="Border">
       <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
@@ -134,10 +135,6 @@
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.fullscreen}"/><TextBlock Style="{StaticResource Label}" Text="Sumir em jogos e vídeos em tela cheia"/><CheckBox AutomationProperties.Name="Sumir em jogos e vídeos em tela cheia" IsChecked="{Binding HideInFullscreen}"/></DockPanel>
         </StackPanel></Border>
-        <TextBlock Style="{StaticResource Heading}" Text="Todas as janelas lado a lado"/>
-        <Border Style="{StaticResource Group}">
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.mission}"/><TextBlock Style="{StaticResource Label}" Text="Atalho do Mission Control"/><local:HotkeyBox Mission="True" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
-        </Border>
         <TextBlock Style="{StaticResource Heading}" Text="Liquid Glass"/>
         <Border Style="{StaticResource Group}"><StackPanel>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.layers}"/><TextBlock Style="{StaticResource Label}" Text="Usar vidro líquido na interface"/><CheckBox x:Name="GlassBox" AutomationProperties.Name="Usar vidro líquido na interface" IsChecked="{Binding Glass}"/></DockPanel>
@@ -504,8 +501,6 @@
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.search}"/><TextBlock Style="{StaticResource Label}" Text="Busca"/><CheckBox AutomationProperties.Name="Busca" IsChecked="{Binding ShowSearch}"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.run}"/><TextBlock Style="{StaticResource Label}" Text="Atalho da busca"/><local:HotkeyBox DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
-          <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.sliders}"/><TextBlock Style="{StaticResource Label}" Text="Central de ações"/><CheckBox AutomationProperties.Name="Central de ações" IsChecked="{Binding ShowControlCenter}"/></DockPanel>
         </StackPanel></Border>
         <Button Style="{StaticResource PlainButton}" HorizontalAlignment="Right" Margin="0,0,0,14" Content="Restaurar padrão da barra" Click="OnResetBar"/>
@@ -561,6 +556,67 @@
             <RadioButton Style="{StaticResource Swatch}" Background="#FF9F0A" AutomationProperties.Name="Laranja" ToolTip="Laranja" IsChecked="{Binding BarInk, Converter={StaticResource Option}, ConverterParameter='#FF9F0A'}"/>
             <RadioButton Style="{StaticResource Swatch}" Background="#30D158" AutomationProperties.Name="Verde" ToolTip="Verde" IsChecked="{Binding BarInk, Converter={StaticResource Option}, ConverterParameter='#30D158'}"/>
           </StackPanel></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+    <TabItem x:Name="KeysTab" Margin="8,14,5,2" Header="Atalhos" Tag="{DynamicResource Icon.keyboard}"><StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="Em qualquer lugar"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.start}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o menu iniciar"/><local:KeyCaps Keys="Windows / Ctrl+Esc"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.search}"/><TextBlock Style="{StaticResource Label}" Text="Atalho da busca"/><local:HotkeyBox DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Clique e aperte o novo atalho"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.mission}"/><TextBlock Style="{StaticResource Label}" Text="Atalho do Mission Control"/><local:HotkeyBox Mission="True" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Clique e aperte o novo atalho"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.window}"/><TextBlock Style="{StaticResource Label}" Text="Mostrar ou esconder a barra do Windows"/><local:KeyCaps Keys="Ctrl+Alt+B"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="15,-8,15,16" Text="Para trocar os da busca e do Mission Control, clique neles e aperte as teclas. Backspace deixa sem atalho."/>
+        <TextBlock Style="{StaticResource Heading}" Text="Na busca"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Escolher um resultado"/><local:KeyCaps Keys="↑+↓"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.open}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o escolhido"/><local:KeyCaps Keys="Enter"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.folder}"/><TextBlock Style="{StaticResource Label}" Text="Mostrar o arquivo na pasta"/><local:KeyCaps Keys="Ctrl+Enter"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.menu}"/><TextBlock Style="{StaticResource Label}" Text="Ver mais opções"/><local:KeyCaps Keys="Menu"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.hide}"/><TextBlock Style="{StaticResource Label}" Text="Limpar o texto ou fechar"/><local:KeyCaps Keys="Esc"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="No menu iniciar do MacBar"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Escolher um programa"/><local:KeyCaps Keys="←+↑+↓+→"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.open}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o escolhido"/><local:KeyCaps Keys="Enter"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.apps}"/><TextBlock Style="{StaticResource Label}" Text="Trocar entre fixados e todos"/><local:KeyCaps Keys="Tab"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.hide}"/><TextBlock Style="{StaticResource Label}" Text="Voltar ou fechar"/><local:KeyCaps Keys="Esc"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="No Mission Control"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.cursor}"/><TextBlock Style="{StaticResource Label}" Text="Escolher uma janela"/><local:KeyCaps Keys="←+↑+↓+→ / Tab"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.open}"/><TextBlock Style="{StaticResource Label}" Text="Ir para a janela escolhida"/><local:KeyCaps Keys="Enter / Espaço"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.close}"/><TextBlock Style="{StaticResource Label}" Text="Fechar uma janela"/><local:KeyCaps Keys="Botão do meio"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.hide}"/><TextBlock Style="{StaticResource Label}" Text="Voltar sem escolher"/><local:KeyCaps Keys="Esc"/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Com o mouse"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.volume}"/><TextBlock Style="{StaticResource Label}" Text="Mudar o volume, sobre o ícone dele"/><local:KeyCaps Keys="Roda do mouse"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.clock}"/><TextBlock Style="{StaticResource Label}" Text="Mudar o mês do calendário"/><local:KeyCaps Keys="Roda do mouse"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.gear}"/><TextBlock Style="{StaticResource Label}" Text="Ver o menu da barra ou da dock"/><local:KeyCaps Keys="Botão direito"/></DockPanel>
+          <StackPanel Visibility="{Binding MiddleClickOpens, Converter={StaticResource Shown}}">
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.window}"/><TextBlock Style="{StaticResource Label}" Text="Abrir outra janela do programa, na dock"/><local:KeyCaps Keys="Botão do meio"/></DockPanel>
+          </StackPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Heading}" Text="Nos ajustes"/>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.search}"/><TextBlock Style="{StaticResource Label}" Text="Buscar opção"/><local:KeyCaps Keys="Ctrl+F"/></DockPanel>
         </StackPanel></Border>
     </StackPanel></TabItem>
   </TabControl>
