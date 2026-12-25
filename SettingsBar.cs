@@ -8,7 +8,7 @@ public sealed partial class Settings
     double _barHeight = 28, _barScale = 1, _barSpacing = 8, _barEnds = 8, _barOpacity = 0.55;
     string _barColor = "Auto", _barInk = "Auto";
     bool _barBlur = true, _barLine, _barSystem = true, _barAppName = true, _barWindowMenu = true;
-    bool _barNetwork = true, _barVolume = true, _barBattery = true, _barMedia = true, _mediaHover = true, _clock12;
+    bool _barNetwork = true, _barVolume = true, _barBattery = true, _barMedia = true, _mediaHover = true, _islandNotices = true, _islandMic = true, _clock12;
     int _mediaChars = 15;
     BarDate _barDate = BarDate.Full;
 
@@ -36,6 +36,9 @@ public sealed partial class Settings
     public bool BarMedia { get => _barMedia; set => Set(ref _barMedia, value); }
     /// <summary>O painel da musica abre so de passar o mouse.</summary>
     public bool MediaHover { get => _mediaHover; set => Set(ref _mediaHover, value); }
+    /// <summary>Volume, bateria e fones aparecem por instantes na ilha.</summary>
+    public bool IslandNotices { get => _islandNotices; set => Set(ref _islandNotices, value); }
+    public bool IslandMic { get => _islandMic; set => Set(ref _islandMic, value); }
     /// <summary>Quantas letras do nome da musica aparecem. A largura da ilha sai daqui.</summary>
     public int MediaChars { get => _mediaChars; set => Set(ref _mediaChars, Math.Clamp(value, 10, 80)); }
     public BarDate BarDate { get => _barDate; set => Set(ref _barDate, value); }
@@ -49,7 +52,7 @@ public sealed partial class Settings
     static readonly string[] BarRest =
     [
         nameof(HideBar), nameof(MergeAppMenus), nameof(ShowTray), nameof(ShowBluetooth), nameof(ShowSearch), nameof(ShowControlCenter), nameof(ShowMediaTitle), nameof(ShowSeconds),
-        nameof(BarSystem), nameof(BarAppName), nameof(BarWindowMenu), nameof(BarNetwork), nameof(BarVolume), nameof(BarBattery), nameof(BarMedia), nameof(MediaHover), nameof(MediaChars),
+        nameof(BarSystem), nameof(BarAppName), nameof(BarWindowMenu), nameof(BarNetwork), nameof(BarVolume), nameof(BarBattery), nameof(BarMedia), nameof(MediaHover), nameof(MediaChars), nameof(IslandNotices), nameof(IslandMic),
         nameof(BarDate), nameof(Clock12)
     ];
 

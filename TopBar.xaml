@@ -58,14 +58,19 @@
         <SolidColorBrush x:Key="Fg" Color="White"/>
         <SolidColorBrush x:Key="OpenBrush" Color="#01000000"/>
       </Border.Resources>
-      <DockPanel>
+      <Grid x:Name="Faces">
+      <DockPanel x:Name="MusicFace">
         <Border x:Name="MediaSlot" DockPanel.Dock="Right" Width="88">
           <Grid>
-            <StackPanel x:Name="Bars" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,11,0">
+            <StackPanel x:Name="AtRest" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,11,0">
+            <Ellipse x:Name="MicDot" Width="6" Height="6" Fill="#FF9F0A" Margin="0,0,7,0" Visibility="Collapsed"/>
+            <TextBlock x:Name="SlotTime" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF9F0A" VerticalAlignment="Center" Margin="0,0,7,0" Visibility="Collapsed"/>
+            <StackPanel x:Name="Bars" Orientation="Horizontal">
               <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
               <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
               <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Margin="0,0,2,0" Fill="White"/>
               <Rectangle Width="2" Height="3" RadiusX="1" RadiusY="1" Fill="White"/>
+            </StackPanel>
             </StackPanel>
             <StackPanel x:Name="Controls" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,2,0" Opacity="0" IsHitTestVisible="False">
               <Button AutomationProperties.Name="Anterior" Padding="8,0" Click="OnMediaPrevious"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE892;"/></Button>
@@ -84,6 +89,7 @@
           </DockPanel>
         </Button>
       </DockPanel>
+      </Grid>
     </Border>
   </local:Middle>
   </Grid>

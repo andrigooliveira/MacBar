@@ -40,7 +40,7 @@ public sealed class HitRow : Border
         Select(false);
     }
 
-    static string? Glyph(HitKind kind) => kind switch { HitKind.Answer => "\uE8EF", HitKind.Setting => "\uE713", HitKind.Web => "\uE774", _ => null };
+    static string? Glyph(HitKind kind) => kind switch { HitKind.Answer => "\uE8EF", HitKind.Timer => "\uE916", HitKind.Setting => "\uE713", HitKind.Web => "\uE774", _ => null };
 
     static async void LoadIcon(Image image, Hit hit)
     {

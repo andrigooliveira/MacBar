@@ -92,6 +92,25 @@ public sealed class NowPlaying
         catch (Exception e) when (e is COMException or NotSupportedException or IOException) { return null; }
     }
 
+    /// <summary>Em segundos. null quando o player nao informa a duracao.</summary>
+    public async Task<(double Position, double Length, bool CanSeek)?> Time()
+    {
+        try
+        {
+            if (await Session() is not { } s || s.GetTimelineProperties() is not { } t || s.GetPlaybackInfo() is not { } info) return null;
+            var length = (t.EndTime - t.StartTime).TotalSeconds;
+            if (length < 1) return null;
+            var position = (t.Position - t.StartTime).TotalSeconds;
+            // O player so conta onde esta de vez em quando: o resto e o tempo que passou.
+            var since = (DateTimeOffset.Now - t.LastUpdatedTime).TotalSeconds;
+            if (info.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing && since > 0 && since < 86400) position += since * (info.PlaybackRate ?? 1);
+            return (Math.Clamp(position, 0, length), length, info.Controls.IsPlaybackPositionEnabled);
+        }
+        catch (COMException) { return null; }
+    }
+
+    public Task Seek(double seconds) => Do(s => s.TryChangePlaybackPositionAsync((s.GetTimelineProperties().StartTime + TimeSpan.FromSeconds(seconds)).Ticks).AsTask());
+
     public Task PlayPause() => Do(s => s.TryTogglePlayPauseAsync().AsTask());
     public Task Next() => Do(s => s.TrySkipNextAsync().AsTask());
     public Task Previous() => Do(s => s.TrySkipPreviousAsync().AsTask());

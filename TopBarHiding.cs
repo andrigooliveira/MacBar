@@ -50,7 +50,7 @@ public partial class TopBar
         var inside = c.X >= m.Left && c.X < m.Right && c.Y >= m.Top;
         if (_wanted)
         {
-            if (inside && c.Y < _slot.Bottom + 4 || InUse) _awaySince = 0;
+            if (inside && c.Y < _slot.Bottom + 4 || InUse || now < _callUntil) _awaySince = 0;
             else if (_awaySince == 0) _awaySince = now;
             else if (now - _awaySince >= LeaveTime) Reveal(false);
             return;

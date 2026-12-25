@@ -14,6 +14,9 @@ public record PairedDevice(string Name, Guid Container, bool Connected, string G
         Major = "System.Devices.Aep.Bluetooth.Cod.Major", Minor = "System.Devices.Aep.Bluetooth.Cod.Minor",
         NodeContainer = "System.Devices.ContainerId", BatteryLevel = "{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
 
+    /// <summary>Fone, caixa de som ou controle de jogo.</summary>
+    public bool Entertains => Glyph is "\uE7F5" or "\uE7F6" or "\uE7FC";
+
     /// <summary>Os pareados, com os conectados primeiro.</summary>
     public static async Task<List<PairedDevice>> All()
     {

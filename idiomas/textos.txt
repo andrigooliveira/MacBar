@@ -566,3 +566,30 @@ Onde instalar o MacBar | Where to install MacBar | Dónde instalar MacBar | Où 
 
 # Nomes que o app dá quando o Windows não dá
 Explorador de Arquivos | File Explorer | Explorador de archivos | Explorateur de fichiers | 文件资源管理器 | エクスプローラー | Проводник
+
+# Ilha: avisos, timer e microfone
+Pausa | Break | Descanso | Pause | 休息 | 休憩 | Перерыв
+Foco | Focus | Concentración | Concentration | 专注 | 集中 | Фокус
+Timer | Timer | Temporizador | Minuteur | 计时器 | タイマー | Таймер
+Pausado | Paused | En pausa | En pause | 已暂停 | 一時停止中 | На паузе
+Começar pomodoro | Start Pomodoro | Iniciar pomodoro | Lancer un pomodoro | 开始番茄钟 | ポモドーロを開始 | Начать помодоро
+{0} min de foco e {1} de pausa, em ciclos | {0} min of focus and {1} of break, in cycles | {0} min de concentración y {1} de descanso, en ciclos | {0} min de concentration et {1} de pause, en cycles | 专注 {0} 分钟，休息 {1} 分钟，循环进行 | 集中 {0} 分と休憩 {1} 分を繰り返し | {0} мин работы и {1} мин отдыха, по кругу
+Começar timer de {0} | Start a {0} timer | Iniciar temporizador de {0} | Lancer un minuteur de {0} | 开始 {0} 计时 | {0} のタイマーを開始 | Запустить таймер на {0}
+Conta na ilha e avisa no fim | Counts down in the island and alerts you at the end | Cuenta en la isla y avisa al final | Décompte dans l'îlot et vous prévient à la fin | 在灵动岛中倒计时，结束时提醒 | アイランドでカウントし、終了時に通知 | Идёт на островке и сообщает об окончании
+Cancelar o timer | Cancel the timer | Cancelar el temporizador | Annuler le minuteur | 取消计时器 | タイマーをキャンセル | Отменить таймер
+Pausar ou continuar o timer | Pause or resume the timer | Pausar o reanudar el temporizador | Suspendre ou reprendre le minuteur | 暂停或继续计时器 | タイマーを一時停止または再開 | Приостановить или продолжить таймер
+Faltam {0} | {0} left | Quedan {0} | Reste {0} | 剩余 {0} | 残り {0} | Осталось {0}
+Mudo | Muted | Silencio | Muet | 静音 | ミュート | Без звука
+Carregando | Charging | Cargando | En charge | 正在充电 | 充電中 | Зарядка
+Na bateria | On battery | Con batería | Sur batterie | 使用电池 | バッテリー使用中 | От батареи
+Bateria fraca | Low battery | Batería baja | Batterie faible | 电量不足 | バッテリー残量低下 | Низкий заряд
+Desconectado | Disconnected | Desconectado | Déconnecté | 已断开 | 切断済み | Отключено
+O tempo acabou | Time's up | Se acabó el tiempo | Temps écoulé | 时间到 | 時間です | Время вышло
+Hora da pausa | Time for a break | Hora de descansar | C'est la pause | 该休息了 | 休憩の時間です | Пора отдохнуть
+Hora do foco | Time to focus | Hora de concentrarse | Place à la concentration | 该专注了 | 集中の時間です | Пора за работу
+Usando o microfone | Using the microphone | Usando el micrófono | Utilise le micro | 正在使用麦克风 | マイクを使用中 | Использует микрофон
+{0} está usando o microfone | {0} is using the microphone | {0} está usando el micrófono | {0} utilise le micro | {0} 正在使用麦克风 | {0} がマイクを使用中 | {0} использует микрофон
+Tempo da música | Song position | Tiempo de la canción | Position dans le morceau | 歌曲进度 | 再生位置 | Позиция в песне
+Também na ilha | Also in the island | También en la isla | Aussi dans l'îlot | 灵动岛的其他内容 | アイランドのその他の表示 | Также на островке
+Avisos de volume, bateria e fones | Volume, battery and headphone alerts | Avisos de volumen, batería y auriculares | Alertes de volume, de batterie et de casque | 音量、电池和耳机提醒 | 音量、バッテリー、ヘッドホンの通知 | Уведомления о громкости, заряде и наушниках
+Programa que usa o microfone | App using the microphone | Aplicación que usa el micrófono | Application qui utilise le micro | 正在使用麦克风的应用 | マイクを使用中のアプリ | Приложение, использующее микрофон

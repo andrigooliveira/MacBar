@@ -8,7 +8,7 @@ using Microsoft.CSharp.RuntimeBinder;
 
 namespace MacBar;
 
-public enum HitKind { Answer, App, Setting, File, Web }
+public enum HitKind { Answer, Timer, App, Setting, File, Web }
 
 /// <param name="Key">O que abrir: identificador do programa, caminho, endereco ou, em uma conta, o resultado.</param>
 public record Hit(HitKind Kind, string Key, string Name, string Detail);
@@ -85,10 +85,11 @@ public static class Finder
 
     public static void Open(Hit hit)
     {
-        if (hit.Kind is not (HitKind.Answer or HitKind.Web)) Remember(hit);
+        if (hit.Kind is not (HitKind.Answer or HitKind.Timer or HitKind.Web)) Remember(hit);
         switch (hit.Kind)
         {
             case HitKind.App: new DockItem(hit.Key, hit.Name).Launch(); break;
+            case HitKind.Timer: Countdown.Run(hit.Key); break;
             case HitKind.Setting: Ui.Run("ms-settings:" + hit.Key); break;
             case HitKind.File or HitKind.Web: Ui.Run(hit.Key); break;
             case HitKind.Answer:
@@ -186,6 +187,7 @@ public static class Finder
         var hits = new List<Hit>();
         if (Calculator.Solve(text) is { } value)
             hits.Add(new(HitKind.Answer, value.ToString("0.##########", Lang.Culture), value.ToString("#,0.##########", Lang.Culture), Tr("Enter copia o resultado")));
+        hits.AddRange(Countdown.Hits(text));
         var used = Recents.Select(r => r.Key).ToHashSet();
         hits.AddRange(_apps.Select(a => (a.Hit, Score: Score(a.Plain, query) - (used.Contains(a.Hit.Key) ? 0.5 : 0) + (IsUninstaller(a.Plain) ? 5 : 0)))
             .Where(a => a.Score < 50).OrderBy(a => a.Score).ThenBy(a => a.Hit.Name.Length).Take(6).Select(a => a.Hit));

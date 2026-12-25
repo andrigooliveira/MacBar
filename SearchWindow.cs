@@ -77,6 +77,7 @@ public sealed class HitList
         {
             var quick = Finder.Quick(_query);
             Group(Tr("Resultado"), quick.Where(h => h.Kind == HitKind.Answer));
+            Group(Tr("Timer"), quick.Where(h => h.Kind == HitKind.Timer));
             Group(Tr("Aplicativos"), quick.Where(h => h.Kind == HitKind.App));
             Group(Tr("Ajustes"), quick.Where(h => h.Kind == HitKind.Setting));
             Group(Tr("Arquivos"), _files);

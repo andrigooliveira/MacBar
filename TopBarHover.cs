@@ -25,7 +25,7 @@ public partial class TopBar
 
     void WatchIsland(Native.POINT c, bool pressed, long now)
     {
-        var over = _islandOn && _fits && Shown && Inside(ScreenBox(Island), c);
+        var over = HasPanel && _fits && Shown && Inside(ScreenBox(Island), c);
         if (_peeked is { } panel)
         {
             _overSince = 0;
@@ -55,13 +55,14 @@ public partial class TopBar
     void Peek()
     {
         _overSince = _outSince = 0;
-        var panel = _peeked = _flyout = new Flyout(MediaButton, MediaPanel(), Tr("Tocando agora"), Island) { ShowActivated = false }; // quem esta digitando nao perde o foco
+        var panel = _peeked = _flyout = new Flyout(MediaButton, IslandPanel(), Tr("Tocando agora"), Island) { ShowActivated = false }; // quem esta digitando nao perde o foco
         panel.Closed += (_, _) => { if (_peeked == panel) _peeked = null; };
         panel.Show();
     }
 
     void OnMedia(object s, RoutedEventArgs e)
     {
+        if (!HasPanel) return;
         if (_peeked is { } panel)
         {
             _peeked = null; // de agora em diante so um clique fecha
@@ -69,6 +70,6 @@ public partial class TopBar
             return;
         }
         _dismissed = true;
-        Toggle(MediaButton, MediaPanel, Tr("Tocando agora"), Island);
+        Toggle(MediaButton, IslandPanel, Tr("Tocando agora"), Island);
     }
 }

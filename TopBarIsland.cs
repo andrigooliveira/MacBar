@@ -100,6 +100,8 @@ public partial class TopBar
         Island.Height = height;
         Island.CornerRadius = new CornerRadius(height / 2);
         SourceBox.Height = Math.Min(18, height - 6); // na barra mais baixa o icone encolhe junto
+        _idle.Fit(SourceBox.Height);
+        _notice.Fit(SourceBox.Height);
         Island.Margin = new Thickness(0, 0, 0, Math.Max(0, (Row.Height - height) / 2));
     }
 
@@ -122,24 +124,24 @@ public partial class TopBar
 
     void OpenIsland(bool open)
     {
-        Bars.IsHitTestVisible = !open;
+        AtRest.IsHitTestVisible = !open;
         Controls.IsHitTestVisible = open;
-        Fade(Bars, open ? 0 : 1);
+        Fade(AtRest, open ? 0 : 1);
         Fade(Controls, open ? 1 : 0);
+        OpenIdle(open);
     }
 
     void ShowTrack()
     {
         var wanted = Settings.Current.BarMedia;
-        if (_track is null && _islandOn && wanted) // entre uma musica e outra o player fica um instante sem titulo
+        if (_track is null && _musicOn && wanted) // entre uma musica e outra o player fica um instante sem titulo
         {
             if (_silentSince == 0) _silentSince = Environment.TickCount64;
             if (Environment.TickCount64 - _silentSince < 1500) return;
         }
         if (_track is not null) _silentSince = 0;
         var on = wanted && _track is not null;
-        var appears = on && !_islandOn;
-        _islandOn = on;
+        _musicOn = on;
         if (_track is { } t && on)
         {
             FitTitle();
@@ -147,17 +149,17 @@ public partial class TopBar
             MediaIcon.Text = t.Playing ? "\uE769" : "\uE768";
             ShowSource(t.Source);
         }
-        Stage.Visibility = on && _fits ? Visibility.Visible : Visibility.Hidden; // sem recolher: a largura dela e a medida do espaco
-        if (appears)
-        {
-            ShapeIsland();
-            PlaceIsland();
-            var grow = new ScaleTransform(1, 1);
-            Island.RenderTransform = grow;
-            grow.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.5, 1, TimeSpan.FromMilliseconds(320)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 }, FillBehavior = FillBehavior.Stop });
-            Island.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)) { FillBehavior = FillBehavior.Stop });
-        }
-        RunBars();
+        ShowIsland();
+    }
+
+    void Appear()
+    {
+        ShapeIsland();
+        PlaceIsland();
+        var grow = new ScaleTransform(1, 1);
+        Island.RenderTransform = grow;
+        grow.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.5, 1, TimeSpan.FromMilliseconds(320)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 }, FillBehavior = FillBehavior.Stop });
+        Island.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)) { FillBehavior = FillBehavior.Stop });
     }
 
     async void ShowSource(string source)
@@ -173,7 +175,7 @@ public partial class TopBar
     /// <summary>So ha movimento com musica tocando e a barra a vista.</summary>
     void RunBars()
     {
-        var seen = _islandOn && _fits && Shown;
+        var seen = _musicOn && _fits && Shown;
         var run = seen && (_track?.Playing == true || _level > 0.02);
         if (run == _beatTimer.IsEnabled) return;
         if (run) { _beatTimer.Start(); return; }

@@ -52,6 +52,7 @@ public partial class TopBar : Window
         _edgeTimer.Tick += (_, _) => WatchTop();
         InitIsland();
         InitHover();
+        InitMore();
         InitTray();
     }
 
@@ -236,6 +237,7 @@ public partial class TopBar : Window
         ControlButton.Visibility = If(s.ShowControlCenter);
         FitTitle();
         ShowTrack();
+        WatchBluetooth(s.IslandNotices);
         BatteryButton.Visibility = If(s.BarBattery && SystemStatus.Battery() is not null);
         UpdateVolume();
         UpdateClock();
@@ -287,6 +289,7 @@ public partial class TopBar : Window
     void UpdateStatus()
     {
         UpdateClock();
+        AudioVolume.Watch();
         UpdateVolume();
         if (_seconds++ % 3 != 0) return; // rede, bateria e midia mudam devagar
 
@@ -295,6 +298,7 @@ public partial class TopBar : Window
         NetworkIcon.Opacity = net.Kind == NetworkKind.None ? 0.35 : 1;
 
         var battery = SystemStatus.Battery();
+        NoticeBattery(battery);
         BatteryButton.Visibility = If(battery is not null && Settings.Current.BarBattery);
         if (battery is { } b)
         {
@@ -304,6 +308,7 @@ public partial class TopBar : Window
             BatteryBolt.Visibility = b.Charging ? Visibility.Visible : Visibility.Collapsed;
         }
         UpdateMedia();
+        UpdateMic();
     }
 
     void UpdateVolume()
@@ -312,6 +317,7 @@ public partial class TopBar : Window
         VolumeButton.Visibility = If(v is not null && Settings.Current.BarVolume);
         if (v is not { } x) return;
         VolumeIcon.Text = VolumeSlider.Icon(x.Level, x.Muted);
+        NoticeVolume(x);
     }
 
     async void UpdateMedia()
@@ -468,8 +474,10 @@ public partial class TopBar : Window
         var text = new StackPanel { Width = 210, VerticalAlignment = VerticalAlignment.Center, Children = { title, artist } };
         Button prev = RoundButton("\uE892", Tr("Anterior")), play = RoundButton("\uE768", Tr("Tocar ou pausar")), next = RoundButton("\uE893", Tr("Próxima"));
 
+        var progress = new MediaProgress(_media);
         async void Fill(bool withCover)
         {
+            progress.Sync();
             if (await _media.Get() is { } t)
             {
                 withCover |= title.Text != t.Title;
@@ -498,6 +506,7 @@ public partial class TopBar : Window
             Children =
             {
                 new StackPanel { Orientation = Orientation.Horizontal, Children = { new Grid { Children = { cover, source } }, text } },
+                progress,
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 8, 0, 0), Children = { prev, play, next } }
             }
         };
@@ -546,6 +555,7 @@ public partial class TopBar : Window
         _beatTimer.Stop();
         _hoverTimer.Stop();
         DropMeter();
+        StopMore();
         TrayHost.Stop();
         Settings.Changed -= ApplySettings;
         AudioVolume.Changed -= UpdateVolume;

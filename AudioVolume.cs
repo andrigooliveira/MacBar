@@ -29,7 +29,9 @@ public static partial class AudioVolume
     [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IAudioEndpointVolume
     {
-        void RegisterControlChangeNotify(); void UnregisterControlChangeNotify(); void GetChannelCount(); void SetMasterVolumeLevel();
+        [PreserveSig] int RegisterControlChangeNotify(IAudioEndpointVolumeCallback callback);
+        [PreserveSig] int UnregisterControlChangeNotify(IAudioEndpointVolumeCallback callback);
+        void GetChannelCount(); void SetMasterVolumeLevel();
         [PreserveSig] int SetMasterVolumeLevelScalar(float level, IntPtr context);
         void GetMasterVolumeLevel();
         [PreserveSig] int GetMasterVolumeLevelScalar(out float level);
