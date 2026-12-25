@@ -47,6 +47,8 @@ public readonly record struct Hotkey(uint Modifiers, uint Key)
     {
         if (key == 0x20) return Tr("Espaço");
         if (key == 0x13) return "Pause";
+        // Pontuacao e acentos: o simbolo da tecla, porque o Windows chama algumas de "GRAVE". O bit alto so avisa que e um acento.
+        if (key is >= 0xBA and <= 0xE2 && (char)MapVirtualKeyW(key, 2) is > ' ' and var symbol) return symbol.ToString();
         var extended = key is (>= 0x21 and <= 0x2E) or 0x5D or 0x6F; // setas, Home, Insert...
         var name = new StringBuilder(64);
         return GetKeyNameTextW((int)(MapVirtualKeyW(key, 0) << 16) | (extended ? 1 << 24 : 0), name, name.Capacity) > 0 ? name.ToString() : KeyInterop.KeyFromVirtualKey((int)key).ToString();

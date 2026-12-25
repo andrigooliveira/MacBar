@@ -58,6 +58,14 @@ O instalador fica em `instalador/`, usa o .NET Framework que já vem no Windows 
 | `MacBar.exe --update` | Atualiza sem abrir o app |
 | `MacBar.exe --restore` | Só devolve a barra, se ela tiver ficado escondida |
 
+## Documentação
+
+- [Guia de uso](docs/GUIA.md): cada parte do app, ajustes, atalhos e problemas comuns
+- [Design](docs/DESIGN.md): princípios, cores, peças e textos
+- [Arquitetura](docs/ARQUITETURA.md): como funciona por dentro
+- [Manutenção](docs/MANUTENCAO.md): compilar, traduzir e publicar
+- [Histórico](CHANGELOG.md): o que mudou em cada versão
+
 ## Traduções
 
 Os textos ficam em `idiomas/textos.txt`: uma linha por texto e uma coluna por língua. Achou uma tradução estranha? Corrija ali e mande um pull request.
