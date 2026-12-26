@@ -27,6 +27,9 @@ public static partial class FileManager
     /// <summary>O nome do programa que aquele icone abre: o lugar e do Explorador, mas quem atende pode ser o MacFiles.</summary>
     public static string NameOf(string key, string name) => IsExplorer(key) && MacFiles is not null ? "MacFiles" : name;
 
+    /// <summary>O programa de quem e o icone: no lugar do Explorador, o MacFiles.</summary>
+    public static (string Key, string? Name) Behind(string key, string? name) => IsExplorer(key) && MacFiles is { } app ? (app, "MacFiles") : (key, name);
+
     /// <summary>O nome de quem e dono da janela. A Lixeira, por exemplo, continua sendo do Explorer.</summary>
     public static string NameOf(IntPtr window, string key, string name) =>
         window != IntPtr.Zero && IsExplorer(key) && StandsIn(Native.ProcessOf(window).Exe) ? "MacFiles" : name;

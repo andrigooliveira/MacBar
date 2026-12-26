@@ -54,7 +54,9 @@ public static class IconChoices
             if (choice.Icon == "") return (IconSource.Original, null);
             if (IconPack.Exact(choice.Icon) is { } icon) return (IconSource.Pack, icon); // apagado da pasta: volta ao automatico
         }
-        return (IconSource.Auto, Settings.Current.IconPack ? IconMatch.Find(key, name) : null);
+        if (!Settings.Current.IconPack) return (IconSource.Auto, null);
+        var (owner, title) = FileManager.Behind(key, name);
+        return (IconSource.Auto, IconMatch.Find(owner, title));
     }
 
     /// <summary>null se for para usar o icone do proprio programa.</summary>

@@ -24,6 +24,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     public string Name { get; } = name ?? NameOf(key);
     /// <summary>O nome que aparece. O Name e o que fica gravado.</summary>
     public string Shown => FileManager.NameOf(Key, Name);
+    string _shown = FileManager.NameOf(key, name ?? NameOf(key));
     public ImageSource? Icon { get => _icon; private set { _icon = value; Notify(nameof(Icon)); } }
     /// <summary>Iniciar, Lixeira e pastas: nao tem janelas nem podem ser arrastados.</summary>
     public bool IsSpecial => IsFolder || Key is StartKey or TrashKey;
@@ -49,7 +50,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
             _windows = value;
             if (IsRunning) IsLaunching = false;
             Notify(nameof(IsRunning));
-            Notify(nameof(Shown));
+            if (_shown != Shown) { _shown = Shown; Notify(nameof(Shown)); ReloadIcon(); } // o MacFiles entrou ou saiu do lugar do Explorer
             UpdateLook();
         }
     }
@@ -145,7 +146,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
     {
         StartKey => StartIcon(),
         TrashKey => ShellApi.Icon("shell:RecycleBinFolder", 256),
-        _ => ShellApi.Icon(FileOf(key), size)
+        _ => ShellApi.Icon(FileOf(FileManager.Behind(key, name).Key), size)
     };
 
     static DrawingImage StartIcon()

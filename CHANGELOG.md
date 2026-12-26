@@ -2,6 +2,10 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
+## 1.19.1 (25/12/2026)
+
+- Com o MacFiles no lugar do Explorer, a dock mostra o ícone dele. Se você escolheu um ícone para o Explorador, a sua escolha continua valendo.
+
 ## 1.19.0 (25/12/2026)
 
 - Bandeja: arraste os ícones para mudar a ordem. À direita da seta, eles ficam sempre à vista, mesmo com a bandeja recolhida.

@@ -8,7 +8,7 @@ namespace MacBar;
 public static class AppIcons
 {
     const int Size = 128;
-    static readonly ConcurrentDictionary<(string, bool), Task<ImageSource?>> Cache = new();
+    static readonly ConcurrentDictionary<(string, bool, string), Task<ImageSource?>> Cache = new();
 
     static AppIcons()
     {
@@ -20,5 +20,5 @@ public static class AppIcons
         image.Source = await Get(key, name);
 
     public static Task<ImageSource?> Get(string key, string name) =>
-        Cache.GetOrAdd((key, Settings.Current.IconPack), _ => Task.Run(() => IconPack.Fit(DockItem.IconFor(key, name, Size), Size)));
+        Cache.GetOrAdd((key, Settings.Current.IconPack, FileManager.Behind(key, "").Key), _ => Task.Run(() => IconPack.Fit(DockItem.IconFor(key, name, Size), Size)));
 }
