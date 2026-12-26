@@ -126,13 +126,14 @@ public partial class Dock
     {
         Glass.Follow();
         if (!UsesBackdrop || _tucked && Slide.Y >= TuckedY - 0.5) { _backdrop.Conceal(); return; }
-        // Recuo minimo para o canto do Windows (8 px) caber inteiro no canto arredondado da prateleira.
-        var inset = Math.Max(1, (Math.Min(Settings.Current.CornerRadius, Shelf.Height / 2) * _size - 8) * 0.293 + 0.5);
+        var corner = Shelf.CornerRadius.TopLeft * _size;
+        var inset = _backdrop.Inset(corner, _size);
         var (m, scale) = Area;
         var width = Shelf.ActualWidth * _size - 2 * inset;
         if (width <= 0) return;
         var left = m.Left + (ShelfLeft + Slide.X + inset) * scale;
         var top = m.Bottom - (Shelf.Height * _size + Gap - Slide.Y - inset) * scale;
-        _backdrop.Place((int)Math.Round(left), (int)Math.Round(top), (int)Math.Round(width * scale), (int)Math.Round((Shelf.Height * _size - 2 * inset) * scale));
+        _backdrop.Place((int)Math.Round(left), (int)Math.Round(top), (int)Math.Round(width * scale), (int)Math.Round((Shelf.Height * _size - 2 * inset) * scale),
+            Math.Max(0, corner - inset) * scale);
     }
 }

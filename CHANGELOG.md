@@ -2,6 +2,10 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
+## 1.20.1 (26/12/2026)
+
+- Dock: o desfoque agora segue a mesma curva do contorno, em qualquer arredondamento. Antes sobrava uma segunda linha por dentro, com o canto diferente.
+
 ## 1.20.0 (26/12/2026)
 
 - Pastas da dock: os programas usam os mesmos ícones da dock, e o botão direito neles troca o ícone.

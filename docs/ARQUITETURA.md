@@ -108,7 +108,7 @@ Classes grandes são divididas em vários arquivos (`partial`): `Dock`, `TopBar`
 | `MissionControl`, `MissionLayout` | Mission Control |
 | `TaskbarController` | Barra do Windows |
 | `WindowGenie`, `GenieCapture`, `GenieImage`, `GeniePainter`, `GenieWindow`, `GenieNative` | Efeito gênio |
-| `GlassPane`, `GlassEye`, `GlassBlur`, `GlassEffect`, `Glass.hlsl`, `Backdrop`, `Blur` | Liquid Glass e desfoque |
+| `GlassPane`, `GlassEye`, `GlassBlur`, `GlassEffect`, `Glass.hlsl`, `Backdrop`, `BackdropGlass`, `Blur` | Liquid Glass e desfoque |
 | `Native*`, `ShellApi` | Chamadas ao Windows |
 
 **Ícones dos programas**
