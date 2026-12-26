@@ -277,7 +277,7 @@ public partial class TopBar : Window
         _active = h;
         _activeKey = key;
         if (!_names.TryGetValue(key, out var name)) _names[key] = name = DockItem.NameOf(key);
-        AppName.Text = name;
+        AppName.Text = FileManager.NameOf(h, key, name);
     }
 
     List<IntPtr> ActiveWindows()
@@ -285,7 +285,8 @@ public partial class TopBar : Window
         var list = new List<IntPtr>();
         Native.EnumWindows((h, _) =>
         {
-            if (Native.IsAppWindow(h) && DockItem.KeyOf(h).Equals(_activeKey, StringComparison.OrdinalIgnoreCase)) list.Add(h);
+            if (Native.IsAppWindow(h) && DockItem.KeyOf(h).Equals(_activeKey, StringComparison.OrdinalIgnoreCase)
+                && FileManager.NameOf(h, _activeKey, "") == FileManager.NameOf(_active, _activeKey, "")) list.Add(h); // o menu do MacFiles nao mexe nas do Explorer
             return true;
         }, IntPtr.Zero);
         return list;

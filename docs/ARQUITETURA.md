@@ -92,7 +92,7 @@ Classes grandes são divididas em vários arquivos (`partial`): `Dock`, `TopBar`
 | `TopBar`, `TopBarLook`, `TopBarHiding` | A barra, a aparência e o recolhimento |
 | `TopBarIsland`, `TopBarHover`, `IslandFace`, `IslandMore`, `Countdown` | A ilha, seus avisos e o timer |
 | `NowPlaying`, `MediaSource`, `MediaProgress`, `MicUse` | Música em uso e microfone |
-| `TopBarTray`, `TrayHost` | Bandeja do sistema |
+| `TopBarTray`, `TrayShelf`, `TrayHost` | Bandeja do sistema: arraste, ordem e leitura dos ícones |
 | `MenuStrip` | Convivência com os menus da Adobe |
 | `ControlPanel`, `SoundPanel`, `WifiPanel`, `BluetoothPanel`, `NotificationsPanel` | Painéis |
 | `AudioVolume`, `AudioMixer`, `AudioLevel`, `AudioWatch`, `AudioBluetooth` | Som |

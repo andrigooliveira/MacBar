@@ -2,6 +2,12 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
+## 1.19.0 (25/12/2026)
+
+- Bandeja: arraste os ícones para mudar a ordem. À direita da seta, eles ficam sempre à vista, mesmo com a bandeja recolhida.
+- Pack de ícones: LanDrop, MacBar, MacFiles e MacSnap.
+- As janelas do MacFiles aparecem com o nome dele na barra e na dock, e não como Windows Explorer.
+
 ## 1.18.0 (25/12/2026)
 
 - Ajustes: seção Atalhos, com todas as teclas de cada tela, e entrada para ela no menu da barra.

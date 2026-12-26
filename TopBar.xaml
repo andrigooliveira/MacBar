@@ -2,7 +2,23 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:MacBar"
         Title="MacBar" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
         Topmost="True" AllowsTransparency="True" Background="Transparent" MouseRightButtonUp="OnBarMenu" Foreground="{DynamicResource Fg}" FontFamily="Segoe UI Variable Text" FontSize="13">
-  <Window.Resources><Style TargetType="Button" BasedOn="{StaticResource BarButton}"><Setter Property="Padding" Value="{DynamicResource ItemPadding}"/></Style></Window.Resources>
+  <Window.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource BarButton}"><Setter Property="Padding" Value="{DynamicResource ItemPadding}"/></Style>
+    <Style x:Key="TrayIcons" TargetType="ItemsControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter.Value></Setter>
+      <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding Visibility}"/><Setter Property="Opacity" Value="{Binding Opacity}"/></Style></Setter.Value></Setter>
+      <Setter Property="ItemTemplate">
+        <Setter.Value>
+          <DataTemplate>
+            <Border Background="#01000000" Padding="{DynamicResource SmallPadding}" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+              <Image Source="{Binding Image}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Border>
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
   <Grid>
   <local:GlassPane x:Name="Glass" Role="Bar" Corner="0"/>
   <DockPanel x:Name="Row" LastChildFill="False" VerticalAlignment="Bottom">
@@ -39,18 +55,9 @@
         <Border Width="1.5" Height="4" Background="{DynamicResource Dim}" Margin="1,0,0,0"/>
       </StackPanel>
     </Button>
-    <ItemsControl x:Name="TrayRow" DockPanel.Dock="Right" Focusable="False" AutomationProperties.Name="Ícones da bandeja">
-      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-      <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding Visibility}"/></Style></ItemsControl.ItemContainerStyle>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <Border Background="#01000000" Padding="{DynamicResource SmallPadding}" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
-            <Image Source="{Binding Image}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <ItemsControl x:Name="KeptRow" DockPanel.Dock="Right" Style="{StaticResource TrayIcons}" AutomationProperties.Name="Ícones da bandeja"/>
     <Button x:Name="TrayButton" DockPanel.Dock="Right" AutomationProperties.Name="Recolher ou mostrar a bandeja" Click="OnTray"><TextBlock x:Name="TrayArrow" Style="{StaticResource Glyph}" FontSize="10"/></Button>
+    <ItemsControl x:Name="TrayRow" DockPanel.Dock="Right" Style="{StaticResource TrayIcons}" AutomationProperties.Name="Ícones da bandeja"/>
   </DockPanel>
   <local:Middle x:Name="Stage" VerticalAlignment="Bottom">
     <Border x:Name="Island" Background="{DynamicResource IslandBrush}" VerticalAlignment="Bottom" UseLayoutRounding="True" RenderTransformOrigin="0.5,0.5">
@@ -91,5 +98,6 @@
       </Grid>
     </Border>
   </local:Middle>
+  <Image x:Name="Carried" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
   </Grid>
 </Window>

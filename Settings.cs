@@ -30,6 +30,7 @@ public sealed partial class Settings : INotifyPropertyChanged
     bool _hideInFullscreen = true, _showSeconds, _showMediaTitle = true, _showTray = true, _showSearch = true, _showBluetooth = true, _showControlCenter = true, _mergeAppMenus = true, _trayExpanded = true, _checkUpdates = true, _hideBar;
     string _searchHotkey = "3,32"; // Ctrl+Alt+Espaco
     string _missionHotkey = "8,114"; // Win+F3: no Mac e F3
+    string[] _trayOrder = [], _trayKept = [];
     DispatcherTimer? _save;
     bool _loaded;
 
@@ -50,6 +51,9 @@ public sealed partial class Settings : INotifyPropertyChanged
     public bool ShowControlCenter { get => _showControlCenter; set => Set(ref _showControlCenter, value); }
     public bool MergeAppMenus { get => _mergeAppMenus; set => Set(ref _mergeAppMenus, value); }
     public bool TrayExpanded { get => _trayExpanded; set => Set(ref _trayExpanded, value); }
+    /// <summary>Os icones da bandeja, em ordem, e quais ficam sempre a vista. Ver TrayShelf.</summary>
+    public string[] TrayOrder { get => _trayOrder; set => Set(ref _trayOrder, value ?? []); }
+    public string[] TrayKept { get => _trayKept; set => Set(ref _trayKept, value ?? []); }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

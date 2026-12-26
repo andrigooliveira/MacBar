@@ -22,6 +22,8 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
 
     public string Key { get; } = key;
     public string Name { get; } = name ?? NameOf(key);
+    /// <summary>O nome que aparece. O Name e o que fica gravado.</summary>
+    public string Shown => FileManager.NameOf(Key, Name);
     public ImageSource? Icon { get => _icon; private set { _icon = value; Notify(nameof(Icon)); } }
     /// <summary>Iniciar, Lixeira e pastas: nao tem janelas nem podem ser arrastados.</summary>
     public bool IsSpecial => IsFolder || Key is StartKey or TrashKey;
@@ -47,6 +49,7 @@ public sealed partial class DockItem(string key, string? name = null) : INotifyP
             _windows = value;
             if (IsRunning) IsLaunching = false;
             Notify(nameof(IsRunning));
+            Notify(nameof(Shown));
             UpdateLook();
         }
     }

@@ -14,6 +14,8 @@ public sealed class TrayIcon(IntPtr window, uint id, Guid guid) : INotifyPropert
     public IntPtr Window { get; set; } = window;
     public uint Id { get; set; } = id;
     public Guid Guid { get; } = guid;
+    /// <summary>Reconhece o icone depois de o app ou o Windows reiniciar.</summary>
+    public required string Key { get; init; }
     public uint Callback { get; set; }
     public uint Version { get; set; }
     /// <summary>Quantas vezes pedimos a este app que repetisse o anuncio.</summary>
@@ -21,6 +23,9 @@ public sealed class TrayIcon(IntPtr window, uint id, Guid guid) : INotifyPropert
     public bool Hidden { get; set; }
     public BitmapSource? Image { get; set; }
     public string? Tip { get; set; }
+    /// <summary>Sendo arrastado: o lugar dele fica vazio.</summary>
+    public bool Carried { get; set; }
+    public double Opacity => Carried ? 0 : 1;
     public Visibility Visibility => Image is null || Hidden ? Visibility.Collapsed : Visibility.Visible;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -261,7 +266,7 @@ public static class TrayHost
         if (icon is null)
         {
             if (n.Message == NIM_SETVERSION) return;
-            Icons.Add(icon = new TrayIcon(n.Window, n.Id, n.Guid));
+            Icons.Add(icon = new TrayIcon(n.Window, n.Id, n.Guid) { Key = KeyFor(n) });
         }
         if (n.Message == NIM_SETVERSION) { icon.Version = n.Version; return; }
         icon.Window = n.Window;
@@ -271,6 +276,20 @@ public static class TrayHost
         if ((n.Flags & NIF_TIP) != 0) icon.Tip = n.Tip == "" ? null : n.Tip;
         if ((n.Flags & NIF_STATE) != 0) icon.Hidden = n.Hidden;
         icon.Refresh();
+    }
+
+    /// <summary>
+    /// O nome do executavel, sem a pasta, que em muitos apps muda a cada versao. O numero do icone tambem muda em alguns,
+    /// entao o segundo do mesmo app se distingue pela vez em que chegou.
+    /// </summary>
+    static string KeyFor(Notice n)
+    {
+        if (n.Guid != Guid.Empty) return n.Guid.ToString();
+        GetWindowThreadProcessId(n.Window, out var pid);
+        var name = System.IO.Path.GetFileName(Native.ExeOf(pid)).ToLowerInvariant();
+        var key = name;
+        for (var turn = 2; Icons.Any(i => i.Key == key); turn++) key = $"{name}|{turn}";
+        return key;
     }
 
     /// <summary>Tira os icones de apps que fecharam sem avisar.</summary>

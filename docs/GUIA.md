@@ -20,6 +20,8 @@ A dock pode sumir só quando uma janela encosta nela, sempre ou nunca.
 - **Centro:** a ilha.
 - **Direita:** bandeja, bateria, volume, Bluetooth, rede, busca, central de ações e relógio.
 
+A seta recolhe os ícones da bandeja que estão antes dela. Arraste um ícone para mudar a ordem, ou passe-o pela seta para ele ficar sempre à vista.
+
 A roda do mouse sobre o ícone de volume muda o som. O relógio abre o calendário e as notificações. O botão direito na barra leva aos ajustes dela.
 
 Com o Photoshop e outros programas da Adobe, a faixa de menus do programa se junta à barra. Para desligar: **Ajustes > Barra > Juntar com os menus do Photoshop**.
