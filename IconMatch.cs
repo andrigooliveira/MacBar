@@ -95,6 +95,20 @@ public sealed partial record Facts(string Id, string Exe, string? Game, string? 
 
     [GeneratedRegex(@"^\s*([-/]+[\w-]+(=[\w-]+)?\s*)*$")] private static partial Regex SimpleOptions();
 
+    /// <summary>
+    /// O identificador do programa que um arquivo abre, o mesmo da dock, ou null se ele nao for um programa nem um atalho.
+    /// Um atalho que nao da em um programa sozinho (site, jogo da Steam, argumentos proprios) responde por si.
+    /// </summary>
+    public static string? KeyOf(string file)
+    {
+        var kind = Path.GetExtension(file).ToLowerInvariant();
+        if (kind == ".exe") return DockItem.NormalizePath(file);
+        if (kind is not (".lnk" or ".url" or ".appref-ms")) return null;
+        if (kind != ".lnk") return file;
+        var (target, args) = ShellApi.LinkOf(file);
+        return Path.GetExtension(target).Equals(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(target) && IsPlain(target, args) ? PinStore.Unwrap(target, args) : file;
+    }
+
     /// <summary>nome_assinatura!App vira nome.</summary>
     static string PackageOf(string key)
     {

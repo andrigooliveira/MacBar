@@ -2,6 +2,13 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
+## 1.20.0 (26/12/2026)
+
+- Pastas da dock: os programas usam os mesmos ícones da dock, e o botão direito neles troca o ícone.
+- Pastas novas abrem em ordem alfabética, que no leque se lê de cima para baixo. As que já estão na dock mantêm a ordem escolhida.
+- Pack de ícones: 34 genéricos, como Jogos, Livros e Trabalho, para pastas e programas sem ícone. Para receber, use Baixar ícones novos na janela de ícones.
+- "Abrir no Explorador" virou "Abrir pasta".
+
 ## 1.19.1 (25/12/2026)
 
 - Com o MacFiles no lugar do Explorer, a dock mostra o ícone dele. Se você escolheu um ícone para o Explorador, a sua escolha continua valendo.

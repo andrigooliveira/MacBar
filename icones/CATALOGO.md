@@ -1,10 +1,14 @@
 # Catálogo
 
-1.878 ícones. O nome é o do arquivo.
+1.912 ícones. O nome é o do arquivo.
 
 ## Feitos à mão · 111
 
 Access · Adobe Creative Cloud · Adobe Illustrator · Adobe InDesign · Adobe Lightroom · Adobe Photoshop · AIDA64 · AMD Software · Antigravity · ArtCraft · Audacity · Bloco de Notas · Brave · Calculadora · Câmera · Cheat Engine · Claude · Clipchamp · Configurações · CPU-Z · Craft Anything · Delta Force · Discord · DisplayWidget Center · DroidCam · Dropbox · EA · Electron · Epic Games · Excel · Explorador de Arquivos · Fallout 4 Creation Kit · Fallout New Vegas · Ferramenta de Captura · FigCraft · Figma · G.E.C.K. · Game Bar · Gerenciador de Tarefas · Git Bash · GOG Galaxy · Google Chrome · Google Drive · Gravador de Som · Hawk Ops · HWiNFO · Hydra · Icarus · ImageGlass · Kaspersky · LanDrop · Lively Wallpaper · MacBar · MacFiles · MacSnap · Markitdown · Microsoft Edge · Microsoft Store · Mobalytics · MSI Afterburner · MSI Center · Muse · MuseHub · Neovim · Node.js · Notas Autoadesivas · NVIDIA · OBS Studio · OneDrive · OneNote · OpenRGB · Outlook · Overwolf · Painel de Controle · Paint · Path of Building · Path of Exile 2 · pgAdmin 4 · PowerPoint · PowerShell · PrimoDock · QuickLook · Razer Chroma · Razer Synapse · Realtek Audio Console · Redragon · Relógio · Reprodutor Multimídia · RivaTuner · Rogue Tower · Satisfactory · Segurança do Windows · Senhas do Google · SignalRGB · SKlauncher · Spotify · Steam · Terminal · Ubisoft Connect · VelocityX · Visual Studio Installer · Visualizador de Imagens · Vortex · Wand · WhatsApp · Windhawk · WinRAR · Word · Xbox · YouTube · Zed
+
+## Genéricos · 34
+
+3D · Animais · Aplicativos · Arquivos · Arte · Áudio · Casa · Compras · Conversas · Design · Emuladores · Esportes · Estudos · Favoritos · Ferramentas · Filmes · Finanças · Ideias · Internet · Jogos · Launchers · Livros · Mods · Nuvem · Pasta · Podcasts · Privado · Programação · Projetos · Receitas · Saúde · Séries · Trabalho · Viagem
 
 ## Windows · 45
 

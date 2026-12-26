@@ -9,7 +9,7 @@ Para instalar, veja a [apresentação](../README.md#instalar). Na primeira abert
 - **Botão direito** mostra o menu, com fixar e **Trocar Ícone…**.
 - **Arrastar** muda a ordem. **Travar ordem dos ícones** impede mudanças sem querer.
 - **Parar o mouse** em um programa aberto mostra a prévia das janelas; parar em uma prévia abre a visão grande.
-- **Pastas** ficam na ponta, antes da lixeira, e abrem em leque ou grade.
+- **Pastas** ficam na ponta, antes da lixeira, e abrem em leque ou grade, em ordem alfabética ou com os mais recentes primeiro. Dentro delas, o botão direito em um programa troca o ícone dele. Para a própria pasta, há ícones genéricos no pack, como Jogos, Livros e Trabalho.
 - **Número vermelho** é a quantidade de avisos. Ele vem do título da janela, como em "(3) Discord", e da central de notificações do Windows.
 
 A dock pode sumir só quando uma janela encosta nela, sempre ou nunca.

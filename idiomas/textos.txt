@@ -309,6 +309,7 @@ Sem ícone no pack | No icon in the pack | Sin icono en el paquete | Pas d'icôn
 Automático: {0} | Automatic: {0} | Automático: {0} | Automatique : {0} | 自动：{0} | 自動：{0} | Автоматически: {0}
 O arquivo é grande demais. | The file is too large. | El archivo es demasiado grande. | Le fichier est trop volumineux. | 文件太大。 | ファイルが大きすぎます。 | Файл слишком большой.
 O SVG está vazio ou não tem tamanho. | The SVG is empty or has no size. | El SVG está vacío o no tiene tamaño. | Le SVG est vide ou n'a pas de taille. | SVG 为空或没有尺寸。 | SVGが空か、サイズが指定されていません。 | SVG пуст или не имеет размера.
+Genéricos | Generic | Genéricos | Génériques | 通用图标 | 汎用 | Общие значки
 Navegadores | Browsers | Navegadores | Navigateurs | 浏览器 | ブラウザー | Браузеры
 Conversa e redes sociais | Chat and social | Chat y redes sociales | Messagerie et réseaux sociaux | 聊天和社交 | チャットとSNS | Общение и соцсети
 Reuniões e e-mail | Meetings and email | Reuniones y correo | Réunions et e-mail | 会议和邮件 | 会議とメール | Встречи и почта
@@ -597,7 +598,7 @@ Programa que usa o microfone | App using the microphone | Aplicación que usa el
 # Dock: pastas, avisos e monitores
 Escolha uma pasta para a dock | Choose a folder for the dock | Elige una carpeta para el dock | Choisissez un dossier pour le Dock | 选择要放入程序坞的文件夹 | Dockに追加するフォルダーを選択 | Выберите папку для Dock
 Adicionar Pasta… | Add Folder… | Añadir carpeta… | Ajouter un dossier… | 添加文件夹… | フォルダーを追加… | Добавить папку…
-Abrir no Explorador | Open in File Explorer | Abrir en el Explorador | Ouvrir dans l'Explorateur | 在资源管理器中打开 | エクスプローラーで開く | Открыть в Проводнике
+Abrir pasta | Open folder | Abrir carpeta | Ouvrir le dossier | 打开文件夹 | フォルダーを開く | Открыть папку
 Mais {0} no Explorador | {0} more in File Explorer | {0} más en el Explorador | {0} de plus dans l'Explorateur | 资源管理器中还有 {0} 项 | 他 {0} 件をエクスプローラーで表示 | Ещё {0} в Проводнике
 Pasta vazia | Empty folder | Carpeta vacía | Dossier vide | 空文件夹 | 空のフォルダー | Пустая папка
 Não deu para ler esta pasta | This folder could not be read | No se pudo leer esta carpeta | Impossible de lire ce dossier | 无法读取此文件夹 | このフォルダーを読み取れません | Не удалось прочитать папку

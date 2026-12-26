@@ -7,7 +7,7 @@ namespace MacBar;
 public enum StackView { Auto, Fan, Grid }
 public enum StackSort { Recent, Name }
 
-public sealed record DockFolder(string Path, StackView View = StackView.Auto, StackSort Sort = StackSort.Recent);
+public sealed record DockFolder(string Path, StackView View = StackView.Auto, StackSort Sort = StackSort.Name);
 
 /// <summary>As pastas fixadas na dock, em %USERPROFILE%\.macbar\pastas.json.</summary>
 public static class Folders

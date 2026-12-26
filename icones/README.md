@@ -1,6 +1,6 @@
 # Pack de ícones
 
-1.878 ícones de programas com cantos arredondados, para a dock do MacBar. A lista completa, por categoria, está no [catálogo](CATALOGO.md).
+1.912 ícones de programas com cantos arredondados, para a dock do MacBar, e entre eles os genéricos, como Jogos, Livros e Trabalho, para pastas e programas sem ícone. A lista completa, por categoria, está no [catálogo](CATALOGO.md).
 
 ![Alguns ícones do pack](previa.png)
 
@@ -17,7 +17,7 @@ O MacBar liga cada programa ao ícone pelo nome, ignorando versão, acentos e pa
 
 ## Em vetor
 
-A pasta [svg](svg) tem 1.771 deles em SVG de 512 px, prontos para editar no Figma ou no Illustrator. Todos juntos: [MacBar-icones-svg.zip](https://github.com/andrigooliveira/MacBar/releases/download/icones/MacBar-icones-svg.zip).
+A pasta [svg](svg) tem 1.805 deles em SVG de 512 px, prontos para editar no Figma ou no Illustrator. Todos juntos: [MacBar-icones-svg.zip](https://github.com/andrigooliveira/MacBar/releases/download/icones/MacBar-icones-svg.zip).
 
 ## De onde vêm os logos
 

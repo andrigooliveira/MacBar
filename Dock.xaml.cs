@@ -365,7 +365,7 @@ public partial class Dock : Window
         void Add(string icon, string text, Action action) => menu.Add(icon, text, action);
         if (item.IsSpecial)
         {
-            Add("open", item.IsFolder ? Tr("Abrir no Explorador") : Tr("Abrir"), item.Launch);
+            Add("open", item.IsFolder ? Tr("Abrir pasta") : Tr("Abrir"), item.Launch);
             if (item.IsFolder) AddFolderMenu(menu, item);
             if (_trash is { } trash && item == trash.Item) menu.Add("trash", Tr("Esvaziar Lixeira…"), trash.Empty).IsEnabled = trash.HasItems;
             if (item.Key == DockItem.StartKey && Settings.Current.OwnStart) Add("start", Tr("Abrir o Iniciar do Windows"), Ui.StartMenu);

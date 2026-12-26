@@ -11,7 +11,7 @@ using System.Windows.Media.Imaging;
 namespace MacBar;
 
 /// <summary>O conteudo de uma pasta da dock, em leque ou em grade. Fecha ao clicar fora, abrir algo ou apertar Esc.</summary>
-public sealed class FolderStack : Window
+public sealed partial class FolderStack : Window
 {
     sealed record Entry(string Path, string Name, bool IsFolder);
 
@@ -75,7 +75,7 @@ public sealed class FolderStack : Window
         var fan = found is { Count: > 0 } && _trail.Count == 0 && (_folder.View == StackView.Fan || _folder.View == StackView.Auto && found.Count <= most);
         List<(Entry Entry, Image Image)> images = [];
         if (fan) DrawFan(found!, most, images); else DrawGrid(found, images);
-        LoadImages(images, (int)(FanIcon * _area.Scale * 1.25), turn);
+        LoadImages(images, turn);
     }
 
     /// <summary>null quando a pasta nao existe mais ou nao pode ser lida.</summary>
@@ -94,11 +94,12 @@ public sealed class FolderStack : Window
     static string NameOf(FileSystemInfo f) => f.Extension.ToLowerInvariant() is ".lnk" or ".url" ? Path.GetFileNameWithoutExtension(f.Name) : f.Name;
 
     /// <summary>Uma de cada vez, fora da thread da tela: fazer miniatura de foto e video demora.</summary>
-    async void LoadImages(List<(Entry Entry, Image Image)> images, int size, int turn)
+    async void LoadImages(List<(Entry Entry, Image Image)> images, int turn)
     {
+        var size = (int)(FanIcon * _area.Scale * 1.25);
         foreach (var (entry, image) in images)
         {
-            var source = await Task.Run(() => ShellApi.Thumbnail(entry.Path, size));
+            var source = await Task.Run(() => PictureOf(entry, size));
             if (turn != _turn) return;
             image.Source = source;
         }
@@ -115,6 +116,7 @@ public sealed class FolderStack : Window
     void DrawFan(List<Entry> found, int most, List<(Entry, Image)> images)
     {
         var shown = found.Take(most).ToList();
+        if (_folder.Sort == StackSort.Name) shown.Reverse(); // o leque sobe a partir da dock, e a ordem alfabetica se le de cima para baixo
         var left = _area.Bounds.Left / _area.Scale + 8;
         var flip = _centerX - FanLeft < left; // perto da borda esquerda os nomes vao para o outro lado
         var canvas = new Canvas { Width = FanLeft + FanRight, Height = (shown.Count + 1) * Step + 44 }; // a folga de cima e para o nome inclinado
@@ -133,10 +135,11 @@ public sealed class FolderStack : Window
                 icon = circle;
             }
             else images.Add((shown[i], image));
-            var text = last ? found.Count > shown.Count ? Tr("Mais {0} no Explorador", found.Count - shown.Count) : Tr("Abrir no Explorador") : shown[i].Name;
+            var text = last ? found.Count > shown.Count ? Tr("Mais {0} no Explorador", found.Count - shown.Count) : Tr("Abrir pasta") : shown[i].Name;
             var path = last ? _path : shown[i].Path;
             var item = FanItem(icon, text, flip, () => Launch(path));
             item.MaxWidth = canvas.Width;
+            if (!last) AddMenu(item, shown[i], image);
             var shift = 1.15 * i * i;
             if (flip) Canvas.SetLeft(item, origin + shift - FanIcon / 2); else Canvas.SetRight(item, canvas.Width - origin - shift - FanIcon / 2);
             Canvas.SetBottom(item, 12 + i * Step);
@@ -192,7 +195,7 @@ public sealed class FolderStack : Window
 
     void DrawGrid(List<Entry>? found, List<(Entry, Image)> images)
     {
-        var explore = Kit.Plain(Tr("Abrir no Explorador"), () => Launch(_path));
+        var explore = Kit.Plain(Tr("Abrir pasta"), () => Launch(_path));
         var title = Kit.Text(_trail.Count == 0 ? Item.Name : Path.GetFileName(_path), 14, bold: true);
         Button? back = null;
         if (_trail.Count > 0)
@@ -227,6 +230,7 @@ public sealed class FolderStack : Window
                     await Draw();
                 });
                 tile.ToolTip = entry.Name;
+                AddMenu(tile, entry, image);
                 ToolTipService.SetInitialShowDelay(tile, 900);
                 grid.Children.Add(tile);
             }

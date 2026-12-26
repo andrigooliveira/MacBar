@@ -9,7 +9,7 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 
 ## O que tem
 
-- **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack com 1.878 ícones.
+- **Dock:** ampliação ao passar o mouse, apps fixados, prévia das janelas, lixeira e pack com 1.912 ícones.
 - **Barra superior:** menus, bandeja do sistema, bateria, relógio e notificações. No centro, uma ilha com a música que está tocando, o app de onde ela vem e os controles. Ela também avisa de volume, bateria e fones, mostra o microfone em uso e conta o tempo: busque `timer 10 min` ou `pomodoro`.
 - **Menu iniciar:** abre no lugar do menu do Windows, com programas fixados, todos os programas, arquivos recentes, busca e energia. Posição, tamanho, cores, conteúdo e rodapé se ajustam em **Ajustes > Iniciar** e **Visual do iniciar**, com uma amostra ao lado. Para voltar ao original, desligue em **Ajustes > Iniciar**. Para isso o MacBar observa a tecla Windows; nada do que é digitado é guardado.
 - **Busca:** programas, arquivos, ajustes do Windows, contas e web.
@@ -98,7 +98,7 @@ A lista completa, com as teclas de cada tela, está em **Ajustes > Atalhos**.
 ## Onde ficam os dados
 
 As configurações ficam em `%USERPROFILE%\.macbar`: ajustes, apps fixados na dock e no iniciar, buscas recentes e os ícones do pack, na pasta `icones`.
-O pack tem 1.878 ícones, é opcional e se baixa na janela **Ícones dos programas**: veja [como usar](icones/README.md).
+O pack tem 1.912 ícones, é opcional e se baixa na janela **Ícones dos programas**: veja [como usar](icones/README.md).
 
 ## Créditos
 
