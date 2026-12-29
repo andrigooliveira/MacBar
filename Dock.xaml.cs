@@ -348,7 +348,7 @@ public partial class Dock : Window
         var menu = new ContextMenu();
         if (ItemAt(e) is not { } item) // pontas e divisorias
         {
-            menu.Add("tasks", Tr("Gerenciador de Tarefas"), () => Ui.Run(Lean.Tool("taskmgr.exe")));
+            menu.Add("tasks", TaskManager.Name, TaskManager.Open);
             menu.Add("gear", Tr("Configurações do Windows"), () => Ui.Run("ms-settings:"));
             menu.Add("terminal", Tr("Terminal"), () => Ui.Run("wt.exe"));
             menu.Add("run", Tr("Executar…"), () => Ui.WinKey('R'), "Win+R");

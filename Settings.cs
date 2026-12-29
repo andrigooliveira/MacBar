@@ -27,7 +27,7 @@ public sealed partial class Settings : INotifyPropertyChanged
     ThemeChoice _theme = ThemeChoice.Auto;
     DockHiding _dockHiding = DockHiding.Smart;
     double _iconSize = 50, _magnification = 0.6;
-    bool _hideInFullscreen = true, _showSeconds, _showMediaTitle = true, _showTray = true, _showSearch = true, _showBluetooth = true, _showControlCenter = true, _mergeAppMenus = true, _trayExpanded = true, _checkUpdates = true, _hideBar;
+    bool _ownTasks, _hideInFullscreen = true, _showSeconds, _showMediaTitle = true, _showTray = true, _showSearch = true, _showBluetooth = true, _showControlCenter = true, _mergeAppMenus = true, _trayExpanded = true, _checkUpdates = true, _hideBar;
     string _searchHotkey = "3,32"; // Ctrl+Alt+Espaco
     string _missionHotkey = "8,114"; // Win+F3: no Mac e F3
     string[] _trayOrder = [], _trayKept = [];
@@ -39,6 +39,8 @@ public sealed partial class Settings : INotifyPropertyChanged
     public double IconSize { get => _iconSize; set => Set(ref _iconSize, Math.Clamp(value, 28, 96)); }
     public double Magnification { get => _magnification; set => Set(ref _magnification, Math.Clamp(value, 0, 1.5)); }
     public bool HideInFullscreen { get => _hideInFullscreen; set => Set(ref _hideInFullscreen, value); }
+    /// <summary>O MacTask no lugar do Gerenciador de Tarefas. Ver TaskManager.</summary>
+    public bool OwnTasks { get => _ownTasks; set => Set(ref _ownTasks, value); }
     public bool HideBar { get => _hideBar; set => Set(ref _hideBar, value); }
     public bool ShowSeconds { get => _showSeconds; set => Set(ref _showSeconds, value); }
     public bool ShowMediaTitle { get => _showMediaTitle; set => Set(ref _showMediaTitle, value); }

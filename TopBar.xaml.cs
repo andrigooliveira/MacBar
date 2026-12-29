@@ -373,7 +373,7 @@ public partial class TopBar : Window
         m.Add("keyboard", Tr("Atalhos…"), SettingsWindow.OpenKeys);
         m.Add("store", Tr("Loja de Aplicativos…"), () => Ui.Run("ms-windows-store:"));
         m.AddSeparator();
-        m.Add("tasks", Tr("Forçar Encerrar…"), () => Ui.Run(Lean.Tool("taskmgr.exe")));
+        m.Add("tasks", Tr("Forçar Encerrar…"), TaskManager.Open);
         m.AddSeparator();
         m.Add("moon", Tr("Repouso"), SystemStatus.Sleep);
         m.Add("restart", Tr("Reiniciar…"), () => Confirm(Tr("Reiniciar o computador agora?"), "/r /t 0"));

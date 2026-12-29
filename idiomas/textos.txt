@@ -340,6 +340,8 @@ Automática | Auto | Automática | Auto | 自动 | 自動 | Авто
 Clara | Light | Clara | Clair | 浅色 | ライト | Светлое
 Escura | Dark | Oscura | Sombre | 深色 | ダーク | Тёмное
 Sumir em jogos e vídeos em tela cheia | Hide in full-screen games and videos | Ocultar en juegos y videos a pantalla completa | Masquer dans les jeux et vidéos en plein écran | 全屏游戏和视频时隐藏 | 全画面のゲームや動画では隠す | Скрывать в полноэкранных играх и видео
+Abrir o MacTask no lugar do Gerenciador de Tarefas | Open MacTask instead of Task Manager | Abrir MacTask en lugar del Administrador de tareas | Ouvrir MacTask à la place du Gestionnaire des tâches | 用 MacTask 代替任务管理器 | タスクマネージャーの代わりに MacTask を開く | Открывать MacTask вместо Диспетчера задач
+Baixar o MacTask… | Download MacTask… | Descargar MacTask… | Télécharger MacTask… | 下载 MacTask… | MacTask をダウンロード… | Скачать MacTask…
 Usar vidro líquido na interface | Use liquid glass in the interface | Usar vidrio líquido en la interfaz | Utiliser le verre liquide dans l'interface | 在界面中使用液态玻璃 | インターフェイスにリキッドグラスを使う | Использовать жидкое стекло в интерфейсе
 Cor por cima | Color overlay | Color superpuesto | Couleur superposée | 叠加颜色 | 重ねる色 | Цвет поверх
 Desfoque | Blur | Desenfoque | Flou | 模糊 | ぼかし | Размытие

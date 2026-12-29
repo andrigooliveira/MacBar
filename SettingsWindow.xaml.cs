@@ -28,6 +28,8 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => Updater.Found -= OfferUpdate;
         GlassBox.IsEnabled = GlassPane.Supported;
         PaintGlassRows();
+        PaintTasks();
+        Activated += (_, _) => PaintTasks(); // pode ter sido instalado agora
         WatchSample();
         Settings.Changed += PaintGlassRows;
         Theme.Changed += PaintTitleBar;
@@ -50,6 +52,15 @@ public partial class SettingsWindow : Window
     }
 
     void PaintGlassRows() => GlassRows.Visibility = GlassPlaces.Visibility = GlassPane.Active ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Sem o MacTask no computador, no lugar da chave fica por onde baixar.</summary>
+    void PaintTasks()
+    {
+        TasksBox.Visibility = TaskManager.HasMacTask ? Visibility.Visible : Visibility.Collapsed;
+        TasksGet.Visibility = TaskManager.HasMacTask ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    void OnGetTasks(object s, RoutedEventArgs e) => Ui.Run(TaskManager.Page);
 
     public static void Open()
     {

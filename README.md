@@ -17,6 +17,7 @@ Feito para uso pessoal, em C# e WPF, sem bibliotecas externas.
 - **Pastas, contador e segundo monitor:** a dock aceita pastas, que abrem em leque ou grade, mostra quantas mensagens não lidas há nos apps e pode aparecer em todos os monitores.
 - **Mission Control:** `Win+F3` mostra todas as janelas abertas lado a lado, cada uma no seu monitor.
 - **Seus ajustes em um arquivo:** em **Ajustes > Geral**, salve tudo e importe em outro computador.
+- **MacTask:** se você usa o [MacTask](https://github.com/andrigooliveira/MacTask), os menus podem abrir ele no lugar do Gerenciador de Tarefas. Ligue em **Ajustes > Geral**.
 - **Ajustes:** tamanho, cores, comportamento e atalhos, com tema claro e escuro.
 - **7 idiomas:** português, inglês, espanhol, francês, chinês simplificado, japonês e russo. Começa na língua do Windows; troque no instalador ou em **Ajustes > Geral > Idioma**.
 

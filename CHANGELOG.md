@@ -2,6 +2,10 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
+## 1.21.0 (29/12/2026)
+
+- Ajustes > Geral: opção para abrir o [MacTask](https://github.com/andrigooliveira/MacTask) no lugar do Gerenciador de Tarefas, nos menus da barra e da dock. Sem o MacTask instalado, a linha mostra por onde baixar.
+
 ## 1.20.1 (26/12/2026)
 
 - Dock: o desfoque agora segue a mesma curva do contorno, em qualquer arredondamento. Antes sobrava uma segunda linha por dentro, com o canto diferente.

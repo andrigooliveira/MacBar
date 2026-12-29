@@ -134,6 +134,8 @@
           </StackPanel></Border></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.fullscreen}"/><TextBlock Style="{StaticResource Label}" Text="Sumir em jogos e vídeos em tela cheia"/><CheckBox AutomationProperties.Name="Sumir em jogos e vídeos em tela cheia" IsChecked="{Binding HideInFullscreen}"/></DockPanel>
+          <Rectangle Style="{StaticResource RowLine}"/>
+          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tasks}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o MacTask no lugar do Gerenciador de Tarefas"/><CheckBox x:Name="TasksBox" AutomationProperties.Name="Abrir o MacTask no lugar do Gerenciador de Tarefas" IsChecked="{Binding OwnTasks}"/><Button x:Name="TasksGet" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Baixar o MacTask…" Click="OnGetTasks"/></DockPanel>
         </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Liquid Glass"/>
         <Border Style="{StaticResource Group}"><StackPanel>
