@@ -22,8 +22,7 @@ public static class Program
                 using (var bar = new TaskbarController())
                 {
                     Window w = args[0] == "--dock-only" ? new Dock() : new TopBar(bar);
-                    w.Show();
-                    DockDoor.Open(dev.Dispatcher);
+                    dev.Startup += (_, _) => { w.Show(); DockDoor.Open(dev.Dispatcher); if (args.Contains("--settings")) SettingsWindow.Open(); };
                     dev.Run();
                 }
                 return;

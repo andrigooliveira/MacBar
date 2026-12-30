@@ -76,6 +76,7 @@ public partial class TopBar
         if (e.Handled) return;
         var m = new ContextMenu();
         m.Add("brush", Tr("Ajustes da Barra…"), SettingsWindow.OpenBar);
+        m.Add("apps", Tr("Módulos…"), SettingsWindow.OpenModules);
         m.Add("tasks", TaskManager.Name, TaskManager.Open);
         m.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         _menuOpen = true;

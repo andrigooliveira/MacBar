@@ -31,7 +31,7 @@ O programa sai em `bin\Release\MacBar.exe`. Se a compilação reclamar de arquiv
 | `--quit` | Fecha o MacBar aberto e devolve a barra do Windows |
 | `--restore` | Só devolve a barra do Windows |
 | `--update` | Atualiza sem abrir o app. Código 0: atualizou; 1: já estava em dia; 2: falhou |
-| `--settings` | Abre já com os Ajustes |
+| `--settings` | Abre já com os Ajustes; funciona também depois de `--dock-only` e `--bar-only` |
 | `--welcome` | Abre já com as boas-vindas |
 | `--dock-only` | Só a dock, sem mexer na barra do Windows |
 | `--bar-only` | Só a barra superior, sem mexer na barra do Windows |

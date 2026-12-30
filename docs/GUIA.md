@@ -52,7 +52,8 @@ Abre com `Ctrl+Alt+Espaço`. Encontra programas, arquivos e ajustes do Windows, 
 
 | Seção | O que há nela |
 |---|---|
-| **Geral** | Iniciar com o Windows, idioma, tema claro ou escuro, sumir em tela cheia, abrir o MacTask no lugar do Gerenciador de Tarefas, Liquid Glass, salvar e importar ajustes, atualizações |
+| **Geral** | Iniciar com o Windows, idioma, tema claro ou escuro, sumir em tela cheia, Liquid Glass, salvar e importar ajustes, atualizações |
+| **Módulos** | Os outros apps Mac: abrir ou baixar, MacFiles no lugar do Explorador e MacTask no lugar do Gerenciador de Tarefas |
 | **Iniciar** | Usar no lugar do menu do Windows, posição, conteúdo, arquivos recentes e botões do rodapé |
 | **Visual do iniciar** | Modelos prontos, tamanho, fundo e animação, com amostra ao lado |
 | **Dock** | Modelos prontos, tamanho, posição e ampliação |

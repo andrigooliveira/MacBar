@@ -2,6 +2,11 @@
 
 O que mudou em cada versão publicada. Os arquivos estão na [página de versões](https://github.com/andrigooliveira/MacBar/releases).
 
+## 1.22.0 (30/12/2026)
+
+- Ajustes: seção Módulos, com os outros apps Mac que trabalham junto com o MacBar. Por ela você abre ou baixa o [MacFiles](https://github.com/andrigooliveira/MacFiles) e o [MacTask](https://github.com/andrigooliveira/MacTask) e escolhe se eles entram no lugar do Explorador e do Gerenciador de Tarefas. A opção do MacTask saiu de Geral.
+- O menu da barra leva direto aos Módulos.
+
 ## 1.21.0 (29/12/2026)
 
 - Ajustes > Geral: opção para abrir o [MacTask](https://github.com/andrigooliveira/MacTask) no lugar do Gerenciador de Tarefas, nos menus da barra e da dock. Sem o MacTask instalado, a linha mostra por onde baixar.

@@ -50,6 +50,8 @@ public sealed class ControlPanel : StackPanel
     readonly TextBlock _battery = Kit.Text("", 12, dim: true), _title = Kit.Text("", 12.5, bold: true), _artist = Kit.Text("", 11, dim: true);
     readonly Border _cover = new() { Width = 40, Height = 40, CornerRadius = new(8) }, _player;
     readonly Button _play, _captions, _saver;
+    readonly Grid _scenes = new() { Margin = new(0, Gap, 0, 0) };
+    DateTime _scenesOf;
     string? _coverOf;
     bool _reading, _changing;
 
@@ -86,6 +88,9 @@ public sealed class ControlPanel : StackPanel
             Kit.CardButton(Tall(_captions, Tr("Legendas"), 11), Tr("Legendas ao vivo"), ToggleCaptions),
             Kit.CardButton(Tall(_saver, Tr("Economia"), 11), Tr("Economia de energia"), () => Page("powersleep")))).Height = 78;
 
+        Children.Add(_scenes);
+        PaintScenes();
+
         var sound = Kit.Text(Tr("Som"), 12.5, bold: true);
         sound.Margin = new(1, 0, 0, 7);
         var mixer = Kit.Circle("\uE9E9", false, Tr("Saída e programas"), () => Kit.Go(this, new SoundPanel(back: true)));
@@ -112,6 +117,38 @@ public sealed class ControlPanel : StackPanel
         block.Margin = new(0, Gap, 0, 0);
         Children.Add(block);
         return block;
+    }
+
+    /// <summary>Os cenarios de telas do MacTV, para quem o usa. O em uso fica em azul.</summary>
+    void PaintScenes()
+    {
+        var stamp = ScreenScenes.Stamp;
+        if (stamp == _scenesOf) return;
+        _scenesOf = stamp;
+        _scenes.Children.Clear();
+        _scenes.RowDefinitions.Clear();
+        var (all, now) = Settings.Current.ShowScenes ? ScreenScenes.Read() : ([], 0);
+        _scenes.Visibility = all.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        var wide = all.Count is 5 or 6 ? 3 : 4;
+        foreach (var (row, line) in all.Chunk(wide).Index())
+        {
+            var cells = Columns([.. line.Select(s => Card(s, s.Id == now)), .. Enumerable.Repeat(0, all.Count > wide ? wide - line.Length : 0).Select(_ => new Border())]);
+            cells.Margin = new(0, row == 0 ? 0 : Gap, 0, 0);
+            cells.Height = 78;
+            _scenes.RowDefinitions.Add(new() { Height = GridLength.Auto });
+            Grid.SetRow(cells, row);
+            _scenes.Children.Add(cells);
+        }
+
+        UIElement Card(Scene scene, bool on)
+        {
+            var card = Kit.CardButton(Tall(ScreenScenes.Tile(scene, 30), scene.Name, 11), Tr("Telas: {0}", scene.Name), () => Kit.Leave(this, () => ScreenScenes.Use(scene.Id)));
+            card.ToolTip = scene.Name;
+            if (!on) return card;
+            card.Resources["CardBrush"] = card.Resources["HoverBrush"] = Application.Current.Resources["Accent"];
+            card.Foreground = Brushes.White;
+            return card;
+        }
     }
 
     /// <summary>Colunas iguais com o vao padrao entre elas.</summary>
@@ -187,6 +224,7 @@ public sealed class ControlPanel : StackPanel
         _reading = true;
         try
         {
+            PaintScenes();
             ShowTrack();
             _battery.Text = SystemStatus.Battery() is not { } b ? "" : b.Charging ? Tr("{0}%, na tomada", b.Percent) : Tr("{0}%, na bateria", b.Percent);
             Kit.Light(_saver, SystemStatus.EnergySaver());

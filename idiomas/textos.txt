@@ -341,7 +341,6 @@ Clara | Light | Clara | Clair | 浅色 | ライト | Светлое
 Escura | Dark | Oscura | Sombre | 深色 | ダーク | Тёмное
 Sumir em jogos e vídeos em tela cheia | Hide in full-screen games and videos | Ocultar en juegos y videos a pantalla completa | Masquer dans les jeux et vidéos en plein écran | 全屏游戏和视频时隐藏 | 全画面のゲームや動画では隠す | Скрывать в полноэкранных играх и видео
 Abrir o MacTask no lugar do Gerenciador de Tarefas | Open MacTask instead of Task Manager | Abrir MacTask en lugar del Administrador de tareas | Ouvrir MacTask à la place du Gestionnaire des tâches | 用 MacTask 代替任务管理器 | タスクマネージャーの代わりに MacTask を開く | Открывать MacTask вместо Диспетчера задач
-Baixar o MacTask… | Download MacTask… | Descargar MacTask… | Télécharger MacTask… | 下载 MacTask… | MacTask をダウンロード… | Скачать MacTask…
 Usar vidro líquido na interface | Use liquid glass in the interface | Usar vidrio líquido en la interfaz | Utiliser le verre liquide dans l'interface | 在界面中使用液态玻璃 | インターフェイスにリキッドグラスを使う | Использовать жидкое стекло в интерфейсе
 Cor por cima | Color overlay | Color superpuesto | Couleur superposée | 叠加颜色 | 重ねる色 | Цвет поверх
 Desfoque | Blur | Desenfoque | Flou | 模糊 | ぼかし | Размытие
@@ -688,3 +687,15 @@ Mudar o mês do calendário | Change the calendar month | Cambiar el mes del cal
 Ver o menu da barra ou da dock | See the bar or dock menu | Ver el menú de la barra o del dock | Voir le menu de la barre ou du Dock | 查看顶栏或程序坞菜单 | バーやDockのメニューを表示 | Меню панели или Dock
 Abrir outra janela do programa, na dock | Open another window of the app, in the dock | Abrir otra ventana del programa, en el dock | Ouvrir une autre fenêtre de l'application, dans le Dock | 在程序坞中为应用打开新窗口 | Dockでアプリの別ウィンドウを開く | Ещё одно окно программы, в Dock
 Nos ajustes | In settings | En los ajustes | Dans les réglages | 设置中 | 設定で | В настройках
+
+# Módulos
+Módulos | Modules | Módulos | Modules | 模块 | モジュール | Модули
+Módulos… | Modules… | Módulos… | Modules… | 模块… | モジュール… | Модули…
+Baixar… | Download… | Descargar… | Télécharger… | 下载… | ダウンロード… | Скачать…
+Abrir pastas no MacFiles | Open folders in MacFiles | Abrir carpetas en MacFiles | Ouvrir les dossiers dans MacFiles | 用 MacFiles 打开文件夹 | フォルダーを MacFiles で開く | Открывать папки в MacFiles
+Cenários de telas | Display scenes | Escenas de pantallas | Scènes d'écrans | 显示器场景 | ディスプレイのシーン | Сцены экранов
+Editar cenários… | Edit scenes… | Editar escenas… | Modifier les scènes… | 编辑场景… | シーンを編集… | Изменить сцены…
+Mostrar os cenários na central de ações | Show scenes in Control Center | Mostrar las escenas en el centro de control | Afficher les scènes dans le centre de contrôle | 在控制中心显示场景 | コントロールセンターにシーンを表示 | Показывать сцены в пункте управления
+Widget da área de trabalho | Desktop widget | Widget del escritorio | Widget du bureau | 桌面小组件 | デスクトップウィジェット | Виджет рабочего стола
+Personalizar… | Customize… | Personalizar… | Personnaliser… | 自定义… | カスタマイズ… | Настроить…
+Telas: {0} | Displays: {0} | Pantallas: {0} | Écrans : {0} | 显示器：{0} | ディスプレイ: {0} | Экраны: {0}

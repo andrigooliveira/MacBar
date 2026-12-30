@@ -82,6 +82,8 @@ Classes grandes são divididas em vários arquivos (`partial`): `Dock`, `TopBar`
 | `DockBadges`, `Unread` | Número de avisos |
 | `FileManager`, `DockDoor` | O MacFiles no lugar do Explorador e o que ele pede para fixar |
 | `TaskManager` | O MacTask no lugar do Gerenciador de Tarefas |
+| `Modules`, `SettingsModules` | Os apps que trabalham junto e a seção deles nos Ajustes |
+| `ScreenScenes` | Os cenários do MacTV na central de ações |
 | `DockFolders`, `Folders`, `FolderStack`, `FolderStackIcons` | Pastas |
 | `DockSettings`, `PinStore`, `Trash` | Ajustes aplicados, fixados e lixeira |
 | `DockGenie` | Conversa com o mod MacOS Minimize Animation do Windhawk |

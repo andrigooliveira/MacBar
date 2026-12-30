@@ -19,6 +19,9 @@ public static partial class FileManager
         Registry.GetValue(@"HKEY_CURRENT_USER\Software\Classes\Directory\shell\open\command", "", null) is string command
         && Program().Match(command) is { Success: true } m && File.Exists(m.Groups[1].Value) ? m.Groups[1].Value : null;
 
+    /// <summary>As pastas abrem no MacFiles.</summary>
+    public static bool Replaced => MacFiles is not null;
+
     static bool IsExplorer(string key) => key.Equals(Explorer, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>As janelas dele contam como as do Explorador: um icone so na dock.</summary>

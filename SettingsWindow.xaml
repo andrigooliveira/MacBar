@@ -134,8 +134,6 @@
           </StackPanel></Border></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.fullscreen}"/><TextBlock Style="{StaticResource Label}" Text="Sumir em jogos e vídeos em tela cheia"/><CheckBox AutomationProperties.Name="Sumir em jogos e vídeos em tela cheia" IsChecked="{Binding HideInFullscreen}"/></DockPanel>
-          <Rectangle Style="{StaticResource RowLine}"/>
-          <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tasks}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o MacTask no lugar do Gerenciador de Tarefas"/><CheckBox x:Name="TasksBox" AutomationProperties.Name="Abrir o MacTask no lugar do Gerenciador de Tarefas" IsChecked="{Binding OwnTasks}"/><Button x:Name="TasksGet" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Baixar o MacTask…" Click="OnGetTasks"/></DockPanel>
         </StackPanel></Border>
         <TextBlock Style="{StaticResource Heading}" Text="Liquid Glass"/>
         <Border Style="{StaticResource Group}"><StackPanel>
@@ -187,6 +185,29 @@
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.info}"/><TextBlock x:Name="VersionText" MaxWidth="430" TextTrimming="CharacterEllipsis" Style="{StaticResource Label}" Text="Versão"/><Button x:Name="UpdateNow" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Procurar agora" Click="OnCheckUpdate"/></DockPanel>
           <Rectangle Style="{StaticResource RowLine}"/>
           <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.restart}"/><TextBlock Style="{StaticResource Label}" Text="Avisar quando sair versão nova"/><CheckBox AutomationProperties.Name="Avisar quando sair versão nova" IsChecked="{Binding CheckUpdates}"/></DockPanel>
+        </StackPanel></Border>
+    </StackPanel></TabItem>
+    <TabItem x:Name="ModulesTab" Margin="8,0,5,2" Header="Módulos" Tag="{DynamicResource Icon.apps}"><StackPanel>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel Height="58"><Image x:Name="FilesIcon" Width="34" Height="34" VerticalAlignment="Center" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" Source="{DynamicResource Icon.folder}"/><StackPanel VerticalAlignment="Center"><TextBlock Text="MacFiles" FontSize="14" FontWeight="SemiBold"/><TextBlock Text="Explorador de Arquivos" FontSize="12" Foreground="{DynamicResource Dim}"/></StackPanel><Button x:Name="FilesOpen" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Abrir" Click="OnOpenFiles"/><Button x:Name="FilesGet" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Baixar…" Click="OnGetFiles"/></DockPanel>
+          <StackPanel x:Name="FilesRows">
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.folder}"/><TextBlock Style="{StaticResource Label}" Text="Abrir pastas no MacFiles"/><CheckBox x:Name="FilesBox" AutomationProperties.Name="Abrir pastas no MacFiles" Click="OnFilesBox"/></DockPanel>
+          </StackPanel>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Group}"><StackPanel>
+          <DockPanel Height="58"><Image x:Name="TaskIcon" Width="34" Height="34" VerticalAlignment="Center" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" Source="{DynamicResource Icon.tasks}"/><StackPanel VerticalAlignment="Center"><TextBlock Text="MacTask" FontSize="14" FontWeight="SemiBold"/><TextBlock Text="Gerenciador de Tarefas" FontSize="12" Foreground="{DynamicResource Dim}"/></StackPanel><Button x:Name="TasksOpen" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Abrir" Click="OnOpenTasks"/><Button x:Name="TasksGet" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Baixar…" Click="OnGetTasks"/></DockPanel>
+          <StackPanel x:Name="TasksRows">
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.tasks}"/><TextBlock Style="{StaticResource Label}" Text="Abrir o MacTask no lugar do Gerenciador de Tarefas"/><CheckBox AutomationProperties.Name="Abrir o MacTask no lugar do Gerenciador de Tarefas" IsChecked="{Binding OwnTasks}"/></DockPanel>
+          </StackPanel>
+        </StackPanel></Border>
+        <Border x:Name="ScenesGroup" Style="{StaticResource Group}"><StackPanel>
+          <DockPanel Height="58"><Image x:Name="TVIcon" Width="34" Height="34" VerticalAlignment="Center" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" Source="{DynamicResource Icon.desktop}"/><StackPanel VerticalAlignment="Center"><TextBlock Text="MacTV" FontSize="14" FontWeight="SemiBold"/><TextBlock Text="Cenários de telas" FontSize="12" Foreground="{DynamicResource Dim}"/></StackPanel><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Editar cenários…" Click="OnScenes"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.sliders}"/><TextBlock Style="{StaticResource Label}" Text="Mostrar os cenários na central de ações"/><CheckBox AutomationProperties.Name="Mostrar os cenários na central de ações" IsChecked="{Binding ShowScenes}"/></DockPanel>
+            <Rectangle Style="{StaticResource RowLine}"/>
+            <DockPanel><Image Style="{StaticResource RowIcon}" Source="{DynamicResource Icon.brush}"/><TextBlock Style="{StaticResource Label}" Text="Widget da área de trabalho"/><Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PlainButton}" Content="Personalizar…" Click="OnScenesWidget"/></DockPanel>
         </StackPanel></Border>
     </StackPanel></TabItem>
     <TabItem Margin="8,14,5,2" Header="Iniciar" Tag="{DynamicResource Icon.start}"><StackPanel>
